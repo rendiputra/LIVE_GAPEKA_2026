@@ -26,6 +26,7 @@ export interface WorkerClientHandlers {
     response: Extract<WorkerResponse, { type: "positions" }>,
   ) => void;
   readonly onBoard: (response: Extract<WorkerResponse, { type: "board" }>) => void;
+  readonly onNotReady: (response: Extract<WorkerResponse, { type: "not-ready" }>) => void;
   readonly onError: (response: Extract<WorkerResponse, { type: "error" }>) => void;
 }
 
@@ -50,7 +51,11 @@ export function createWorkerClient(
   handlers: WorkerClientHandlers,
 ): { client: WorkerClient; latest: () => number } {
   let requestId = 0;
-  const latestId: { current: number } = { current: 0 };
+  // Positions and board are independent request streams. A single "latest" id
+  // let a positions request arriving after a board request supersede it, which
+  // dropped the board answer.
+  const latestPositions: { current: number } = { current: 0 };
+  const latestBoard: { current: number } = { current: 0 };
 
   const dispatch = (response: WorkerResponse): void => {
     switch (response.type) {
@@ -58,12 +63,16 @@ export function createWorkerClient(
         handlers.onReady(response);
         return;
       case "positions":
-        if (response.requestId !== latestId.current) return;
+        if (response.requestId !== latestPositions.current) return;
         handlers.onPositions(response);
         return;
       case "board":
-        if (response.requestId !== latestId.current) return;
+        if (response.requestId !== latestBoard.current) return;
         handlers.onBoard(response);
+        return;
+      case "not-ready":
+        if (response.requestId !== latestPositions.current) return;
+        handlers.onNotReady(response);
         return;
       case "error":
         handlers.onError(response);
@@ -87,7 +96,7 @@ export function createWorkerClient(
       send(dataBaseUrl === undefined ? { type: "init" } : { type: "init", dataBaseUrl }),
     requestPositions: (instant, policy) => {
       requestId += 1;
-      latestId.current = requestId;
+      latestPositions.current = requestId;
       send(
         policy === undefined
           ? { type: "positions", requestId, instant }
@@ -96,7 +105,7 @@ export function createWorkerClient(
     },
     requestBoard: (stationCode, instant, policy) => {
       requestId += 1;
-      latestId.current = requestId;
+      latestBoard.current = requestId;
       send(
         policy === undefined
           ? { type: "board", requestId, stationCode, instant }
@@ -105,7 +114,7 @@ export function createWorkerClient(
     },
   };
 
-  return { client, latest: () => latestId.current };
+  return { client, latest: () => latestPositions.current };
 }
 
 /** React hook wrapper: owns the worker for the component's lifetime. */
@@ -122,6 +131,7 @@ export function useWorker(handlers: WorkerClientHandlers): WorkerClient | null {
       onReady: (response) => handlersRef.current.onReady(response),
       onPositions: (response) => handlersRef.current.onPositions(response),
       onBoard: (response) => handlersRef.current.onBoard(response),
+      onNotReady: (response) => handlersRef.current.onNotReady(response),
       onError: (response) => handlersRef.current.onError(response),
     });
     clientRef.current = client;

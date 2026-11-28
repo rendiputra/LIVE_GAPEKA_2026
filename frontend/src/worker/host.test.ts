@@ -44,6 +44,10 @@ describe("worker host: init", () => {
     expect(ready[0]!.trips).toBe(625);
     expect(ready[0]!.segments).toBe(391);
     expect(ready[0]!.stations).toBe(389);
+    // The main thread no longer downloads the schedule a second time: the
+    // worker hands over the snapshot it already parsed.
+    expect(ready[0]!.snapshot.trips).toHaveLength(625);
+    expect(ready[0]!.snapshot.stations.size).toBe(389);
   });
 
   it("reports a load failure instead of hanging", async () => {
@@ -61,21 +65,44 @@ describe("worker host: init", () => {
     const errors = out.ofType("error");
     expect(errors).toHaveLength(1);
     expect(errors[0]!.message).toContain("network down");
+    // Only a real load failure may put the UI in its fatal state.
+    expect(errors[0]!.fatal).toBe(true);
   });
 });
 
 describe("worker host: positions", () => {
-  it("refuses a positions request before init", async () => {
+  it("answers a positions request before init with a typed not-ready", async () => {
     const out = recorder();
     const host = createWorkerHost({ loadSnapshot: realSnapshot, post: out.post });
 
     host.receive({ type: "positions", requestId: 1, instant: 0 });
     await host.whenIdle();
 
-    const errors = out.ofType("error");
-    expect(errors).toHaveLength(1);
-    expect(errors[0]!.message).toMatch(/not ready/i);
-    expect(errors[0]!.requestId).toBe(1);
+    // `not-ready` is control flow, not an error: the UI must treat it as
+    // loading. An `error` here is what produced the fatal card.
+    const notReady = out.ofType("not-ready");
+    expect(notReady).toHaveLength(1);
+    expect(notReady[0]!.requestId).toBe(1);
+    expect(out.ofType("error")).toHaveLength(0);
+  });
+
+  it("queues a board request made before readiness and answers it after init", async () => {
+    const out = recorder();
+    const host = createWorkerHost({ loadSnapshot: realSnapshot, post: out.post });
+
+    host.receive({
+      type: "board",
+      requestId: 4,
+      stationCode: "GMR",
+      instant: 1796058000000 + 6 * 3600 * 1000,
+    });
+    host.receive({ type: "init" });
+    await host.whenIdle();
+
+    const answers = out.ofType("board");
+    expect(answers).toHaveLength(1);
+    expect(answers[0]!.requestId).toBe(4);
+    expect(out.ofType("error")).toHaveLength(0);
   });
 
   it("answers with GeoJSON for the requested instant", async () => {
@@ -120,6 +147,26 @@ describe("worker host: positions", () => {
     expect(answers.at(-1)!.requestId).toBe(20);
   });
 
+  it("does not let a positions burst supersede a board request", async () => {
+    const out = recorder();
+    const host = createWorkerHost({ loadSnapshot: realSnapshot, post: out.post });
+    host.receive({ type: "init" });
+    await host.whenIdle();
+
+    host.receive({
+      type: "board",
+      requestId: 30,
+      stationCode: "GMR",
+      instant: 1796058000000 + 6 * 3600 * 1000,
+    });
+    for (let id = 31; id < 40; id += 1) {
+      host.receive({ type: "positions", requestId: id, instant: 1796058000000 + id * 1000 });
+    }
+    await host.whenIdle();
+
+    expect(out.ofType("board").map((r) => r.requestId)).toContain(30);
+  });
+
   it("handles a station board request", async () => {
     const out = recorder();
     const host = createWorkerHost({ loadSnapshot: realSnapshot, post: out.post });
@@ -155,7 +202,9 @@ describe("worker host: positions", () => {
     host.receive({ type: "positions", requestId: 9, instant: 1796058000000 + 8 * 3600 * 1000 });
     await host.whenIdle();
 
-    expect(out.ofType("error").length).toBeGreaterThanOrEqual(1);
+    const errors = out.ofType("error");
+    expect(errors.length).toBeGreaterThanOrEqual(1);
+    expect(errors[0]!.fatal).not.toBe(true);
     expect(out.ofType("positions").at(-1)!.requestId).toBe(9);
   });
 });

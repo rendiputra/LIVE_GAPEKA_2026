@@ -46,6 +46,12 @@ export type WorkerRequest =
 export type WorkerResponse =
   | {
       readonly type: "ready";
+      /**
+       * The parsed schedule, handed to the main thread so it does not download
+       * and parse the same 1.1 MB payload a second time. Structured-cloneable:
+       * plain objects, arrays and Maps only.
+       */
+      readonly snapshot: ScheduleSnapshot;
       readonly versionName: string;
       readonly effectiveFrom: string;
       readonly effectiveTo: string | null;
@@ -55,6 +61,15 @@ export type WorkerResponse =
       readonly segments: number;
       readonly stations: number;
       readonly attribution: ScheduleSnapshot["attribution"];
+    }
+  | {
+      /**
+       * A request arrived before the schedule finished loading. Control flow,
+       * not a failure: the UI keeps its loading state and retries. Kept as a
+       * typed message so a caller cannot mistake it for a fatal error.
+       */
+      readonly type: "not-ready";
+      readonly requestId: number;
     }
   | {
       readonly type: "positions";
@@ -73,6 +88,8 @@ export type WorkerResponse =
   | {
       readonly type: "error";
       readonly requestId?: number;
+      /** Only a failed schedule load is fatal; request errors are not. */
+      readonly fatal?: boolean;
       readonly message: string;
     };
 
@@ -89,6 +106,10 @@ export interface WorkerHost {
 export function createWorkerHost(deps: WorkerHostDeps): WorkerHost {
   let snapshot: ScheduleSnapshot | null = null;
   let initialising: Promise<void> | null = null;
+  // A board request made before readiness is kept (latest wins) and answered
+  // once the snapshot lands. Positions are NOT queued: they are requested every
+  // frame, so replaying a backlog would be pure waste.
+  let pendingBoard: Extract<WorkerRequest, { type: "board" }> | null = null;
 
   const announceReady = (loaded: ScheduleSnapshot): void => {
     const segmentKeys = new Set<string>();
@@ -100,6 +121,7 @@ export function createWorkerHost(deps: WorkerHostDeps): WorkerHost {
     }
     deps.post({
       type: "ready",
+      snapshot: loaded,
       versionName: loaded.versionName,
       effectiveFrom: loaded.effectiveFrom,
       effectiveTo: loaded.effectiveTo,
@@ -112,12 +134,10 @@ export function createWorkerHost(deps: WorkerHostDeps): WorkerHost {
     });
   };
 
-  const runner = createLatestRunner<WorkerRequest>(async (request) => {
-    if (request.type === "positions") {
-      if (snapshot === null) {
-        deps.post({ type: "error", requestId: request.requestId, message: "worker not ready" });
-        return;
-      }
+  const runner = createLatestRunner<Extract<WorkerRequest, { type: "positions" }>>(
+    async (request) => {
+      // Guarded by `receive`; the snapshot cannot become null again.
+      if (snapshot === null) return;
       const positions = positionsAt(
         snapshot,
         request.instant,
@@ -131,31 +151,27 @@ export function createWorkerHost(deps: WorkerHostDeps): WorkerHost {
         count: positions.length,
         geojson,
       });
+    },
+  );
+
+  const answerBoard = (request: Extract<WorkerRequest, { type: "board" }>): void => {
+    if (snapshot === null) {
+      pendingBoard = request;
       return;
     }
-
-    if (request.type === "board") {
-      if (snapshot === null) {
-        deps.post({ type: "error", requestId: request.requestId, message: "worker not ready" });
-        return;
-      }
-      deps.post({
-        type: "board",
-        requestId: request.requestId,
-        stationCode: request.stationCode,
-        instant: request.instant,
-        entries: stationBoard(
-          snapshot,
-          request.stationCode,
-          request.instant,
-          request.policy ?? snapshot.policy,
-        ),
-      });
-      return;
-    }
-
-    deps.post({ type: "error", message: `unknown request: ${String((request as { type: string }).type)}` });
-  });
+    deps.post({
+      type: "board",
+      requestId: request.requestId,
+      stationCode: request.stationCode,
+      instant: request.instant,
+      entries: stationBoard(
+        snapshot,
+        request.stationCode,
+        request.instant,
+        request.policy ?? snapshot.policy,
+      ),
+    });
+  };
 
   const loadOnce = (dataBaseUrl?: string): Promise<void> => {
     if (initialising === null) {
@@ -164,10 +180,20 @@ export function createWorkerHost(deps: WorkerHostDeps): WorkerHost {
         .then((loaded) => {
           snapshot = loaded;
           announceReady(loaded);
+          const queued = pendingBoard;
+          pendingBoard = null;
+          if (queued) answerBoard(queued);
         })
         .catch((error: unknown) => {
           initialising = null;
-          deps.post({ type: "error", message: String(error) });
+          const queued = pendingBoard;
+          pendingBoard = null;
+          deps.post({
+            type: "error",
+            fatal: true,
+            message: String(error),
+            ...(queued ? { requestId: queued.requestId } : {}),
+          });
         });
     }
     return initialising;
@@ -179,9 +205,24 @@ export function createWorkerHost(deps: WorkerHostDeps): WorkerHost {
         void loadOnce(request.dataBaseUrl);
         return;
       }
+      if (request.type === "board") {
+        answerBoard(request);
+        return;
+      }
+      if (request.type === "positions") {
+        if (snapshot === null) {
+          deps.post({ type: "not-ready", requestId: request.requestId });
+          return;
+        }
+        runner.submit(request);
+        return;
+      }
       // A consumer that never called init gets a clear error rather than a
       // surprise network load: the snapshot lifecycle stays explicit.
-      runner.submit(request);
+      deps.post({
+        type: "error",
+        message: `unknown request: ${String((request as { type: string }).type)}`,
+      });
     },
     whenIdle(): Promise<void> {
       return (initialising ?? Promise.resolve()).then(() => runner.whenIdle());

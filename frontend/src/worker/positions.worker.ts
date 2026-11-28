@@ -10,7 +10,7 @@
  * thread, so the first paint never blocks on a 1.1 MB payload.
  */
 import { createWorkerHost, type WorkerRequest, type WorkerResponse } from "./host";
-import { fetchSnapshot } from "./fetchSchedule";
+import { fetchSnapshotWithRetry } from "./fetchSchedule";
 
 /**
  * Fallback only. `base: "./"` makes this relative, and inside a worker a
@@ -27,7 +27,13 @@ interface WorkerScope {
 const scope = self as unknown as WorkerScope;
 
 const host = createWorkerHost({
-  loadSnapshot: (dataBaseUrl?: string) => fetchSnapshot(dataBaseUrl ?? BASE_URL),
+  // A transient failure gets three attempts with exponential backoff before
+  // the UI is told the schedule is unavailable.
+  loadSnapshot: (dataBaseUrl?: string) =>
+    fetchSnapshotWithRetry(dataBaseUrl ?? BASE_URL, undefined, {
+      attempts: 3,
+      baseDelayMs: 800,
+    }),
   post: (message) => scope.postMessage(message),
 });
 

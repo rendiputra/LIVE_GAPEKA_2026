@@ -9,6 +9,11 @@
       content="Posisi estimasi kereta api berdasarkan jadwal Gapeka 2026, bukan posisi aktual."
     />
     <title>Gapeka 2026 — Posisi Estimasi KA</title>
+    <!-- Start the schedule manifest before the JS bundle finishes parsing. The
+         worker fetches it too and shares the HTTP cache with this preload. -->
+    <link rel="preload" href="./data/manifest.json" as="fetch" crossorigin />
+    <!-- The basemap style is the first third-party request MapLibre makes. -->
+    <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
   </head>
   <body>
     <div id="root"></div>

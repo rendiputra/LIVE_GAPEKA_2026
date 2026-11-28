@@ -1,0 +1,4983 @@
+{
+  "url": "https://live-ka.rendiputra-dev.workers.dev/",
+  "data_delay_ms": 3000,
+  "states": [
+    {
+      "ms": 23,
+      "boot": null,
+      "loadingCard": false,
+      "errorCard": false,
+      "layerNotice": false,
+      "rails": null,
+      "trains": null
+    },
+    {
+      "ms": 254,
+      "boot": null,
+      "loadingCard": true,
+      "errorCard": false,
+      "layerNotice": false,
+      "rails": null,
+      "trains": null
+    },
+    {
+      "ms": 632,
+      "boot": null,
+      "loadingCard": false,
+      "errorCard": false,
+      "layerNotice": true,
+      "rails": null,
+      "trains": null
+    },
+    {
+      "ms": 754,
+      "boot": null,
+      "loadingCard": false,
+      "errorCard": true,
+      "layerNotice": true,
+      "rails": null,
+      "trains": null
+    },
+    {
+      "ms": 6481,
+      "boot": null,
+      "loadingCard": false,
+      "errorCard": false,
+      "layerNotice": true,
+      "rails": "391",
+      "trains": null
+    },
+    {
+      "ms": 6643,
+      "boot": null,
+      "loadingCard": false,
+      "errorCard": false,
+      "layerNotice": false,
+      "rails": "391",
+      "trains": null
+    },
+    {
+      "ms": 6859,
+      "boot": null,
+      "loadingCard": false,
+      "errorCard": false,
+      "layerNotice": false,
+      "rails": "391",
+      "trains": "66"
+    }
+  ],
+  "worker_events": [
+    {
+      "t": 385.7000000178814,
+      "kind": "main->worker",
+      "type": "SR"
+    },
+    {
+      "t": 390,
+      "kind": "main->worker",
+      "type": "init"
+    },
+    {
+      "t": 393.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 406,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 423,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 429.7000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 430,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 433.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 437.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 466.30000001192093,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 467.09999999403954,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 476.40000000596046,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 476.59999999403954,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 502.09999999403954,
+      "kind": "main->worker",
+      "type": "SL"
+    },
+    {
+      "t": 512.5,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 512.5999999940395,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 512.5999999940395,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 512.5999999940395,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 512.5999999940395,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 513.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 514.2000000178814,
+      "kind": "main->worker",
+      "type": "UL"
+    },
+    {
+      "t": 795.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 795.2000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 795.3000000119209,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 795.5999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 795.7000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 795.7000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 795.7000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 795.7000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 796.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 798.7000000178814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 798.8000000119209,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 798.8000000119209,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 798.8000000119209,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 798.8000000119209,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 798.9000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 798.9000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 798.9000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.3000000119209,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.4000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.4000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.5,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.5,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.5,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.5,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.5999999940395,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.5999999940395,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.8000000119209,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.9000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.9000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.9000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.9000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.9000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.9000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 799.9000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.0999999940395,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.0999999940395,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.0999999940395,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.2000000178814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.2000000178814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.2000000178814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.2000000178814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.2000000178814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.2000000178814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.4000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.4000000059605,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.5,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.5,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.5,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.5,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.5,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.5,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 800.5,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 859,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 859.2000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.5999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.7000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.7000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.7000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.7000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.7000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.7000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.8000000119209,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.9000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.9000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.9000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.9000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.9000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 859.9000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.2000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.2000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.3000000119209,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.3000000119209,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.3000000119209,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.3000000119209,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.3000000119209,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.3000000119209,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.3000000119209,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.4000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.4000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.4000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.4000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.4000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.4000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.4000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.5,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.5,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.5999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.5999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.5999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.5999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 860.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 910.8000000119209,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 914.3000000119209,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 916.0999999940395,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 916.0999999940395,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 916.0999999940395,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 916.2000000178814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 916.2000000178814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 916.2000000178814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 916.2000000178814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 916.2000000178814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 916.2000000178814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 947,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 947.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 948.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 951.9000000059605,
+      "kind": "main->worker",
+      "type": "SI"
+    },
+    {
+      "t": 952.2000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 960,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 998.3000000119209,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 998.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 999,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1006.9000000059605,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 1007.8000000119209,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 1008.3000000119209,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1010.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1010.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1011.0999999940395,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 1011.2000000178814,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 1011.3000000119209,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1012.3000000119209,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 1012.7000000178814,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 1012.7000000178814,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1026.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1028.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1030.4000000059605,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 1030.5999999940395,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 1030.7000000178814,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1039.0999999940395,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 1039.300000011921,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 1039.300000011921,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1043.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1044.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1045.0999999940395,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 1045.300000011921,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 1045.4000000059605,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1050,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1050.2000000178814,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1050.300000011921,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1050.5,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1051.4000000059605,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 1051.5999999940395,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 1051.7000000178814,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1054.300000011921,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 1054.5999999940395,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1054.800000011921,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 1054.800000011921,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1056.2000000178814,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1056.4000000059605,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1056.5999999940395,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1060.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1060.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1073.4000000059605,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 1073.9000000059605,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1073.9000000059605,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 1073.9000000059605,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 1076.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1077.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1084.5999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 1087.7000000178814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 1090,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 1092,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 1093.5999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 1093.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1731.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1732,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 1732.300000011921,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 1732.5,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 1732.800000011921,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 1734.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1784.7000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1784.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1840.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1840.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1840.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1843.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1843.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1860.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1860.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1877.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1878.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1894.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1894.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1910.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1910.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1928,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1928.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1943.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1943.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1960.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1961,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1976.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1976.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 1993.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 1994.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2011.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2011.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2027,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2027.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2044.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2044.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2060.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2060.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2076.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2076.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2094.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2094.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2110.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2110.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2126.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2126.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2143.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2143.7000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2161.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2161.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2177.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2177.7000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2193.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2193.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2210.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2210.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2227.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2227.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2243.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2243.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2261.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2261.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2276.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2276.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2294.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2294.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2311.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2311.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2327.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2327.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2344.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2344.7000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2361,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2361.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2377,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2377.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2394,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2394.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2410.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2410.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2427.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2427.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2443.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2443.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2460.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2460.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2477.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2477.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2494.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2494.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2510.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2510.7000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2527.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2527.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2543.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2543.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2560.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2560.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2577.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2577.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2594.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2594.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2610.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2610.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2626.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2626.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2643.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2643.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2660.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2660.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2677,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2677.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2693.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2693.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2710.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2710.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2727.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2727.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2743.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2743.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2760.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2760.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2777.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2777.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2794.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2794.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2809.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2809.7000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2829.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2829.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2842.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2843.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2861.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2861.7000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2877.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2877.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2894.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2894.7000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2909.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2909.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2928.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2928.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2943.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2943.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2960.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2960.7000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2977.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2977.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 2994.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 2994.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3011,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3011.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3027,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3027.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3044.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3044.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3060.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3060.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3076.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3076.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3093.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3093.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3110.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3110.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3127.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3127.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3143.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3144,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3162.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3163,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3176.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3177.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3193.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3193.7000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3210.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3210.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3226.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3227,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3243.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3243.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3261.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3261.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3276.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3276.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3293.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3293.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3311,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3311.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3327,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3327.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3344.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3344.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3359.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3360,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3377,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3377.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3393.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3394,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3410.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3410.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3427.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3428,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3443.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3443.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3460.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3460.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3476.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3477.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3495,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3495.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3510.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3510.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3527,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3527.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3542.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3543,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3560.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3560.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3577.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3577.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3593.7000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3593.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3610.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3610.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3627.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3628,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3643.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3643.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3660.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3660.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3677.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3678.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3694.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3694.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3710.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3710.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3727.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3727.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3743.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3744,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3760.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3760.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3777.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3777.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3794.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3794.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3809.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3809.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3829.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3830,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3844.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3844.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3860.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3860.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3877,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3877,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3893.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3893.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3910.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3910.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3927,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3927.2000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3943.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3943.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3961.2000000178814,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3961.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3976.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3977.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 3992.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 3993.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4010.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4010.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4026.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4026.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4043.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4043.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4060.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4060.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4077.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4077.7000000178814,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4093.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4093.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4110.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4110.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4126.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4126.700000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4143.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4143.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4160.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4160.700000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4177,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4177.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4193.700000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4193.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4210.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4210.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4227.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4227.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4243,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4243.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4260.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4260.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4277.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4277.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4293.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4293.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4310.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4310.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4327,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4327.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4342.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4343,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4360.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4360.700000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4377.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4377.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4394.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4394.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4410.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4410.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4427,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4427.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4443.700000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4443.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4460.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4460.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4476.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4477.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4494.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4494.700000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4510.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4510.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4527.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4527.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4543.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4543.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4560.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4560.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4577.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4578,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4593.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4593.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4610.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4610.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4627.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4628,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4643.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4643.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4661.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4661.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4676,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4676.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4693,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4693.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4710.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4710.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4727,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4727.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4744.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4744.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4760.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4760.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4777.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4777.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4794.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4794.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4810.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4810.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4826.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4826.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4843.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4843.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4860.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4860.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4877.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4877.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4893.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4893.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4910.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4910.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4926.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4927.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4943.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4943.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4960.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4960.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4977,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4977.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 4993.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 4993.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5010.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5010.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5027.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5027.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5043.700000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5043.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5060.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5060.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5078.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5078.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5093.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5093.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5110.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5110.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5127,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5127.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5143.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5144,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5160.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5161,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5177,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5177.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5194.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5194.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5210.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5210.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5227,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5227.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5244.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5244.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5260.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5260.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5276,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5276.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5293.700000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5293.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5310.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5310.700000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5326.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5326.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5343.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5343.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5360.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5360.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5377.700000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5377.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5393.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5394.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5409.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5409.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5427.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5427.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5444,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5444.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5459.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5459.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5477.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5478.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5493.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5494,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5510.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5510.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5526,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5526.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5543.700000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5543.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5559.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5559.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5577.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5577.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5593.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5593.700000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5610.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5610.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5627.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5627.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5642.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5642.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5660.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5660.700000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5677,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5677.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5693,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5693.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5709.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5710.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5726.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5726.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5743.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5743.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5761.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5761.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5776,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5776.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5793.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5793.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5810.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5810.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5825.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5826.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5843.700000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5843.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5860.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5860.4000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5876.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5876.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5893.700000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5893.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5911,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5911.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5927.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5927.700000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5944.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5944.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5960.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5960.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5977,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5977.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 5993.700000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 5993.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6009.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6009.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6026,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6026.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6043.700000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6043.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6059.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6059.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6077.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6077.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6092.700000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6093,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6110.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6110.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6126.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6127.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6142.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6142.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6160.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6160.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6177.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6177.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6192.700000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6192.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6209.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6209.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6226.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6227.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6246.300000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6246.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6259.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6259.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6277,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6277.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6294.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6294.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6310.700000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6310.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6325.9000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6326.0999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6343.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6343.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6363.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6364,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6377.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6377.300000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6394,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6394.200000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6410.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6410.700000017881,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6426.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6426.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6442.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6442.800000011921,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6459.4000000059605,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6459.5999999940395,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6480.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6480.9000000059605,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6493.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6494,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6552,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6555.5,
+      "kind": "worker->main",
+      "type": "error",
+      "message": "worker not ready"
+    },
+    {
+      "t": 6555.5999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6572.300000011921,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 6576.4000000059605,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 6576.5999999940395,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 6576.800000011921,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6579,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6595.5,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6608.200000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6608.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6608.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6608.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6608.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6608.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6608.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6608.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6608.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6608.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6609.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6681.300000011921,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6681.4000000059605,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.700000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6681.800000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.800000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.800000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.800000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.800000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.800000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.800000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.9000000059605,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6681.9000000059605,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6682,
+      "kind": "worker->main",
+      "type": "ready"
+    },
+    {
+      "t": 6682.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6682.700000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6682.800000011921,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6682.800000011921,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6682.9000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6683,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6683.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6683.200000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6683.200000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6683.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6778,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 6778.300000011921,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 6778.5,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 6778.5999999940395,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 6778.700000017881,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 6778.700000017881,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 6778.700000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6778.800000011921,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 6778.9000000059605,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 6778.9000000059605,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 6779,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 6779,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 6779.0999999940395,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 6779.0999999940395,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 6779.0999999940395,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 6779.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6779.200000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6779.200000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6779.200000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6779.200000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6779.300000011921,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6779.300000011921,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6779.300000011921,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6779.4000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6779.4000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6786.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6842.300000011921,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 6842.4000000059605,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 6842.5,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6842.800000011921,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6842.800000011921,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6842.800000011921,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6842.9000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6843,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6843.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6843.200000017881,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 7000.700000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7000.800000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7000.800000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7000.800000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7000.800000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7000.800000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7000.9000000059605,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7000.9000000059605,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7000.9000000059605,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7000.9000000059605,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7001.300000011921,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 7001.4000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7001.4000000059605,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7001.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7001.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7001.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7001.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7001.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7001.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7001.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7001.5,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7001.5999999940395,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 7007.0999999940395,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 7062.0999999940395,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 7062.300000011921,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 7062.4000000059605,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 7062.5999999940395,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 7062.5999999940395,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 7062.700000017881,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 7062.700000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7062.9000000059605,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 7062.9000000059605,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 7062.9000000059605,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 7063,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 7063.200000017881,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 7063.4000000059605,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 7063.4000000059605,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 7063.4000000059605,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 7063.4000000059605,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7063.5,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7063.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7063.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7063.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7063.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7063.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7063.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7063.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7063.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7063.5999999940395,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7064.0999999940395,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 7064.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7064.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7064.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7064.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7064.200000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7064.200000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7064.200000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7064.200000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7064.200000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7064.200000017881,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 7064.300000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7064.300000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7064.300000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7064.300000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7064.300000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7064.300000011921,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7064.4000000059605,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7064.4000000059605,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7064.4000000059605,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 7064.5,
+      "kind": "main->worker",
+      "type": "LD"
+    }
+  ]
+}

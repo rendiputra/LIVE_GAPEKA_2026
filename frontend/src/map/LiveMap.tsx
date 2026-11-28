@@ -37,7 +37,7 @@ export interface LiveMapProps {
   readonly follow: boolean;
   readonly onTrainClick: (tripId: string) => void;
   readonly onStationClick: (code: string) => void;
-  readonly onTilesError: (message: string) => void;
+  readonly onTilesWarning: (message: string | null) => void;
   readonly onStatus: (status: MapStatus) => void;
   readonly onDrag?: () => void;
   /**
@@ -121,11 +121,33 @@ function pushStations(map: maplibregl.Map, snapshot: ScheduleSnapshot): void {
   map.getContainer().dataset.stationFeatures = String(data.features.length);
 }
 
+/** Plain background used when the basemap style cannot be fetched at all. */
+const FALLBACK_STYLE = {
+  version: 8,
+  name: "gapeka-fallback",
+  sources: {},
+  layers: [
+    {
+      id: "gapeka-fallback-background",
+      type: "background",
+      paint: { "background-color": "#eef1f4" },
+    },
+  ],
+} as const;
+
+/** Give a slow network this long before declaring the basemap dead. */
+const STYLE_TIMEOUT_MS = 8_000;
+/** No layer warning during normal loading: only after this long. */
+const TILE_WARNING_GRACE_MS = 8_000;
+
 export function LiveMap(props: LiveMapProps): React.ReactElement {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
+  const fallbackRef = useRef<((reason: string) => void) | null>(null);
+  const styleTimeoutRef = useRef<(() => void) | null>(null);
+  const fallbackAppliedRef = useRef(false);
   const readyRef = useRef(false);
   const styleLoadedRef = useRef(false);
 
@@ -230,25 +252,89 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
     };
     map.on("data", onMapData);
 
+    // A failed style request leaves MapLibre with no style at all, so no
+    // source or layer can be added: the whole app would show an empty map.
+    // Swap in a plain background style instead; the rails, stations and trains
+    // are our own sources and render on top of it.
+    let fallbackNoticeTimer: number | null = null;
+    const applyFallback = (reason: string): void => {
+      if (fallbackAppliedRef.current) return;
+      fallbackAppliedRef.current = true;
+      console.warn(`[LiveMap] basemap fallback: ${reason}`);
+      map.getContainer().dataset.basemapFallback = "1";
+      map.setStyle(FALLBACK_STYLE as never, { diff: false });
+      // The app keeps working; the notice is intentionally quiet and late.
+      fallbackNoticeTimer = window.setTimeout(() => {
+        propsRef.current.onTilesWarning(
+          "Peta dasar tidak dapat dimuat; kereta tetap ditampilkan.",
+        );
+      }, TILE_WARNING_GRACE_MS);
+    };
+    fallbackRef.current = applyFallback;
+
+    let styleTimer: number | null = null;
+    const armStyleTimeout = (): void => {
+      if (styleTimer !== null) window.clearTimeout(styleTimer);
+      styleTimer = window.setTimeout(() => {
+        if (!styleLoadedRef.current) applyFallback("style timeout");
+      }, STYLE_TIMEOUT_MS);
+    };
+    armStyleTimeout();
+    styleTimeoutRef.current = armStyleTimeout;
+
+    // A tile error is routine (a 404 or an aborted request during a style
+    // switch). Wait out the grace period instead of alarming the user while
+    // the map is still filling in.
+    let tileWarningTimer: number | null = null;
+    const scheduleTileWarning = (): void => {
+      if (tileWarningTimer !== null) return;
+      tileWarningTimer = window.setTimeout(() => {
+        propsRef.current.onTilesWarning("Sebagian layer peta belum termuat.");
+      }, TILE_WARNING_GRACE_MS);
+    };
+    const clearTileWarning = (): void => {
+      if (tileWarningTimer === null) return;
+      window.clearTimeout(tileWarningTimer);
+      tileWarningTimer = null;
+    };
+
     map.on("error", (event: maplibregl.ErrorEvent) => {
       // Surface the raw message for diagnosis: a validation error in a symbol
-      // layout, a missing source, or a bad beforeId all arrive here, and the
-      // previous behaviour swallowed them all as a generic tile warning.
+      // layout, a missing source, or a bad beforeId all arrive here.
       console.error(`[LiveMap] map error:`, event.error?.message ?? event);
-      // Tile 404s are routine, but they are not fatal: the map keeps the
-      // trains it CAN draw.
       const message = event.error?.message ?? "";
       if (!message) return;
-      propsRef.current.onTilesError(message);
+      // Aborts are expected when a style or source is replaced.
+      if (/abort/i.test(message)) return;
+      if (!styleLoadedRef.current) {
+        applyFallback(message);
+        return;
+      }
+      scheduleTileWarning();
     });
 
-    map.once("style.load", () => {
+    const onStyleLoad = (): void => {
+      if (styleTimer !== null) window.clearTimeout(styleTimer);
+      clearTileWarning();
       styleLoadedRef.current = true;
+      // A recovered basemap clears both a pending and a visible layer warning;
+      // the fallback's delayed notice must not fire after a successful switch.
+      if ((map.getStyle() as { name?: string }).name !== "gapeka-fallback") {
+        if (fallbackNoticeTimer !== null) {
+          window.clearTimeout(fallbackNoticeTimer);
+          fallbackNoticeTimer = null;
+        }
+        propsRef.current.onTilesWarning(null);
+      }
       addLayers(map);
       readyRef.current = true;
       propsRef.current.onStatus({ status: "ready", error: null });
       collapseAttributionOnMobile(map);
-    });
+    };
+    // Every setStyle (basemap switch, fallback) emits style.load; wiring the
+    // layers idempotently here covers all of them. `once` only covered the
+    // first, so a failed switch could never recover.
+    map.on("style.load", onStyleLoad);
 
     map.on("click", "gapeka-trains", (event) => {
       const feature = property(event.features);
@@ -280,7 +366,13 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
     }
 
     return () => {
+      if (styleTimer !== null) window.clearTimeout(styleTimer);
+      styleTimeoutRef.current = null;
+      if (fallbackNoticeTimer !== null) window.clearTimeout(fallbackNoticeTimer);
+      clearTileWarning();
+      map.off("style.load", onStyleLoad);
       map.off("data", onMapData);
+      fallbackRef.current = null;
       attributionButton?.removeEventListener("click", markUserToggled);
       propsRef.current.onInstance?.(null);
       map.remove();
@@ -301,11 +393,12 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
     const current = map.getStyle();
     if (current && (current as { name?: string }).name === style) return;
     styleLoadedRef.current = false;
+    fallbackAppliedRef.current = false;
+    map.getContainer().dataset.basemapFallback = "0";
     map.setStyle(style);
-    map.once("style.load", () => {
-      styleLoadedRef.current = true;
-      addLayers(map);
-    });
+    // A switch to a hanging style needs its own timeout; the mount timer was
+    // cleared when the first style loaded.
+    styleTimeoutRef.current?.();
   }, [props.basemap, props.overlay, addLayers]);
 
   // Overlay toggle without rebuilding the basemap. The overlay must sit BELOW

@@ -7,7 +7,6 @@
  * (ADR 002 amendment, 2026-11-23).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fetchSnapshot } from "./worker/fetchSchedule";
 import { createWorkerClient, type WorkerClient } from "./worker/client";
 import type { WorkerResponse } from "./worker/host";
 import { stationBoard } from "./engine/queries";
@@ -48,7 +47,12 @@ import type {
   PositionsFeatureCollection,
 } from "./worker/geojson";
 
-type WorkerState = "loading" | "ready" | "error";
+/**
+ * Boot is about the SCHEDULE, not the map. Keeping those two lifecycles apart
+ * is what stopped a style-load event from pretending the schedule was ready,
+ * and a transient worker message from pretending it had failed.
+ */
+type BootState = "booting" | "loading" | "ready" | "failed";
 
 interface SelectedStation {
   readonly code: string;
@@ -64,8 +68,8 @@ interface PanRequest {
 
 interface AppState {
   readonly snapshot: ScheduleSnapshot | null;
-  readonly workerState: WorkerState;
-  readonly workerError: string | null;
+  readonly boot: BootState;
+  readonly bootError: string | null;
   readonly clock: ClockState;
   readonly selectedTripId: string | null;
   readonly selectedStation: SelectedStation | null;
@@ -81,7 +85,7 @@ interface AppState {
   readonly following: boolean;
   readonly searchOpen: boolean;
   readonly searchQuery: string;
-  readonly tilesError: string | null;
+  readonly tilesNotice: string | null;
   readonly trainCount: number;
   readonly telemetry: TrainPosition | null;
   readonly trains: PositionsFeatureCollection | null;
@@ -90,8 +94,8 @@ interface AppState {
 
 const INITIAL: AppState = {
   snapshot: null,
-  workerState: "loading",
-  workerError: null,
+  boot: "booting",
+  bootError: null,
   clock: liveInstant(Date.now()),
   selectedTripId: null,
   selectedStation: null,
@@ -107,7 +111,7 @@ const INITIAL: AppState = {
   following: false,
   searchOpen: false,
   searchQuery: "",
-  tilesError: null,
+  tilesNotice: null,
   trainCount: 0,
   telemetry: null,
   trains: null,
@@ -155,6 +159,14 @@ function featureToPosition(feature: PositionsFeature): TrainPosition {
   };
 }
 
+/**
+ * How often the map asks for new positions. The schedule is second-precision,
+ * and at country zoom one second of train movement is sub-pixel, so Live only
+ * needs 1 Hz. Simulation at 60x would visibly jump at 1 Hz, so it gets 4 Hz.
+ */
+const POSITION_INTERVAL_LIVE_MS = 1_000;
+const POSITION_INTERVAL_SIM_MS = 250;
+
 export function App(): React.ReactElement {
   const [state, setState] = useState<AppState>(INITIAL);
   const snapshotRef = useRef<ScheduleSnapshot | null>(null);
@@ -184,8 +196,12 @@ export function App(): React.ReactElement {
     });
 
     const handlers = {
-      onReady: () => {
-        if (!cancelled) set({ workerState: "ready", workerError: null });
+      onReady: (response: Extract<WorkerResponse, { type: "ready" }>) => {
+        if (cancelled) return;
+        // The worker parsed the schedule; hand it over instead of downloading
+        // and parsing the same payload again on the main thread.
+        snapshotRef.current = response.snapshot;
+        set({ snapshot: response.snapshot, boot: "ready", bootError: null });
       },
       onPositions: (response: Extract<WorkerResponse, { type: "positions" }>) => {
         if (cancelled) return;
@@ -205,28 +221,26 @@ export function App(): React.ReactElement {
       onBoard: (response: Extract<WorkerResponse, { type: "board" }>) => {
         if (!cancelled) set({ board: response.entries, boardLoading: false });
       },
+      onNotReady: () => {
+        // A positions request that raced the load. The loop asks again on its
+        // next tick; nothing to surface to the user.
+      },
       onError: (response: Extract<WorkerResponse, { type: "error" }>) => {
-        if (!cancelled) set({ workerState: "error", workerError: response.message });
+        if (cancelled) return;
+        if (response.fatal) {
+          set({ boot: "failed", bootError: response.message });
+        } else {
+          console.error("[worker]", response.message);
+        }
       },
     };
 
     const { client } = createWorkerClient(worker, handlers);
     clientRef.current = client;
+    set({ boot: "loading" });
     // Resolve against the DOCUMENT, not the worker script: inside a worker a
     // relative URL points at /assets/, which breaks a sub-path deployment.
     client.init(new URL("data", document.baseURI).href);
-
-    // The same payload is needed on the main thread for search and the
-    // inspector. Parsing 1.1 MB here is a one-off.
-    void fetchSnapshot(`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/data`)
-      .then((snapshot) => {
-        if (cancelled) return;
-        snapshotRef.current = snapshot;
-        set({ snapshot });
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) set({ workerState: "error", workerError: String(error) });
-      });
 
     return () => {
       cancelled = true;
@@ -246,6 +260,7 @@ export function App(): React.ReactElement {
   useEffect(() => {
     let cancelled = false;
     let lastTick = Date.now();
+    let lastRequestAt = 0;
 
     const tick = (): void => {
       if (cancelled) return;
@@ -267,10 +282,20 @@ export function App(): React.ReactElement {
         clockRef.current = { ...clock, instant: nowMs };
       }
       instantRef.current = instant;
-      clientRef.current?.requestPositions(
-        instant,
-        policyFor(snapshotRef.current, stateRef.current.showFakultatif),
-      );
+      // 1 Hz live / 4 Hz simulation, not one request per animation frame. The worker coalesces, but
+      // 60 posts/s still made React re-render the whole tree at 60 fps, which
+      // showed up as ~9 s of total blocking time under mobile throttling.
+      const interval =
+        clock.mode === "sim" && clock.playing
+          ? POSITION_INTERVAL_SIM_MS
+          : POSITION_INTERVAL_LIVE_MS;
+      if (bootRef.current === "ready" && nowMs - lastRequestAt >= interval) {
+        lastRequestAt = nowMs;
+        clientRef.current?.requestPositions(
+          instant,
+          policyFor(snapshotRef.current, stateRef.current.showFakultatif),
+        );
+      }
       requestAnimationFrame(tick);
     };
 
@@ -284,6 +309,8 @@ export function App(): React.ReactElement {
 
   const stateRef = useRef(state);
   stateRef.current = state;
+  const bootRef = useRef(state.boot);
+  bootRef.current = state.boot;
 
   // Escape dismisses the top active layer, in order:
   // search dropdown > layers popover > about modal > inspector/board.
@@ -394,23 +421,16 @@ export function App(): React.ReactElement {
     [onSelectStation, state.snapshot],
   );
 
-  const onTilesError = useCallback(
-    (message: string) => {
-      if (message) set({ tilesError: message });
+  const onTilesWarning = useCallback(
+    (message: string | null) => {
+      set({ tilesNotice: message });
     },
     [set],
   );
 
-  const onStatus = useCallback(
-    (status: MapStatus) => {
-      if (status.status === "error" && status.error) {
-        set({ workerState: "error", workerError: status.error });
-      } else if (status.status === "ready") {
-        set({ workerState: "ready" });
-      }
-    },
-    [set],
-  );
+  // Map lifecycle is reported for observability only; it must never change the
+  // schedule's boot state.
+  const onStatus = useCallback((_status: MapStatus) => {}, []);
 
   const scrub = useCallback(
     (minutesOfDay: number) => {
@@ -503,7 +523,10 @@ export function App(): React.ReactElement {
   }, [state.panRequest]);
 
   return (
-    <div className="relative h-[100dvh] w-[100vw] overflow-hidden bg-neutral-100">
+    <div
+      className="relative h-[100dvh] w-[100vw] overflow-hidden bg-neutral-100"
+      data-boot-state={state.boot}
+    >
       {/* Z-index scale:
           modal (Tentang)  z-50 > search + layers popover  z-40 >
           status pill  z-30 > inspector / board / dock / legend  z-20.
@@ -518,7 +541,7 @@ export function App(): React.ReactElement {
           follow={state.following}
           onTrainClick={onTrainClick}
           onStationClick={onStationClick}
-          onTilesError={onTilesError}
+          onTilesWarning={onTilesWarning}
           onStatus={onStatus}
           onDrag={() => {
             if (stateRef.current.following) set({ following: false });
@@ -573,8 +596,9 @@ export function App(): React.ReactElement {
                 label={pillLabel}
                 dateLabel={dateLabel(state.clock.instant)}
                 activeCount={state.trainCount}
-                snapshotReady={state.workerState === "ready" || state.snapshot !== null}
-                error={state.tilesError ?? state.workerError}
+                snapshotReady={state.boot === "ready"}
+                loading={state.boot === "booting" || state.boot === "loading"}
+                notice={state.tilesNotice}
               />
             </div>
             <div className="pointer-events-auto relative">
@@ -604,8 +628,9 @@ export function App(): React.ReactElement {
               label={pillLabel}
               dateLabel={dateLabel(state.clock.instant)}
               activeCount={state.trainCount}
-              snapshotReady={state.workerState === "ready" || state.snapshot !== null}
-              error={state.tilesError ?? state.workerError}
+              snapshotReady={state.boot === "ready"}
+              loading={state.boot === "booting" || state.boot === "loading"}
+              notice={state.tilesNotice}
             />
           </div>
           <div className="pointer-events-auto relative shrink-0">
@@ -689,6 +714,7 @@ export function App(): React.ReactElement {
           instant={state.clock.instant}
           playing={state.clock.playing}
           speed={state.clock.speed}
+          disabled={state.boot !== "ready"}
           onScrub={scrub}
           onNudge={nudgeBy}
           onTogglePlay={togglePlay}
@@ -714,13 +740,13 @@ export function App(): React.ReactElement {
         </div>
       ) : null}
 
-      {state.workerState === "loading" && state.snapshot === null ? (
+      {state.boot === "booting" || state.boot === "loading" ? (
         <div
-          className="absolute inset-0 z-30 flex items-center justify-center bg-neutral-50/70 backdrop-blur-sm"
+          className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center p-6"
           role="status"
           aria-live="polite"
         >
-          <div className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 shadow-lg">
+          <div className="flex items-center gap-3 rounded-2xl bg-white/95 px-5 py-4 shadow-lg backdrop-blur">
             <span
               aria-hidden="true"
               className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-200 border-t-blue-700"
@@ -732,7 +758,7 @@ export function App(): React.ReactElement {
         </div>
       ) : null}
 
-      {state.workerState === "error" && state.snapshot === null ? (
+      {state.boot === "failed" ? (
         <div
           className="absolute inset-0 z-30 flex items-center justify-center bg-neutral-50/80 p-6"
           role="alert"
@@ -742,7 +768,8 @@ export function App(): React.ReactElement {
               Jadwal tidak dapat dimuat
             </h2>
             <p className="mt-2 text-[13.5px] leading-relaxed text-neutral-600">
-              {state.workerError ?? "Periksa koneksi internet Anda lalu muat ulang halaman."}
+              Data jadwal gagal dimuat setelah beberapa percobaan. Periksa koneksi
+              internet Anda lalu muat ulang halaman.
             </p>
             <button
               type="button"

@@ -1,0 +1,71 @@
+{
+  "conditions": {
+    "lighthouse": "13.x, mobile default form factor, simulated throttling (4x CPU, 1.6 Mbps, 150 ms RTT)",
+    "server": "same machine, gzip static server, identical data (content hash 2f8588adc0168c0e)",
+    "tiles": "real OpenFreeMap tiles (not stubbed)",
+    "before": "the deployed bundle (frontend/dist at commit 25f81f3)",
+    "after": "the fixed bundle"
+  },
+  "before": {
+    "runs": [
+      {
+        "performance": 49,
+        "accessibility": 100,
+        "best_practices": 100,
+        "seo": 100,
+        "lcp_ms": 5291,
+        "tbt_ms": 24080,
+        "cls": 0.00219,
+        "speed_index_ms": 4069
+      },
+      {
+        "performance": 49,
+        "accessibility": 100,
+        "best_practices": 100,
+        "seo": 100,
+        "lcp_ms": 5139,
+        "tbt_ms": 132932,
+        "cls": 0.00219,
+        "speed_index_ms": 3980
+      }
+    ],
+    "median": {
+      "performance": 49,
+      "lcp_ms": 5291,
+      "tbt_ms": 132932,
+      "cls": 0.00219,
+      "speed_index_ms": 4069
+    }
+  },
+  "after": {
+    "runs": [
+      {
+        "performance": 69,
+        "accessibility": 100,
+        "best_practices": 100,
+        "seo": 100,
+        "lcp_ms": 903,
+        "tbt_ms": 7166,
+        "cls": 0.00013,
+        "speed_index_ms": 3191
+      },
+      {
+        "performance": 69,
+        "accessibility": 100,
+        "best_practices": 100,
+        "seo": 100,
+        "lcp_ms": 904,
+        "tbt_ms": 27286,
+        "cls": 0.00017,
+        "speed_index_ms": 3296
+      }
+    ],
+    "median": {
+      "performance": 69,
+      "lcp_ms": 904,
+      "tbt_ms": 27286,
+      "cls": 0.00017,
+      "speed_index_ms": 3296
+    }
+  }
+}

@@ -53,6 +53,8 @@ export function nudgeMinutes(minutes: number): number {
 
 export interface TimeTravelDockProps {
   readonly mode: "live" | "sim";
+  /** True until the schedule is ready: quiet, non-interactive, still laid out. */
+  readonly disabled?: boolean;
   readonly instant: number;
   readonly playing: boolean;
   readonly speed: ReplaySpeed;
@@ -82,7 +84,13 @@ export function TimeTravelDock(props: TimeTravelDockProps): React.ReactElement {
   return (
     <div
       aria-label="Kontrol waktu"
-      className="pointer-events-auto flex max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-full border border-black/10 bg-white/95 px-3 py-2 shadow-lg backdrop-blur sm:gap-2"
+      aria-busy={props.disabled ? true : undefined}
+      // `inert` removes the controls from the tab order and blocks clicks while
+      // the schedule loads, without unmounting them (no layout shift).
+      inert={props.disabled ? true : undefined}
+      className={`pointer-events-auto flex max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-full border border-black/10 bg-white/95 px-3 py-2 shadow-lg backdrop-blur sm:gap-2 ${
+        props.disabled ? "opacity-60" : ""
+      }`}
     >
       <span
         aria-hidden="true"

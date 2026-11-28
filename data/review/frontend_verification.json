@@ -12,9 +12,9 @@
     "gzip_bytes": 270475
   },
   "vitest": {
-    "test_files": 23,
-    "tests": 279,
-    "passed": 279,
+    "test_files": 24,
+    "tests": 286,
+    "passed": 286,
     "failed": 0,
     "parity_test_status": "passed"
   },
@@ -23,11 +23,11 @@
     "tolerance_m": 1
   },
   "playwright": {
-    "expected": 69,
+    "expected": 75,
     "unexpected": 0,
     "flaky": 0,
     "skipped": 0,
-    "duration_ms": 91056,
+    "duration_ms": 139807,
     "projects": [
       "desktop",
       "desktop-acceptance",
@@ -39,7 +39,7 @@
     "failures": 0,
     "errors": 0,
     "skipped": 0,
-    "duration_s": 14.612
+    "duration_s": 16.052
   },
   "axe": {
     "states": [
@@ -76,18 +76,18 @@
     "viewport": "390x844",
     "tiles_blocked": true,
     "scores": {
-      "performance": 77,
+      "performance": 70,
       "accessibility": 100,
       "best-practices": 96,
       "seo": 91
     },
     "metrics": {
-      "first_contentful_paint_ms": 903.9200000000001,
-      "largest_contentful_paint_ms": 5733.92,
-      "total_blocking_time_ms": 164,
-      "cumulative_layout_shift": 0.0019843789887723684,
-      "speed_index_ms": 1856.8509909190625,
-      "total_byte_weight": 740507
+      "first_contentful_paint_ms": 903.2929999999999,
+      "largest_contentful_paint_ms": 903.2929999999999,
+      "total_blocking_time_ms": 4261,
+      "cumulative_layout_shift": 0.0001298544507086543,
+      "speed_index_ms": 1621.406034833565,
+      "total_byte_weight": 726638
     }
   },
   "reproduce": {

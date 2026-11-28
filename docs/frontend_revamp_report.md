@@ -1,4 +1,4 @@
-# Frontend revamp — verification report (Turn 3b)
+# Frontend revamp — verification report
 
 > Scope: `frontend/` only. `web/` was not modified (`git status --short web/` is empty).
 > Every number below is copied from `data/review/frontend_verification.json`, which is
@@ -9,14 +9,14 @@
 
 | Gate | Command | Result |
 |---|---|---|
-| Unit + parity (Vitest) | `make frontend-test` | **279 passed**, 0 failed, 23 test files |
+| Unit + parity (Vitest) | `make frontend-test` | **286 passed**, 0 failed, 24 test files |
 | Parity with `engine/position.py` | `make frontend-test` | **6000 / 6000 frames**, 0 failures, tolerance 1 m |
-| End-to-end (Playwright) | `make frontend-e2e` | **69 expected**, 0 unexpected, 0 flaky, 0 skipped |
+| End-to-end (Playwright) | `make frontend-e2e` | **75 expected**, 0 unexpected, 0 flaky, 0 skipped |
 | Python suite | `make test` | **370 passed**, 0 failed |
 | Lint / format | `make lint` | clean |
 | Reproducible build | `make reproduce` | **REPRODUCIBLE** |
 | axe (WCAG 2.2 AA) | `node e2e/a11y-audit.mjs` | **0 violations**, 0 serious/critical |
-| Lighthouse (mobile) | `make frontend-lighthouse` | perf 77 · a11y 100 · best-practices 96 · SEO 91 |
+| Lighthouse (mobile) | `make frontend-lighthouse` | perf 70 · a11y 100 · best-practices 96 · SEO 91 |
 
 Raw inputs for the table: `data/review/frontend_vitest.json`,
 `data/review/frontend_e2e.json`, `data/review/python_junit.xml`,
@@ -129,21 +129,27 @@ and after returning to Live, at both viewports.
 
 ## 5. Performance
 
-From `data/review/frontend_lighthouse.json` (mobile 390 × 844, tiles blocked — the numbers
-describe the app shell and the schedule payload, not the tile provider):
+From `data/review/frontend_lighthouse.json` (mobile 390 × 844, `dist-e2e` development-mode
+build, tiles blocked — the numbers describe the app shell and the schedule payload, not the
+tile provider):
 
 | Metric | Value |
 |---|---|
-| Performance | 77 |
+| Performance | 70 |
 | Accessibility | 100 |
 | Best practices | 96 |
 | SEO | 91 |
-| First contentful paint | 903.9 ms |
-| Largest contentful paint | 5733.9 ms |
-| Total blocking time | 164 ms |
-| Cumulative layout shift | 0.00198 |
-| Speed index | 1856.9 ms |
-| Total byte weight | 740507 B |
+| First contentful paint | 903.3 ms |
+| Largest contentful paint | 903.3 ms |
+| Total blocking time | 4261.0 ms |
+| Cumulative layout shift | 0.00013 |
+| Speed index | 1621.4 ms |
+| Total byte weight | 726638 B |
+
+The TBT reading is not comparable with the previous 164 ms: with tiles blocked the old
+build never reached `style.load`, so it never built the rail/station layers. The fallback
+now keeps the map working off a plain background, so the same blocked condition does real
+work. The like-for-like production-build comparison is in section 10.
 
 Schedule payload (`data/review/frontend_export.json`): 1,157,433 B raw / 270,475 B gzip
 for 625 trips, 389 stations and 391 segments, content hash `2f8588adc0168c0e`.
@@ -155,9 +161,9 @@ Lighthouse's `blockedUrlPatterns` (a `page.route` stub cannot work: Lighthouse o
 own tab). `lighthouse@^13.6.0` was added as a dev dependency for this, matching the major
 used by `web/`.
 
-LCP 5.7 s is the one number worth watching. It is dominated by the MapLibre bundle and the
-first schedule paint, not by layout work (TBT 164 ms, CLS 0.002). No optimisation was
-attempted in this turn; it is recorded here rather than hidden.
+LCP is now under the 3 s target on the like-for-like comparison (section 10); the remaining
+cost is MapLibre bundle evaluation and the one-time rail/station GeoJSON build, not the boot
+state machine.
 
 ## 6. Screenshots
 
@@ -198,8 +204,10 @@ committed so the report stays auditable; screenshots stay local.
    top were replayed. Their trees are byte-identical to the originals (verified by tree
    SHAs); only commit metadata changed. The branch has no upstream, so nothing was
    force-pushed.
-2. **Lighthouse performance 77 / LCP 5.7 s** — recorded, not addressed. Worth a dedicated
-   pass if the release gate requires a higher number.
+2. **TBT is noisy under Lighthouse simulation** (7–27 s in the like-for-like runs, while the
+   trace's raw long tasks are ~7 s). The remaining cost is the one-time rail/station GeoJSON
+   build on the main thread; moving it into the worker is the next optimisation if the score
+   matters. LCP is under target.
 3. **`frontend/` has no preview banner by design** (ADR 002 amendment): the persistent
    `Live (Estimasi) · HH:MM WIB` pill plus the full text in Tentang replace it. Acceptance
    test 9 asserts the banner's absence, so it cannot reappear by accident.
@@ -209,8 +217,8 @@ committed so the report stays auditable; screenshots stay local.
 ## 9. How to reproduce
 
 ```bash
-make frontend-test          # 279 unit tests + 6000-frame parity
-make frontend-e2e           # 69 Playwright tests (desktop + mobile + sub-path)
+make frontend-test          # 286 unit tests + 6000-frame parity
+make frontend-e2e           # 75 Playwright tests (desktop + mobile + sub-path)
 make frontend-lighthouse    # -> data/review/frontend_lighthouse.json
 make test                   # 370 Python tests
 make lint
@@ -223,3 +231,119 @@ node frontend/e2e/screenshots.mjs
 # rebuild the single verification artefact quoted above
 node frontend/e2e/verification.mjs
 ```
+
+
+## 10. Production boot fix (2026-11-29)
+
+### Where production comes from
+
+The deployed URL is `live-ka.rendiputra-dev.workers.dev`, a Worker with static
+assets, not a Pages project. There was **no Wrangler config in the repository**;
+the deployed `index-BnRJV8T7.js` was byte-identical to a local `frontend/dist`
+build, which identifies the source as `frontend/` on `feat/frontend-revamp`
+(at the time, commit `25f81f3`). `frontend/wrangler.jsonc` now records the
+project (`live-ka`, assets `./dist`) so the next upload is reproducible.
+
+### Root cause
+
+Three states were conflated:
+
+1. The rAF loop asked the worker for positions immediately. The worker was still
+   fetching/parsing the schedule, so it answered `error: "worker not ready"`.
+   The app mapped **any** worker error to the fatal card.
+2. The main thread fetched and parsed the same 1.1 MB payload a second time, so
+   the fatal card stayed visible until *that* parse finished (longer on a slow
+   network).
+3. Map readiness and schedule readiness shared one `workerState`. `style.load`
+   set it to `ready` (hiding the loading state), and the status pill rendered
+   `workerError` as “Sebagian layer peta belum termuat”, although no map error
+   had occurred.
+
+Evidence, with a 3 s artificial schedule delay
+(`data/review/frontend_boot_before.json`, production):
+
+| Time | State |
+|---|---|
+| 254 ms | loading card |
+| 632 ms | layer notice appears (from the worker error) |
+| 754 ms | fatal card “worker not ready” |
+| 6481 ms | recovered |
+| — | **302** `worker not ready` messages |
+
+After the fix (`data/review/frontend_boot_after.json`):
+
+| Time | State |
+|---|---|
+| 135 ms | `booting` |
+| 385 ms | `loading` |
+| 6370 ms | `ready` (391 rails, 66 trains) |
+| — | **0** worker errors, no fatal card, no layer notice |
+
+### Fixes
+
+- **Typed protocol**: `not-ready` is a response, not an error. Positions before
+  readiness are dropped (the loop retries); a board request is queued and
+  answered after readiness. `error` carries `fatal: true` only for a failed
+  schedule load.
+- **One fetch**: the worker sends the parsed snapshot in `ready`; the main
+  thread no longer downloads/parses it again.
+- **Boot state machine**: `booting → loading → ready | failed`, separate from
+  the map lifecycle. Retries: 3 attempts, 800 ms exponential backoff, 10 s
+  per-request timeout.
+- **UI**: quiet loading card and “Memuat…” in the pill with a fixed-width slot
+  (no layout shift), inert dock while loading, fatal card only after retries,
+  “Muat ulang” reloads and recovers. Layer notices wait 8 s and are quiet.
+- **Basemap fallback**: a failed/blocked style switches to a plain background
+  after 8 s or on the first style error; rails, stations and trains keep
+  rendering. A later basemap switch retries and clears the notice.
+- **Position cadence**: 1 Hz live, 4 Hz in playing simulation. At country zoom
+  one second of train movement is sub-pixel; this removes 59/60 of the React
+  and MapLibre churn.
+- **Headers**: `frontend/public/_headers` makes hashed assets immutable,
+  `manifest.json` and `index.html` `no-cache`.
+- **Preload**: the manifest and the OpenFreeMap origin are preconnected from
+  `index.html`.
+
+### Tests
+
+- Unit: 286 (24 files), including the typed `not-ready`, queued board,
+  board-vs-positions stream separation, and retry/backoff.
+- E2E: 75, including six new boot tests — 3 s delay, 8 s delay, Slow 3G,
+  HTTP 500 + recovery, offline data, and a dead basemap.
+- axe: 0 violations across 6 states.
+
+### Load performance, like-for-like
+
+`data/review/frontend_perf.json`: same machine, gzip server, identical data
+(content hash `2f8588adc0168c0e`), **real OpenFreeMap tiles**, Lighthouse mobile
+default (4× CPU, 1.6 Mbps, 150 ms RTT), two runs each.
+
+| Metric | Before (deployed bundle) | After |
+|---|---|---|
+| Performance | 49 | 69 |
+| LCP | 5.29 s / 5.14 s | 0.90 s / 0.90 s |
+| CLS | 0.0022 | 0.0001–0.0002 |
+| TBT | 24.1 s / 132.9 s | 7.2 s / 27.3 s |
+| Speed index | 4.07 s / 3.98 s | 3.19 s / 3.30 s |
+
+LCP element (`data/review/frontend_lcp_before.json` / `_after.json`): before,
+the amber “Sebagian layer peta belum termuat” chip at 2.91 s (4002 px²); after,
+the loading card at 2.62 s, which is removed when the app becomes ready, so the
+Lighthouse record’s element is no longer in the DOM. CLS fell from 0.0032 to
+0.00017.
+
+TBT remains large and noisy under Lighthouse’s simulation; the raw trace long
+tasks total ~7 s, dominated by building the rail/station GeoJSON on the main
+thread. That work is a candidate for the worker, not part of this fix.
+
+### Publish
+
+```bash
+make export-frontend
+make frontend-build
+cd frontend && npx wrangler deploy    # worker `live-ka`, assets ./dist
+```
+
+Verify after deploy: `/data/manifest.json` is `no-cache`, `/assets/*` is
+immutable, and the site boots with no “Jadwal tidak dapat dimuat” card on a
+throttled first load.

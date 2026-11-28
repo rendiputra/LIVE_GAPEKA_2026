@@ -70,7 +70,8 @@ export function StatusPill(props: {
   readonly dateLabel: string;
   readonly activeCount: number;
   readonly snapshotReady: boolean;
-  readonly error: string | null;
+  readonly loading: boolean;
+  readonly notice: string | null;
 }): React.ReactElement {
   const live = props.mode === "live";
   return (
@@ -90,16 +91,21 @@ export function StatusPill(props: {
       <span className="hidden text-[12px] whitespace-nowrap text-neutral-500 tabular-nums sm:inline">
         {props.dateLabel}
       </span>
-      <span className="text-[12px] font-medium whitespace-nowrap text-neutral-700 tabular-nums">
-        {props.snapshotReady ? `${props.activeCount} KA` : "…"}
+      {/* Fixed width: the text changes between "Memuat…" and "N KA", and a
+          growing pill would shift the layout every time the app boots. */}
+      <span className="inline-block min-w-[64px] text-right text-[12px] font-medium whitespace-nowrap text-neutral-700 tabular-nums">
+        {props.loading ? "Memuat…" : props.snapshotReady ? `${props.activeCount} KA` : "…"}
       </span>
-      {props.error ? (
+      {props.notice ? (
         <span
           className="text-[12px] font-medium text-amber-700"
-          title={props.error}
+          title={props.notice}
+          role="status"
         >
           <span className="sr-only">Peringatan peta: </span>
-          Sebagian layer peta belum termuat
+          {props.notice.startsWith("Peta dasar")
+            ? "Peta dasar tidak termuat"
+            : "Sebagian layer peta belum termuat"}
         </span>
       ) : null}
     </div>

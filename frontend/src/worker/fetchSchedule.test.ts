@@ -3,7 +3,7 @@
  * injected so the cache-busting rules are testable without a network.
  */
 import { describe, expect, it } from "vitest";
-import { fetchSnapshot } from "./fetchSchedule";
+import { fetchSnapshot, fetchSnapshotWithRetry } from "./fetchSchedule";
 import { readExportedBundle } from "../engine/testUtils";
 
 describe("fetchSnapshot", () => {
@@ -51,5 +51,54 @@ describe("fetchSnapshot", () => {
       throw new Error(`404 ${url}`);
     };
     await expect(fetchSnapshot("/data", fetchJson)).rejects.toThrow(/\/data\/manifest\.json/);
+  });
+});
+describe("fetchSnapshotWithRetry", () => {
+  it("retries a transient failure and succeeds on the third attempt", async () => {
+    const raw = await readExportedBundle();
+    let manifestCalls = 0;
+    const requested: string[] = [];
+    const delays: number[] = [];
+    const fetchJson = async (url: string): Promise<unknown> => {
+      requested.push(url);
+      if (url.endsWith("manifest.json")) {
+        manifestCalls += 1;
+        if (manifestCalls < 3) throw new Error("503 Service Unavailable");
+        return raw.manifest;
+      }
+      if (url.includes("stations.")) return raw.stations;
+      if (url.includes("segments.")) return raw.segments;
+      if (url.includes("trips.")) return raw.trips;
+      throw new Error(`unexpected ${url}`);
+    };
+
+    const snapshot = await fetchSnapshotWithRetry("/data", fetchJson, {
+      attempts: 3,
+      baseDelayMs: 100,
+      sleep: async (ms) => {
+        delays.push(ms);
+      },
+    });
+
+    expect(manifestCalls).toBe(3);
+    expect(delays).toEqual([100, 200]);
+    expect(snapshot.trips).toHaveLength(625);
+  });
+
+  it("gives up after the configured attempts and keeps the failing URL", async () => {
+    const delays: number[] = [];
+    const fetchJson = async (url: string): Promise<unknown> => {
+      throw new Error(`500 for ${url}`);
+    };
+    await expect(
+      fetchSnapshotWithRetry("/data", fetchJson, {
+        attempts: 3,
+        baseDelayMs: 50,
+        sleep: async (ms) => {
+          delays.push(ms);
+        },
+      }),
+    ).rejects.toThrow(/\/data\/manifest\.json/);
+    expect(delays).toEqual([50, 100]);
   });
 });

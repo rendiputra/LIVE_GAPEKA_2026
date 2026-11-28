@@ -1,0 +1,14 @@
+{
+  "url": "http://127.0.0.1:4177/",
+  "lcp": [
+    {
+      "startTime": 2624,
+      "size": 3553,
+      "tag": null,
+      "cls": null,
+      "text": ""
+    }
+  ],
+  "cls": 0.00017434444829838298,
+  "boot": "ready"
+}

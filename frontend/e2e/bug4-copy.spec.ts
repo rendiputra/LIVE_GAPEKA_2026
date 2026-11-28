@@ -3,12 +3,14 @@
  *
  * MapLibre treats a tile HTTP 404 as an empty tile, not an error, so the route
  * must fail with a server error (500) to exercise the real `map.on("error")`
- * wiring. The assertion is on the sentence a user actually reads.
+ * wiring. OpenFreeMap serves vector tiles as `*.pbf` under a dated TileJSON
+ * path, so match the extension rather than a path that changes upstream.
+ * Since the boot fix, the warning is deliberately delayed by a grace period.
  */
 import { expect, test } from "@playwright/test";
 
 test("a failed tile shows 'Sebagian layer peta belum termuat'", async ({ page }) => {
-  await page.route("**/tiles.openfreemap.org/planet/**", (route) =>
+  await page.route("**/*.pbf", (route) =>
     route.fulfill({ status: 500, contentType: "text/plain", body: "boom" }),
   );
 
