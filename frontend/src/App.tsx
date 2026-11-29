@@ -11,7 +11,7 @@ import { createWorkerClient, type WorkerClient } from "./worker/client";
 import type { WorkerResponse } from "./worker/host";
 import { stationBoard } from "./engine/queries";
 import { wibFromEpochMs } from "./engine/time";
-import type { Policy, ScheduleSnapshot, TrainPosition } from "./engine/types";
+import type { Policy, ScheduleSnapshot, Station, TrainPosition, Trip } from "./engine/types";
 import { LiveMap, cameraPadding, type MapStatus } from "./map/LiveMap";
 import { BASEMAPS, OVERLAYS, type BasemapId, type OverlayId } from "./map/sources";
 import {
@@ -68,6 +68,10 @@ interface PanRequest {
 
 interface AppState {
   readonly snapshot: ScheduleSnapshot | null;
+  readonly railUrl: string | null;
+  readonly stationsUrl: string | null;
+  readonly railCount: number;
+  readonly stationCount: number;
   readonly boot: BootState;
   readonly bootError: string | null;
   readonly clock: ClockState;
@@ -94,6 +98,10 @@ interface AppState {
 
 const INITIAL: AppState = {
   snapshot: null,
+  railUrl: null,
+  stationsUrl: null,
+  railCount: 0,
+  stationCount: 0,
   boot: "booting",
   bootError: null,
   clock: liveInstant(Date.now()),
@@ -187,6 +195,14 @@ export function App(): React.ReactElement {
   }, []);
 
   const mapRef = useRef<import("maplibre-gl").Map | null>(null);
+  // The schedule is streamed: meta + stations arrive first, then trips in small
+  // chunks, then `snapshot-complete`. Nothing is published until it is whole.
+  const pendingMeta = useRef<{
+    meta: Omit<ScheduleSnapshot, "stations" | "trips">;
+    stations: Map<string, Station>;
+  } | null>(null);
+  const pendingTrips = useRef<Trip[]>([]);
+  const snapshotComplete = useRef(false);
 
   // --- worker ---
   useEffect(() => {
@@ -195,13 +211,61 @@ export function App(): React.ReactElement {
       type: "module",
     });
 
+    const buildIfReady = (): void => {
+      if (!snapshotComplete.current) return;
+      const pending = pendingMeta.current;
+      if (!pending) return;
+      const snapshot: ScheduleSnapshot = {
+        ...pending.meta,
+        stations: pending.stations,
+        trips: pendingTrips.current,
+      };
+      snapshotRef.current = snapshot;
+      set({ snapshot });
+      pendingMeta.current = null;
+      pendingTrips.current = [];
+    };
+
     const handlers = {
       onReady: (response: Extract<WorkerResponse, { type: "ready" }>) => {
         if (cancelled) return;
-        // The worker parsed the schedule; hand it over instead of downloading
-        // and parsing the same payload again on the main thread.
-        snapshotRef.current = response.snapshot;
-        set({ snapshot: response.snapshot, boot: "ready", bootError: null });
+        pendingMeta.current = {
+          meta: JSON.parse(response.snapshotMetaJson) as Omit<
+            ScheduleSnapshot,
+            "stations" | "trips"
+          >,
+          stations: new Map(JSON.parse(response.stationsJson) as Array<[string, Station]>),
+        };
+        pendingTrips.current = [];
+        snapshotComplete.current = false;
+        const railUrl = URL.createObjectURL(
+          new Blob([response.railJson], { type: "application/json" }),
+        );
+        const stationsUrl = URL.createObjectURL(
+          new Blob([response.stationsJson], { type: "application/json" }),
+        );
+        // The map can start fetching its geometry now; the app stays in
+        // `loading` until the trips are all here.
+        set({
+          railUrl,
+          stationsUrl,
+          railCount: response.railCount,
+          stationCount: response.stationCount,
+          boot: "ready",
+          bootError: null,
+        });
+        // The worker has the schedule: positions and the map can start now.
+        // The trips stream in for search/inspector a few hundred ms later.
+        performance.mark("gapeka:schedule-ready");
+      },
+      onTripsChunk: (response: Extract<WorkerResponse, { type: "trips-chunk" }>) => {
+        if (cancelled) return;
+        pendingTrips.current.push(...response.trips);
+      },
+      onSnapshotComplete: () => {
+        if (cancelled) return;
+        snapshotComplete.current = true;
+        buildIfReady();
       },
       onPositions: (response: Extract<WorkerResponse, { type: "positions" }>) => {
         if (cancelled) return;
@@ -421,6 +485,14 @@ export function App(): React.ReactElement {
     [onSelectStation, state.snapshot],
   );
 
+  // Free the blob URLs if they are replaced or the app unmounts.
+  useEffect(() => {
+    return () => {
+      if (state.railUrl) URL.revokeObjectURL(state.railUrl);
+      if (state.stationsUrl) URL.revokeObjectURL(state.stationsUrl);
+    };
+  }, [state.railUrl, state.stationsUrl]);
+
   const onTilesWarning = useCallback(
     (message: string | null) => {
       set({ tilesNotice: message });
@@ -526,6 +598,8 @@ export function App(): React.ReactElement {
     <div
       className="relative h-[100dvh] w-[100vw] overflow-hidden bg-neutral-100"
       data-boot-state={state.boot}
+      data-snapshot-trips={state.snapshot?.trips.length ?? 0}
+      data-snapshot-stations={state.snapshot?.stations.size ?? 0}
     >
       {/* Z-index scale:
           modal (Tentang)  z-50 > search + layers popover  z-40 >
@@ -534,10 +608,17 @@ export function App(): React.ReactElement {
       <div className="absolute inset-0 -z-0">
         <LiveMap
           snapshot={state.snapshot}
+          railUrl={state.railUrl}
+          stationsUrl={state.stationsUrl}
+          railCount={state.railCount}
+          stationCount={state.stationCount}
           selectedTripId={state.selectedTripId}
           basemap={state.basemap}
           overlay={state.overlay}
           trains={state.trains}
+          positionIntervalMs={
+            state.clock.mode === "sim" && state.clock.playing ? 250 : 1_000
+          }
           follow={state.following}
           onTrainClick={onTrainClick}
           onStationClick={onStationClick}

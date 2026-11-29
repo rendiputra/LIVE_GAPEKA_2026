@@ -27,6 +27,10 @@ export interface WorkerClientHandlers {
   ) => void;
   readonly onBoard: (response: Extract<WorkerResponse, { type: "board" }>) => void;
   readonly onNotReady: (response: Extract<WorkerResponse, { type: "not-ready" }>) => void;
+  readonly onTripsChunk: (response: Extract<WorkerResponse, { type: "trips-chunk" }>) => void;
+  readonly onSnapshotComplete: (
+    response: Extract<WorkerResponse, { type: "snapshot-complete" }>,
+  ) => void;
   readonly onError: (response: Extract<WorkerResponse, { type: "error" }>) => void;
 }
 
@@ -73,6 +77,12 @@ export function createWorkerClient(
       case "not-ready":
         if (response.requestId !== latestPositions.current) return;
         handlers.onNotReady(response);
+        return;
+      case "trips-chunk":
+        handlers.onTripsChunk(response);
+        return;
+      case "snapshot-complete":
+        handlers.onSnapshotComplete(response);
         return;
       case "error":
         handlers.onError(response);
@@ -132,6 +142,8 @@ export function useWorker(handlers: WorkerClientHandlers): WorkerClient | null {
       onPositions: (response) => handlersRef.current.onPositions(response),
       onBoard: (response) => handlersRef.current.onBoard(response),
       onNotReady: (response) => handlersRef.current.onNotReady(response),
+      onTripsChunk: (response) => handlersRef.current.onTripsChunk(response),
+      onSnapshotComplete: (response) => handlersRef.current.onSnapshotComplete(response),
       onError: (response) => handlersRef.current.onError(response),
     });
     clientRef.current = client;

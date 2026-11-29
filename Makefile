@@ -1,4 +1,4 @@
-.PHONY: setup doctor inventory extract parse parse-intercity conflicts validity summary-tables stations build-db phase3a verify-status validate geometry geometry-baseline triple engine-sweep engine-replay suspects coverage h5h6 day-offsets bridge-probe snap-experiment verify-sheet import-verifications v15 snap-audit station-spacing basemap web-assets export-web export-frontend parity web-dev web-build web-test web-e2e web-lighthouse frontend-dev frontend-build frontend-test frontend-e2e frontend-lighthouse deploy-plan reports test lint fmt serve clean
+.PHONY: launch-checklist smoke-prod setup doctor inventory extract parse parse-intercity conflicts validity summary-tables stations build-db phase3a verify-status validate geometry geometry-baseline triple engine-sweep engine-replay suspects coverage h5h6 day-offsets bridge-probe snap-experiment verify-sheet import-verifications v15 snap-audit station-spacing basemap web-assets export-web export-frontend parity web-dev web-build web-test web-e2e web-lighthouse frontend-dev frontend-build frontend-test frontend-e2e frontend-lighthouse deploy-plan reports test lint fmt serve clean
 
 PDF ?= data/input/GAPEKA_2026.pdf
 
@@ -132,6 +132,12 @@ frontend-dev: export-frontend ## Vite dev server for the new frontend
 
 frontend-test: export-frontend parity ## Vitest unit + 6000-frame parity gate
 	cd frontend && pnpm install --silent && pnpm test
+
+launch-checklist: ## generate docs/LAUNCH_CHECKLIST.md from repo artefacts
+	uv run python -m pipeline.launch_checklist
+
+smoke-prod: ## production smoke test (URL=https://...)
+	cd frontend && URL=$(URL) node e2e/smoke-prod.mjs
 
 frontend-e2e: export-frontend ## Playwright smoke (specs land with the UI in Turn 3)
 	cd frontend && pnpm install --silent && pnpm e2e

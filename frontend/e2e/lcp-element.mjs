@@ -8,7 +8,7 @@
 import { chromium } from "@playwright/test";
 import { writeFileSync } from "node:fs";
 
-const URL = process.env.LH_URL ?? "http://127.0.0.1:4173/";
+const URL = process.env.LH_URL ?? "http://127.0.0.1:4183/";
 const OUT = process.env.LH_OUT;
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 390, height: 844 } });

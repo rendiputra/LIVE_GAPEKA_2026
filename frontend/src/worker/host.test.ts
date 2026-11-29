@@ -44,10 +44,29 @@ describe("worker host: init", () => {
     expect(ready[0]!.trips).toBe(625);
     expect(ready[0]!.segments).toBe(391);
     expect(ready[0]!.stations).toBe(389);
-    // The main thread no longer downloads the schedule a second time: the
-    // worker hands over the snapshot it already parsed.
-    expect(ready[0]!.snapshot.trips).toHaveLength(625);
-    expect(ready[0]!.snapshot.stations.size).toBe(389);
+    // Meta and stations are small; trips are streamed separately.
+    const meta = JSON.parse(ready[0]!.snapshotMetaJson) as { contentHash: string };
+    expect(meta.contentHash).toMatch(/^[0-9a-f]{16}$/);
+    expect(JSON.parse(ready[0]!.stationsJson) as unknown[]).toHaveLength(389);
+    // Map geometry is built off the main thread and shipped as JSON.
+    expect((JSON.parse(ready[0]!.railJson) as { features: unknown[] }).features).toHaveLength(391);
+    expect(ready[0]!.railCount).toBe(391);
+    expect(ready[0]!.stationCount).toBeGreaterThan(300);
+  });
+
+  it("streams the trips in chunks and ends with snapshot-complete", async () => {
+    const out = recorder();
+    const host = createWorkerHost({ loadSnapshot: realSnapshot, post: out.post });
+    host.receive({ type: "init" });
+    await host.whenIdle();
+
+    const chunks = out.ofType("trips-chunk");
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(new Set(chunks.map((chunk) => chunk.index)).size).toBe(chunks.length);
+    const trips = chunks.flatMap((chunk) => chunk.trips);
+    expect(trips).toHaveLength(625);
+    expect(new Set(trips.map((trip) => trip.tripId)).size).toBe(625);
+    expect(out.messages.at(-1)!.type).toBe("snapshot-complete");
   });
 
   it("reports a load failure instead of hanging", async () => {

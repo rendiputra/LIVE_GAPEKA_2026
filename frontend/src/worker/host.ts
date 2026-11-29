@@ -9,11 +9,12 @@
  * recent request, so an unanswered stale id is expected, not lost data. The
  * newest request is always answered.
  */
+import { railNetworkGeoJSON, stationsGeoJSON } from "../map/layers";
 import { positionsAt } from "../engine/position";
 import { stationBoard, type BoardEntry } from "../engine/queries";
 import { createLatestRunner } from "./coalesce";
 import { toPositionsGeoJSON, type PositionsFeatureCollection } from "./geojson";
-import type { Policy, ScheduleSnapshot } from "../engine/types";
+import type { Policy, ScheduleSnapshot, Trip } from "../engine/types";
 import { DEFAULT_POLICY } from "../engine/types";
 
 export type WorkerRequest =
@@ -51,7 +52,17 @@ export type WorkerResponse =
        * and parse the same 1.1 MB payload a second time. Structured-cloneable:
        * plain objects, arrays and Maps only.
        */
-      readonly snapshot: ScheduleSnapshot;
+      /**
+       * Everything except the trips, as JSON text. Structured-cloning the
+       * parsed snapshot plus map geometry cost ~450 ms of main-thread time at
+       * 4x CPU; parsing the whole snapshot at once cost ~700 ms. Trips are
+       * streamed in `trips-chunk` messages so no single task is large.
+       */
+      readonly snapshotMetaJson: string;
+      readonly stationsJson: string;
+      readonly railJson: string;
+      readonly railCount: number;
+      readonly stationCount: number;
       readonly versionName: string;
       readonly effectiveFrom: string;
       readonly effectiveTo: string | null;
@@ -70,6 +81,15 @@ export type WorkerResponse =
        */
       readonly type: "not-ready";
       readonly requestId: number;
+    }
+  | {
+      readonly type: "trips-chunk";
+      readonly index: number;
+      readonly total: number;
+      readonly trips: readonly Trip[];
+    }
+  | {
+      readonly type: "snapshot-complete";
     }
   | {
       readonly type: "positions";
@@ -119,9 +139,16 @@ export function createWorkerHost(deps: WorkerHostDeps): WorkerHost {
         segmentKeys.add(`${a}|${b}`);
       }
     }
+    const rail = railNetworkGeoJSON(loaded.trips);
+    const stationPoints = stationsGeoJSON(loaded.stations.values());
+    const { trips, stations: _stationMap, ...meta } = loaded;
     deps.post({
       type: "ready",
-      snapshot: loaded,
+      snapshotMetaJson: JSON.stringify(meta),
+      railJson: JSON.stringify(rail),
+      stationsJson: JSON.stringify([...loaded.stations.entries()]),
+      railCount: rail.features.length,
+      stationCount: stationPoints.features.length,
       versionName: loaded.versionName,
       effectiveFrom: loaded.effectiveFrom,
       effectiveTo: loaded.effectiveTo,
@@ -132,6 +159,20 @@ export function createWorkerHost(deps: WorkerHostDeps): WorkerHost {
       stations: loaded.stations.size,
       attribution: loaded.attribution,
     });
+
+    // Stream the trips in small JSON chunks: each message is parsed by the
+    // page in its own task, below the long-task threshold.
+    const CHUNK = 10;
+    const total = Math.ceil(loaded.trips.length / CHUNK);
+    for (let index = 0; index < total; index += 1) {
+      deps.post({
+        type: "trips-chunk",
+        index,
+        total,
+        trips: loaded.trips.slice(index * CHUNK, (index + 1) * CHUNK),
+      });
+    }
+    deps.post({ type: "snapshot-complete" });
   };
 
   const runner = createLatestRunner<Extract<WorkerRequest, { type: "positions" }>>(

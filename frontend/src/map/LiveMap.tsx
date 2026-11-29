@@ -15,11 +15,8 @@ import {
   type BasemapId,
   type OverlayId,
 } from "./sources";
-import {
-  railNetworkGeoJSON,
-  routeGeoJSON,
-  stationsGeoJSON,
-} from "./layers";
+import { routeGeoJSON } from "./layers";
+import { tweenPositions } from "./tween";
 import type { ScheduleSnapshot, TrainPosition } from "../engine/types";
 import type { PositionsFeatureCollection } from "../worker/geojson";
 
@@ -30,10 +27,16 @@ export interface MapStatus {
 
 export interface LiveMapProps {
   readonly snapshot: ScheduleSnapshot | null;
+  readonly railUrl: string | null;
+  readonly stationsUrl: string | null;
+  readonly railCount: number;
+  readonly stationCount: number;
   readonly selectedTripId: string | null;
   readonly basemap: BasemapId;
   readonly overlay: OverlayId;
   readonly trains: PositionsFeatureCollection | null;
+  /** Worker cadence: the tween duration, so markers land exactly on each sample. */
+  readonly positionIntervalMs: number;
   readonly follow: boolean;
   readonly onTrainClick: (tripId: string) => void;
   readonly onStationClick: (code: string) => void;
@@ -101,10 +104,8 @@ function collapseAttributionOnMobile(map: maplibregl.Map): void {
   attribution.classList.remove("maplibregl-compact-show");
 }
 
-function pushRail(map: maplibregl.Map, snapshot: ScheduleSnapshot): void {
-  const data = railNetworkGeoJSON(snapshot.trips);
-  setData(map, "gapeka-rail", data as never);
-  map.getContainer().dataset.railFeatures = String(data.features.length);
+function pushRail(map: maplibregl.Map, url: string): void {
+  setData(map, "gapeka-rail", url as never);
 }
 
 /**
@@ -115,10 +116,8 @@ function pushRail(map: maplibregl.Map, snapshot: ScheduleSnapshot): void {
  * labels never appeared. `data-station-features` is read-only observability for
  * the e2e suite (a canvas probe cannot see symbols that were never placed).
  */
-function pushStations(map: maplibregl.Map, snapshot: ScheduleSnapshot): void {
-  const data = stationsGeoJSON(snapshot.stations.values());
-  setData(map, "gapeka-stations", data as never);
-  map.getContainer().dataset.stationFeatures = String(data.features.length);
+function pushStations(map: maplibregl.Map, url: string): void {
+  setData(map, "gapeka-stations", url as never);
 }
 
 /** Plain background used when the basemap style cannot be fetched at all. */
@@ -150,9 +149,23 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
   const fallbackAppliedRef = useRef(false);
   const readyRef = useRef(false);
   const styleLoadedRef = useRef(false);
+  const firstTrainMarkedRef = useRef(false);
+  const currentTrainsRef = useRef<PositionsFeatureCollection | null>(null);
+  const tweenRafRef = useRef<number | null>(null);
+  const tweenStartRef = useRef(0);
+  const tweenFromRef = useRef<PositionsFeatureCollection | null>(null);
+  const tweenToRef = useRef<PositionsFeatureCollection | null>(null);
+  const tweenDurationRef = useRef(0);
+  const lastPaintRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (tweenRafRef.current !== null) cancelAnimationFrame(tweenRafRef.current);
+      tweenRafRef.current = null;
+    };
+  }, []);
 
   const addLayers = useCallback((map: maplibregl.Map): void => {
-    const snapshot = propsRef.current.snapshot;
     const overlay = propsRef.current.overlay;
 
     const addSource = (id: string, source: maplibregl.SourceSpecification): void => {
@@ -161,7 +174,7 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
 
     addSource("gapeka-rail", {
       type: "geojson",
-      data: { type: "FeatureCollection", features: [] },
+      data: (propsRef.current.railUrl ?? { type: "FeatureCollection", features: [] }) as never,
     });
     addSource("gapeka-route", {
       type: "geojson",
@@ -169,9 +182,10 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
     });
     addSource("gapeka-stations", {
       type: "geojson",
-      data: snapshot
-        ? (stationsGeoJSON(snapshot.stations.values()) as never)
-        : { type: "FeatureCollection", features: [] },
+      data: (propsRef.current.stationsUrl ?? {
+        type: "FeatureCollection",
+        features: [],
+      }) as never,
     });
     addSource("gapeka-trains", {
       type: "geojson",
@@ -194,10 +208,8 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
 
     // The sources are created empty above; if the schedule is already loaded,
     // fill them in the same pass so the first paint is complete.
-    if (snapshot) {
-      pushRail(map, snapshot);
-      pushStations(map, snapshot);
-    }
+    if (propsRef.current.railUrl) pushRail(map, propsRef.current.railUrl);
+    if (propsRef.current.stationsUrl) pushStations(map, propsRef.current.stationsUrl);
 
     for (const layer of styleLayers()) {
       if (map.getLayer(layer.id)) continue;
@@ -336,6 +348,21 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
     // first, so a failed switch could never recover.
     map.on("style.load", onStyleLoad);
 
+    // The geometry is fetched and parsed by MapLibre's worker from the blob
+    // URLs. Publish the counts only once the source reports itself loaded, so
+    // the e2e observability reflects real rendering rather than a prop.
+    const onSourceData = (event: maplibregl.MapSourceDataEvent): void => {
+      if (!event.isSourceLoaded) return;
+      const container = map.getContainer();
+      if (event.sourceId === "gapeka-rail") {
+        container.dataset.railFeatures = String(propsRef.current.railCount);
+      }
+      if (event.sourceId === "gapeka-stations") {
+        container.dataset.stationFeatures = String(propsRef.current.stationCount);
+      }
+    };
+    map.on("sourcedata", onSourceData);
+
     map.on("click", "gapeka-trains", (event) => {
       const feature = property(event.features);
       const tripId = feature?.properties?.tripId;
@@ -371,6 +398,7 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
       if (fallbackNoticeTimer !== null) window.clearTimeout(fallbackNoticeTimer);
       clearTileWarning();
       map.off("style.load", onStyleLoad);
+      map.off("sourcedata", onSourceData);
       map.off("data", onMapData);
       fallbackRef.current = null;
       attributionButton?.removeEventListener("click", markUserToggled);
@@ -429,20 +457,19 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
     }
   }, [props.overlay]);
 
-  // The rail network AND the station points arrive AFTER the map is ready: the
-  // style loads from the network in a few hundred ms, while the 1.1 MB schedule
-  // payload is still in flight, so `addLayers` creates both sources empty. No
-  // effect used to push the geometry once the snapshot landed, which is why the
-  // 391 segments were invisible until an overlay toggle forced a
-  // setStyle -> style.load -> addLayers cycle, and why the station labels could
-  // stay absent for the whole session. Push both here instead.
+  // The geometry is built in the worker and arrives with `ready`. It can land
+  // before or after the style; push it as soon as both exist.
   useEffect(() => {
     const map = mapRef.current;
-    const snapshot = props.snapshot;
-    if (!map || !snapshot) return;
-    pushRail(map, snapshot);
-    pushStations(map, snapshot);
-  }, [props.snapshot]);
+    if (!map || !readyRef.current || !props.railUrl) return;
+    pushRail(map, props.railUrl);
+  }, [props.railUrl]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current || !props.stationsUrl) return;
+    pushStations(map, props.stationsUrl);
+  }, [props.stationsUrl]);
 
   // Selected route highlight.
   useEffect(() => {
@@ -458,57 +485,111 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
     setData(map, "gapeka-route", routeGeoJSON(trip.segments, trip.tripId) as never);
   }, [props.snapshot, props.selectedTripId]);
 
-  // Trains from the worker, written straight into the source. No React render.
+  // Trains from the worker. The source is painted by a tween loop, not by a
+  // React render: 1 Hz samples become ~30 fps motion without re-rendering the app.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current || !props.trains) return;
-    setData(map, "gapeka-trains", props.trains as never);
-    // Read-only observability, same contract as `data-rail-features`: the e2e
-    // suite needs to assert WHICH trains are active (e.g. a midnight tail from
-    // the previous service date), which the canvas cannot tell it.
-    map.getContainer().dataset.trainFeatures = String(props.trains.features.length);
-    map.getContainer().dataset.trainNumbers = props.trains.features
+    const target = props.trains;
+
+    // Read-only observability, same contract as `data-rail-features`.
+    map.getContainer().dataset.trainFeatures = String(target.features.length);
+    map.getContainer().dataset.trainNumbers = target.features
       .map((feature) => String(feature.properties?.trainNo ?? ""))
       .filter(Boolean)
       .join(",");
-    // Wall-clock of the last train update: lets support (and the e2e suite)
-    // tell a stalled map from a quiet one.
     map.getContainer().dataset.trainUpdated = String(Date.now());
 
-    const selected = props.selectedTripId;
-    const feature = selected
-      ? props.trains.features.find((entry) => entry.id === selected)
-      : null;
-    setData(
-      map,
-      "gapeka-selected",
-      feature
-        ? {
-            type: "FeatureCollection",
-            features: [
-              {
-                type: "Feature",
-                id: feature.id,
-                geometry: feature.geometry,
-                properties: { tripId: feature.id },
-              },
-            ],
-          }
-        : { type: "FeatureCollection", features: [] },
-    );
+    const paintSelected = (frame: PositionsFeatureCollection): void => {
+      const selected = props.selectedTripId;
+      const feature = selected
+        ? frame.features.find((entry) => entry.id === selected)
+        : null;
+      setData(
+        map,
+        "gapeka-selected",
+        feature
+          ? {
+              type: "FeatureCollection",
+              features: [
+                {
+                  type: "Feature",
+                  id: feature.id,
+                  geometry: feature.geometry,
+                  properties: { tripId: feature.id },
+                },
+              ],
+            }
+          : { type: "FeatureCollection", features: [] },
+      );
+      if (feature) {
+        const point = map.project(feature.geometry.coordinates as [number, number]);
+        map.getContainer().dataset.trainSample =
+          `${String(feature.id)}:${point.x.toFixed(1)},${point.y.toFixed(1)}`;
+      }
+    };
 
-    // Ikuti KA: keep the selected train centred at the telemetry rate. A drag
-    // already reported a follow release upstream.
-    if (props.follow && feature) {
-      const target = feature.geometry.coordinates;
-      map.easeTo({
-        center: [target[0], target[1]],
-        padding: cameraPadding(),
-        duration: 350,
-        essential: true,
-      });
+    const paint = (now: number): void => {
+      tweenRafRef.current = null;
+      const current = mapRef.current;
+      if (!current) return;
+      const from = tweenFromRef.current;
+      const to = tweenToRef.current;
+      if (!to) return;
+      if (now - lastPaintRef.current < 30) {
+        tweenRafRef.current = requestAnimationFrame(paint);
+        return;
+      }
+      lastPaintRef.current = now;
+      const duration = tweenDurationRef.current;
+      const t = duration > 0 ? Math.min(1, (now - tweenStartRef.current) / duration) : 1;
+      const frame = tweenPositions(from, to, t);
+      currentTrainsRef.current = frame;
+      setData(current, "gapeka-trains", frame as never);
+      paintSelected(frame);
+      if (!firstTrainMarkedRef.current && frame.features.length > 0) {
+        firstTrainMarkedRef.current = true;
+        current.once("render", () => performance.mark("gapeka:first-train-visible"));
+        current.triggerRepaint();
+      }
+      if (t < 1) tweenRafRef.current = requestAnimationFrame(paint);
+    };
+
+    const previous = currentTrainsRef.current;
+    if (!previous) {
+      // First sample: draw it immediately, no tween from nowhere.
+      currentTrainsRef.current = target;
+      setData(map, "gapeka-trains", target as never);
+      paintSelected(target);
+      if (!firstTrainMarkedRef.current && target.features.length > 0) {
+        firstTrainMarkedRef.current = true;
+        map.once("render", () => performance.mark("gapeka:first-train-visible"));
+        map.triggerRepaint();
+      }
+      return;
     }
-  }, [props.trains, props.selectedTripId, props.follow]);
+
+    tweenFromRef.current = previous;
+    tweenToRef.current = target;
+    tweenStartRef.current = performance.now();
+    tweenDurationRef.current = props.positionIntervalMs;
+    lastPaintRef.current = 0;
+    if (tweenRafRef.current !== null) cancelAnimationFrame(tweenRafRef.current);
+    tweenRafRef.current = requestAnimationFrame(paint);
+
+    // Follow the target's selected train once per sample, not every tween frame.
+    if (props.follow && props.selectedTripId) {
+      const feature = target.features.find((entry) => entry.id === props.selectedTripId);
+      if (feature) {
+        map.easeTo({
+          center: feature.geometry.coordinates as [number, number],
+          padding: cameraPadding(),
+          duration: 350,
+          essential: true,
+        });
+      }
+    }
+  }, [props.trains, props.selectedTripId, props.follow, props.positionIntervalMs]);
 
   // A drag releases follow mode.
   useEffect(() => {

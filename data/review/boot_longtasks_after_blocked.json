@@ -1,0 +1,49 @@
+{
+  "url": "http://127.0.0.1:4191/",
+  "conditions": "4x CPU, 1.6 Mbps, 150 ms RTT, real tiles",
+  "schedule_ready_ms": 4830,
+  "first_train_ms": 5112,
+  "longTasks": {
+    "count": 6,
+    "over_100ms": 3,
+    "total_ms": 685,
+    "worst_ms": 159,
+    "items": [
+      {
+        "start": 2341,
+        "duration": 81
+      },
+      {
+        "start": 2455,
+        "duration": 94
+      },
+      {
+        "start": 2605,
+        "duration": 155
+      },
+      {
+        "start": 5200,
+        "duration": 106
+      },
+      {
+        "start": 5310,
+        "duration": 90
+      },
+      {
+        "start": 5435,
+        "duration": 159
+      }
+    ]
+  },
+  "marks": [
+    {
+      "name": "gapeka:schedule-ready",
+      "startTime": 4470.5999999940395
+    },
+    {
+      "name": "gapeka:first-train-visible",
+      "startTime": 5047.199999988079
+    }
+  ],
+  "lcp_ms": null
+}

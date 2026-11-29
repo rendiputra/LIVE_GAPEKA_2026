@@ -48,6 +48,13 @@ async function expectInsideViewport(page: Page, locator: Locator, label: string)
 }
 
 async function search(page: Page, query: string): Promise<void> {
+  // Positions start as soon as the worker is ready; the searchable snapshot
+  // streams in right after. Wait for it before typing.
+  await expect
+    .poll(async () => Number(await page.locator("[data-boot-state]").getAttribute("data-snapshot-trips")), {
+      timeout: 20_000,
+    })
+    .toBeGreaterThan(0);
   // Two search inputs exist once the results panel is open (the main one and
   // the panel's own). The main one is #search.
   await page.locator("#search").fill(query);
@@ -299,12 +306,15 @@ test("9. Tentang modal carries the full disclaimer, attribution and hash", async
   await expect(dialog).toContainText(/OpenFreeMap/);
   await expect(dialog).toContainText(/OpenRailwayMap/);
   await expect(dialog).toContainText(/Hash data/i);
+  await expect(dialog).toContainText(/Build/i);
+  // No contact configured: the report slot must be absent, not invented.
+  await expect(dialog).not.toContainText(/Laporkan kesalahan/i);
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 
-  // The preview banner is deliberately absent in `frontend/` (ADR 002 amendment).
-  await expect(page.getByText(/Preview Gapeka 2026/)).toHaveCount(0);
+  // The launch-window banner is covered by preview-banner.spec.ts on both
+  // sides of the effective date; here we only pin the disclosure itself.
 });
 
 test("10. positions are identical in two browser timezones", async ({ browser }) => {
@@ -314,7 +324,7 @@ test("10. positions are identical in two browser timezones", async ({ browser })
     await page.route("**/*tile*", (route) => route.abort());
     await page.route("**/*.pmtiles*", (route) => route.abort());
     // `browser.newContext()` does not inherit `use.baseURL`.
-    await page.goto("http://127.0.0.1:4173/");
+    await page.goto("http://127.0.0.1:4183/");
     await ready(page);
     // `ready()` only proves the UI mounted; the schedule arrives from the
     // worker afterwards. Scrubbing or selecting a train before it lands shows

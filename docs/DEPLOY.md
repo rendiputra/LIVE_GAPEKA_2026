@@ -126,6 +126,17 @@ not on the site origin. Upload the archive and `tiles/assets/**`, enable Range
 (`curl -r 0-99 -o /dev/null -w "%{http_code}" <url>` must print `206`), set CORS,
 cache with a dated filename, then point `PMTILES_URL` at the bucket and rebuild.
 
+### Rollback (Cloudflare Worker)
+
+1. Dashboard: Workers & Pages → `live-ka` → Deployments → pick the previous
+   deployment → **Rollback**.
+2. CLI: `npx wrangler deployments list`, then
+   `npx wrangler rollback <deployment-id>`.
+3. Data files are content-hashed and immutable; the previous build embeds its
+   own hashed URLs, so a code rollback also serves the data that build shipped.
+4. Verify: `curl -sI <url>/data/manifest.json | grep -i cache-control` and open
+   Tentang to read the data hash and build id.
+
 ## Legal items
 
 Before public release, work through `docs/LEGAL_CHECKLIST.md`. Nothing there is

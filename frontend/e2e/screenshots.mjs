@@ -2,7 +2,7 @@
 // assertions live in `acceptance.spec.ts`, `a11y.spec.ts` and the bug specs.
 //
 //   pnpm build
-//   npx vite preview --outDir dist --port 4173 --strictPort &
+//   npx vite preview --outDir dist --port 4183 --strictPort &
 //   node e2e/screenshots.mjs
 //
 // Output: data/review/frontend_screens/
@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(HERE, "../../data/review/frontend_screens");
-const BASE = process.env.SHOT_URL ?? "http://127.0.0.1:4173/";
+const BASE = process.env.SHOT_URL ?? "http://127.0.0.1:4183/";
 
 mkdirSync(OUT, { recursive: true });
 

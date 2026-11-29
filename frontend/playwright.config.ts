@@ -16,7 +16,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: "http://127.0.0.1:4183",
     trace: "on-first-retry",
     actionTimeout: 20_000,
     navigationTimeout: 30_000,
@@ -46,8 +46,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "pnpm exec vite preview --outDir dist --port 4173 --strictPort --host 127.0.0.1",
-      url: "http://127.0.0.1:4173",
+      command: "pnpm exec vite preview --outDir dist --port 4183 --strictPort --host 127.0.0.1",
+      url: "http://127.0.0.1:4183",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },

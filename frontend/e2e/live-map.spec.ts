@@ -24,10 +24,13 @@ test.describe("live map smoke", () => {
     await expect(pill.first()).toBeVisible({ timeout: 30_000 });
   });
 
-  test("has no preview banner and no footer disclaimer bar", async ({ page }) => {
-    await expect(page.locator("text=Preview Gapeka 2026")).toHaveCount(0);
-    // The only long disclaimer is inside the Tentang modal, which is closed.
+  test("has no footer disclaimer bar and no preview banner", async ({ page }) => {
+    // The banner was removed entirely: disclosure is the persistent
+    // "Live (Estimasi)" pill plus the full text in the Tentang modal. The
+    // footer disclaimer bar is gone for good.
     await expect(page.locator("text=Diasumsikan tepat waktu")).toHaveCount(0);
+    await expect(page.getByTestId("preview-banner")).toHaveCount(0);
+    await expect(page.locator("text=Live (Estimasi)").first()).toBeVisible({ timeout: 30_000 });
   });
 
   test("opens the Tentang modal with the full disclaimer and hash", async ({ page }) => {

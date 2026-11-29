@@ -1,0 +1,75 @@
+{
+  "url": "https://live-ka.rendiputra-dev.workers.dev/",
+  "checked_at": "2026-11-29T07:21:18.732Z",
+  "effective_from": "2026-12-01",
+  "data_hash": "2f8588adc0168c0e",
+  "ok": true,
+  "checks": [
+    {
+      "name": "deployed bundle has the boot state machine",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "positions appear",
+      "ok": true,
+      "detail": "113 trains"
+    },
+    {
+      "name": "no fatal error card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "replay 2026-12-01 09:00 shows KA 249",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "replay 2026-12-02 00:05 includes KA 260F",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "search finds KA 260F",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Tentang shows the local data hash",
+      "ok": true,
+      "detail": "2f8588adc0168c0e"
+    },
+    {
+      "name": "index.html is not cached",
+      "ok": true,
+      "detail": "no-cache"
+    },
+    {
+      "name": "hashed assets are immutable",
+      "ok": true,
+      "detail": "public, max-age=31536000, immutable"
+    },
+    {
+      "name": "assets are compressed",
+      "ok": true,
+      "detail": "zstd, 92284 B"
+    },
+    {
+      "name": "data/manifest.json is not cached",
+      "ok": true,
+      "detail": "no-cache"
+    },
+    {
+      "name": "hashed data is immutable and compressed",
+      "ok": true,
+      "detail": "zstd, 122830 B"
+    },
+    {
+      "name": "no console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "console_errors": []
+}

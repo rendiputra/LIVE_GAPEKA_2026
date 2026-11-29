@@ -7,7 +7,7 @@
 // schedule files so a fast local machine reproduces a slow first load.
 import { chromium } from "@playwright/test";
 
-const URL = process.env.TRACE_URL ?? "http://127.0.0.1:4173/";
+const URL = process.env.TRACE_URL ?? "http://127.0.0.1:4183/";
 const DELAY = Number(process.env.TRACE_DELAY ?? 0);
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });

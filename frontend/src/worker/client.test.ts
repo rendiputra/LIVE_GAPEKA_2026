@@ -37,6 +37,8 @@ function handlers(seen: string[]) {
     onPositions: (response) => seen.push(`positions:${response.requestId}`),
     onBoard: (response) => seen.push(`board:${response.requestId}`),
     onNotReady: (response) => seen.push(`not-ready:${response.requestId}`),
+    onTripsChunk: (response) => seen.push(`chunk:${response.index}`),
+    onSnapshotComplete: () => seen.push("complete"),
     onError: (response) => seen.push(`error:${response.message}`),
   };
   return base;

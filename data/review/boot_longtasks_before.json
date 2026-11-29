@@ -1,0 +1,60 @@
+{
+  "url": "http://127.0.0.1:4173/",
+  "conditions": "4x CPU, 1.6 Mbps, 150 ms RTT, real tiles",
+  "schedule_ready_ms": 7116,
+  "first_train_ms": 7180,
+  "longTasks": {
+    "count": 11,
+    "over_100ms": 7,
+    "total_ms": 1622,
+    "worst_ms": 317,
+    "items": [
+      {
+        "start": 2354,
+        "duration": 96
+      },
+      {
+        "start": 2495,
+        "duration": 166
+      },
+      {
+        "start": 2989,
+        "duration": 75
+      },
+      {
+        "start": 3067,
+        "duration": 204
+      },
+      {
+        "start": 6218,
+        "duration": 317
+      },
+      {
+        "start": 6579,
+        "duration": 251
+      },
+      {
+        "start": 6832,
+        "duration": 148
+      },
+      {
+        "start": 7037,
+        "duration": 73
+      },
+      {
+        "start": 7178,
+        "duration": 63
+      },
+      {
+        "start": 7248,
+        "duration": 109
+      },
+      {
+        "start": 7365,
+        "duration": 120
+      }
+    ]
+  },
+  "marks": [],
+  "lcp_ms": null
+}

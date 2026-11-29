@@ -23,6 +23,9 @@ export interface AboutModalProps {
 }
 
 export function AboutModal(props: AboutModalProps): React.ReactElement | null {
+  // Empty until the human provides a contact; never invent one.
+  const contactUrl = (import.meta.env.VITE_CONTACT_URL ?? "").trim();
+  const buildId = typeof __BUILD_ID__ !== "undefined" ? __BUILD_ID__ : "dev";
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
@@ -112,6 +115,10 @@ export function AboutModal(props: AboutModalProps): React.ReactElement | null {
               <dd className="font-mono text-[12px] font-medium break-all text-neutral-900">
                 {props.contentHash ?? "—"}
               </dd>
+              <dt className="text-neutral-500">Build</dt>
+              <dd className="font-mono text-[12px] font-medium break-all text-neutral-900">
+                {buildId}
+              </dd>
               <dt className="text-neutral-500">Isi</dt>
               <dd className="font-medium text-neutral-900">
                 {props.trips} perjalanan · {props.segments} segmen · {props.stations} stasiun
@@ -166,6 +173,24 @@ export function AboutModal(props: AboutModalProps): React.ReactElement | null {
               </li>
             </ul>
           </section>
+
+          {contactUrl ? (
+            <section>
+              <h3 className="mb-1 text-[13px] font-semibold tracking-wide text-neutral-900 uppercase">
+                Laporkan kesalahan
+              </h3>
+              <p className="text-[13px] text-neutral-600">
+                <a
+                  className="rounded text-blue-700 underline underline-offset-2 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  href={contactUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Laporkan kesalahan atau kirim masukan
+                </a>
+              </p>
+            </section>
+          ) : null}
 
           <section>
             <h3 className="mb-1 text-[13px] font-semibold tracking-wide text-neutral-900 uppercase">
