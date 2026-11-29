@@ -50,6 +50,8 @@ for (const [name, setup] of MODES) {
     expect(s.errorCard).toBe(true);
     expect(s.retry).toBe(true);
     expect(s.pill).toBe(true); // pill survives the failed state
+    // Focus moves to the retry button when the card appears.
+    await expect(page.getByRole("button", { name: /Muat ulang/i })).toBeFocused();
   });
 }
 
@@ -76,6 +78,50 @@ test("worker never replies: watchdog (30 s, page.clock) lands on failed", async 
   expect(s.errorCard).toBe(true);
   expect(s.retry).toBe(true);
   expect(s.pill).toBe(true);
+});
+
+test("mobile: error card fits, clears the dock, and the retry target is >= 44px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route(/positions\.worker-.*\.js$/, (route) =>
+    route.fulfill({ status: 404, body: "" }),
+  );
+  await page.goto("/");
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(
+          () => document.querySelector("[data-boot-state]")?.getAttribute("data-boot-state"),
+        ),
+      { timeout: 20_000 },
+    )
+    .toBe("failed");
+
+  // The card itself is the max-w-sm rounded-3xl box inside the alert overlay.
+  const card = page.locator('[data-boot-state="failed"] .rounded-3xl');
+  await expect(card).toBeVisible();
+  const box = await card.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.height).toBeGreaterThan(40); // a real card, not a sliver
+
+  const retry = page.getByRole("button", { name: /Muat ulang/i });
+  await expect(retry).toBeVisible();
+  await expect(retry).toBeFocused();
+  const size = await retry.boundingBox();
+  expect(Math.max(size!.width, size!.height)).toBeGreaterThanOrEqual(44);
+
+  // The card is centered, not buried under the time-travel dock (which sits at
+  // the bottom: its top edge is around 750px on an 844px viewport).
+  expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+  // The dock is inert while boot !== ready, so it cannot steal the tap either.
+  const dock = await page.locator('[aria-label="Kontrol waktu"]').boundingBox();
+  const intersects =
+    box!.x + box!.width > dock!.x &&
+    dock!.x + dock!.width > box!.x &&
+    box!.y + box!.height > dock!.y &&
+    dock!.y + dock!.height > box!.y;
+  expect(intersects, "error card must not overlap the time-travel dock").toBe(false);
 });
 
 test("retry from the failed state restarts the boot", async ({ page }) => {

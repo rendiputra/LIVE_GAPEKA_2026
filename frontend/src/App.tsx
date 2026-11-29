@@ -183,6 +183,9 @@ export function App(): React.ReactElement {
   // is not immediately presented as a failure. Tracked as state because it has
   // to re-render; reset whenever a new boot starts.
   const [slowLoad, setSlowLoad] = useState(false);
+  // Focus the retry button when the failed card appears — otherwise keyboard
+  // and screen-reader users land on <body> with no path to retry.
+  const retryButtonRef = useRef<HTMLButtonElement | null>(null);
   const instantRef = useRef(Date.now());
   const clockRef = useRef<ClockState>(state.clock);
   const telemetryThrottle = useRef(0);
@@ -312,7 +315,7 @@ export function App(): React.ReactElement {
       Math.floor(WATCHDOG_TIMEOUT_MS / 2),
     );
 
-    const { client } = createWorkerClient(worker, handlers);
+    const { client, cancelWatchdog } = createWorkerClient(worker, handlers);
     clientRef.current = client;
     setSlowLoad(false);
     set({ boot: "loading" });
@@ -323,6 +326,8 @@ export function App(): React.ReactElement {
     return () => {
       cancelled = true;
       window.clearTimeout(slowHint);
+      // Disarm first so the watchdog cannot fire while this effect unmounts.
+      cancelWatchdog();
       worker.terminate();
       clientRef.current = null;
     };
@@ -385,6 +390,10 @@ export function App(): React.ReactElement {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.showFakultatif]);
+
+  useEffect(() => {
+    if (state.boot === "failed") retryButtonRef.current?.focus();
+  }, [state.boot]);
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -872,7 +881,18 @@ export function App(): React.ReactElement {
               Data jadwal gagal dimuat setelah beberapa percobaan. Periksa koneksi
               internet Anda lalu muat ulang halaman.
             </p>
+            {/*
+              Retry deliberately reloads the whole page. An in-place restart
+              (terminate the worker, create a new one, reset the boot state)
+              would have to also tear down and rebuild the MapLibre map —
+              style, sources, layers, listeners — and a half-torn-down map is
+              worse than a fresh one. `location.reload()` replaces everything
+              with a known-good page, and the worker is recreated from scratch.
+              This is a conscious, documented deviation from the commit message
+              of c820ac2, which called the retry "in-place" (no amend made).
+            */}
             <button
+              ref={retryButtonRef}
               type="button"
               className="mt-4 inline-flex h-10 items-center rounded-full bg-blue-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
               onClick={() => window.location.reload()}

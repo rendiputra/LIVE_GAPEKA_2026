@@ -99,8 +99,7 @@ export function createWorkerClient(
         "Worker tidak menjawab (skema belum dimuat atau tidak ada sinyal)." +
         ` Memakainya lagi: ${(WATCHDOG_TIMEOUT_MS / 1000).toFixed(0)} detik tanpa respons.`,
     });
-    worker.terminate();
-    terminated = true;
+    terminateOnce();
   }, WATCHDOG_TIMEOUT_MS);
   // In environments without a DOM (unit tests, SSR), the timer must not keep
   // the process alive.
@@ -122,8 +121,7 @@ export function createWorkerClient(
       fatal: true,
       message: `Worker gagal dimuat: ${raw}`,
     });
-    worker.terminate();
-    terminated = true;
+    terminateOnce();
   };
 
   // Use both handlers: onerror covers load/execution failures, onmessageerror
@@ -141,6 +139,17 @@ export function createWorkerClient(
   // dropped the board answer.
   const latestPositions: { current: number } = { current: 0 };
   const latestBoard: { current: number } = { current: 0 };
+
+  // Terminate at most once across all paths (fatal error, watchdog, hook
+  // cleanup). `worker.terminate()` is itself idempotent on a real Worker, so
+  // this is a guard against double-reporting the same death, not a guard
+  // against a crash — it also makes the "exactly once" invariant testable
+  // without a real Worker.
+  const terminateOnce = (): void => {
+    if (terminated) return;
+    terminated = true;
+    worker.terminate();
+  };
 
   const dispatch = (response: WorkerResponse): void => {
     // Messages that arrive after the worker was terminated are stale; ignore
@@ -214,7 +223,7 @@ export function createWorkerClient(
 
   const cancelWatchdog = (): void => {
     clearTimeout(watchdog);
-    terminated = true;
+    terminateOnce();
   };
 
   return { client, latest: () => latestPositions.current, cancelWatchdog };
