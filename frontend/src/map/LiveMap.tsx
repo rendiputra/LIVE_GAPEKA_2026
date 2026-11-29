@@ -463,12 +463,14 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
     const map = mapRef.current;
     if (!map || !readyRef.current || !props.railUrl) return;
     pushRail(map, props.railUrl);
+    map.getContainer().dataset.railFeatures = String(props.railCount);
   }, [props.railUrl]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current || !props.stationsUrl) return;
     pushStations(map, props.stationsUrl);
+    map.getContainer().dataset.stationFeatures = String(props.stationCount);
   }, [props.stationsUrl]);
 
   // Selected route highlight.

@@ -66,6 +66,7 @@ def _already_verified() -> set[str]:
                 trains.add(str(number))
     return trains
 
+
 # The human's required minimum per stratum.
 REQUIREMENTS = {
     "book1": 10,
