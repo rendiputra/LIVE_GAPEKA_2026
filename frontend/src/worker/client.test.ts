@@ -21,6 +21,8 @@ function fakeWorker() {
     },
     removeEventListener: () => {},
     terminate: () => {},
+    onerror: null,
+    onmessageerror: null,
   };
   return {
     worker,

@@ -7,7 +7,7 @@
  * (ADR 002 amendment, 2026-11-23).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createWorkerClient, type WorkerClient } from "./worker/client";
+import { createWorkerClient, WATCHDOG_TIMEOUT_MS, type WorkerClient } from "./worker/client";
 import type { WorkerResponse } from "./worker/host";
 import { stationBoard } from "./engine/queries";
 import { wibFromEpochMs } from "./engine/time";
@@ -179,6 +179,10 @@ export function App(): React.ReactElement {
   const [state, setState] = useState<AppState>(INITIAL);
   const snapshotRef = useRef<ScheduleSnapshot | null>(null);
   const clientRef = useRef<WorkerClient | null>(null);
+  // The "masih memuat…" hint appears halfway to the watchdog so a slow network
+  // is not immediately presented as a failure. Tracked as state because it has
+  // to re-render; reset whenever a new boot starts.
+  const [slowLoad, setSlowLoad] = useState(false);
   const instantRef = useRef(Date.now());
   const clockRef = useRef<ClockState>(state.clock);
   const telemetryThrottle = useRef(0);
@@ -246,6 +250,7 @@ export function App(): React.ReactElement {
         );
         // The map can start fetching its geometry now; the app stays in
         // `loading` until the trips are all here.
+        setSlowLoad(false);
         set({
           railUrl,
           stationsUrl,
@@ -292,6 +297,7 @@ export function App(): React.ReactElement {
       onError: (response: Extract<WorkerResponse, { type: "error" }>) => {
         if (cancelled) return;
         if (response.fatal) {
+          setSlowLoad(false);
           set({ boot: "failed", bootError: response.message });
         } else {
           console.error("[worker]", response.message);
@@ -299,8 +305,16 @@ export function App(): React.ReactElement {
       },
     };
 
+    const slowHint = window.setTimeout(
+      () => {
+        if (!cancelled) setSlowLoad(true);
+      },
+      Math.floor(WATCHDOG_TIMEOUT_MS / 2),
+    );
+
     const { client } = createWorkerClient(worker, handlers);
     clientRef.current = client;
+    setSlowLoad(false);
     set({ boot: "loading" });
     // Resolve against the DOCUMENT, not the worker script: inside a worker a
     // relative URL points at /assets/, which breaks a sub-path deployment.
@@ -308,6 +322,7 @@ export function App(): React.ReactElement {
 
     return () => {
       cancelled = true;
+      window.clearTimeout(slowHint);
       worker.terminate();
       clientRef.current = null;
     };
@@ -835,6 +850,11 @@ export function App(): React.ReactElement {
             <p className="text-[14px] font-medium text-neutral-700">
               Memuat jadwal Gapeka 2026…
             </p>
+            {slowLoad ? (
+              <span className="text-[12px] text-neutral-500">
+                Masih memuat… koneksi Anda lambat, ini normal.
+              </span>
+            ) : null}
           </div>
         </div>
       ) : null}

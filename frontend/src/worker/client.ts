@@ -6,6 +6,24 @@
  * are written straight into MapLibre by the loop.
  */
 import { useCallback, useEffect, useRef } from "react";
+
+/**
+ * Boot watchdog — the schedule is loaded INSIDE the worker, so a slow worker
+ * is not a failure. This value is a compromise:
+ *
+ * - Offline failure modes are instant (404 / abort / throw), so a generous
+ *   value costs nothing on the fast path: they fail via `onerror` long before
+ *   this fires.
+ * - A "live but never replies" worker can only be detected by this timer, so
+ *   waiting forever is not an option (that is exactly the stuck-loading bug).
+ * - Slow mobile networks are handled by two mitigations rather than a longer
+ *   timeout: the UI shows a "masih memuat…" hint before the hard fail (see
+ *   App.tsx), and `init` itself can be retried from the failed state.
+ *
+ * 30 s is long enough for a 1.1 MB schedule fetch on a slow network and short
+ * enough that a dead worker does not leave the user staring at a spinner.
+ */
+export const WATCHDOG_TIMEOUT_MS = 30_000;
 import type { PositionsFeatureCollection } from "./geojson";
 import type { Policy } from "../engine/types";
 import type { WorkerRequest, WorkerResponse } from "./host";
@@ -51,9 +69,72 @@ export function createWorkerClient(
   worker: Pick<
     Worker,
     "postMessage" | "addEventListener" | "removeEventListener" | "terminate"
-  >,
+  > & Partial<Pick<Worker, "onerror" | "onmessageerror">>,
   handlers: WorkerClientHandlers,
-): { client: WorkerClient; latest: () => number } {
+): { client: WorkerClient; latest: () => number; cancelWatchdog: () => void } {
+  // ---------------------------------------------------------------------------
+  // Boot watchdog
+  //
+  // A worker script that fails to load (404 / network abort / bad MIME) or that
+  // throws during initialisation never posts a `ready` message — and the main
+  // thread has no other signal that anything went wrong. Until now this means
+  // the app sits on the loading card forever. So we arm a timer at init and
+  // disarm it on the first `ready`; if it fires, the worker is reported as
+  // dead via onError(fatal) so the UI can show the failed state and a retry.
+  //
+  // This is NOT a functional timeout on the data path: real progress (a
+  // positions/trips message) also disarms the pending failure, only a totally
+  // silent worker is treated as dead.
+  // ---------------------------------------------------------------------------
+  let terminated = false;
+  let fatalReported = false;
+  let sawReady = false;
+  const watchdog = setTimeout(() => {
+    if (terminated || fatalReported || sawReady) return;
+    fatalReported = true;
+    handlers.onError({
+      type: "error",
+      fatal: true,
+      message:
+        "Worker tidak menjawab (skema belum dimuat atau tidak ada sinyal)." +
+        ` Memakainya lagi: ${(WATCHDOG_TIMEOUT_MS / 1000).toFixed(0)} detik tanpa respons.`,
+    });
+    worker.terminate();
+    terminated = true;
+  }, WATCHDOG_TIMEOUT_MS);
+  // In environments without a DOM (unit tests, SSR), the timer must not keep
+  // the process alive.
+  if (typeof watchdog === "object" && watchdog !== null && "unref" in watchdog) {
+    (watchdog as { unref: () => void }).unref();
+  }
+
+  const onWorkerError = (event: ErrorEvent | MessageEvent): void => {
+    // A failed load surfaces as an ErrorEvent (with .message); a
+    // deserialization failure surfaces as a MessageEvent with no message.
+    if (terminated || fatalReported || sawReady) return;
+    fatalReported = true;
+    const raw =
+      "message" in event && typeof (event as ErrorEvent).message === "string"
+        ? (event as ErrorEvent).message
+        : "gagal membaca pesan";
+    handlers.onError({
+      type: "error",
+      fatal: true,
+      message: `Worker gagal dimuat: ${raw}`,
+    });
+    worker.terminate();
+    terminated = true;
+  };
+
+  // Use both handlers: onerror covers load/execution failures, onmessageerror
+  // covers deserialization failures of posted messages.
+  worker.onerror = onWorkerError;
+  worker.onmessageerror = onWorkerError;
+
+  // Once the first `ready` arrives, the watchdog is permanently off and the
+  // normal message path takes over.
+  // (Set in the dispatch below.)
+
   let requestId = 0;
   // Positions and board are independent request streams. A single "latest" id
   // let a positions request arriving after a board request supersede it, which
@@ -62,8 +143,15 @@ export function createWorkerClient(
   const latestBoard: { current: number } = { current: 0 };
 
   const dispatch = (response: WorkerResponse): void => {
+    // Messages that arrive after the worker was terminated are stale; ignore
+    // them so they cannot overwrite a state the UI has already left.
+    if (terminated) return;
     switch (response.type) {
       case "ready":
+        if (!sawReady) {
+          sawReady = true;
+          clearTimeout(watchdog);
+        }
         handlers.onReady(response);
         return;
       case "positions":
@@ -124,7 +212,12 @@ export function createWorkerClient(
     },
   };
 
-  return { client, latest: () => latestPositions.current };
+  const cancelWatchdog = (): void => {
+    clearTimeout(watchdog);
+    terminated = true;
+  };
+
+  return { client, latest: () => latestPositions.current, cancelWatchdog };
 }
 
 /** React hook wrapper: owns the worker for the component's lifetime. */
@@ -137,7 +230,7 @@ export function useWorker(handlers: WorkerClientHandlers): WorkerClient | null {
   useEffect(() => {
     const worker = createWorker();
     workerRef.current = worker;
-    const { client } = createWorkerClient(worker, {
+    const { client, cancelWatchdog } = createWorkerClient(worker, {
       onReady: (response) => handlersRef.current.onReady(response),
       onPositions: (response) => handlersRef.current.onPositions(response),
       onBoard: (response) => handlersRef.current.onBoard(response),
@@ -149,6 +242,9 @@ export function useWorker(handlers: WorkerClientHandlers): WorkerClient | null {
     clientRef.current = client;
     client.init();
     return () => {
+      // Disarm the watchdog so StrictMode's double-mount cannot let the
+      // terminated worker's timer report a phantom failure.
+      cancelWatchdog();
       worker.terminate();
       workerRef.current = null;
       clientRef.current = null;
