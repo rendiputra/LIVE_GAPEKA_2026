@@ -102,7 +102,9 @@ def main() -> int:
     # Bug A: at least AFTER_MIDNIGHT_MIN samples must be after midnight.
     # Those are instants where t_s > 86400 (post 00:00 next day) for trips
     # whose window crosses midnight.
-    after_midnight_count = sum(1 for _, lst in by_instant.items() for t_id, t_s in lst if t_s > 86400)
+    after_midnight_count = sum(
+        1 for _, lst in by_instant.items() for t_id, t_s in lst if t_s > 86400
+    )
     if after_midnight_count < AFTER_MIDNIGHT_MIN:
         extra = []
         for trip in candidates:
@@ -113,7 +115,7 @@ def main() -> int:
                 extra.append((trip.trip_id, instant))
         deficit = AFTER_MIDNIGHT_MIN - after_midnight_count
         # Oversample by begging extras so trimming keeps the floor.
-        for trip_id, instant in extra[:deficit + 2000]:
+        for trip_id, instant in extra[: deficit + 2000]:
             by_instant.setdefault(instant, []).append((trip_id, instant))
         after_midnight_count += deficit
 

@@ -167,7 +167,12 @@ def positions_at(
 
 
 def _position_for(
-    trip: Trip, legs: list[tuple[Leg, Waypoint, Waypoint]], elapsed: float, policy: Policy, service_date: str = "", elapsed_s: float = 0.0
+    trip: Trip,
+    legs: list[tuple[Leg, Waypoint, Waypoint]],
+    elapsed: float,
+    policy: Policy,
+    service_date: str = "",
+    elapsed_s: float = 0.0,
 ) -> TrainPosition | None:
     # Dwell at a station, or running along a leg.
     for index, (leg, a, b) in enumerate(legs):
@@ -179,16 +184,30 @@ def _position_for(
             return _make(trip, a.s_m, STATUS_AT_STATION, 0.0, a, b, index, service_date, elapsed_s)
         if leg.t_i <= elapsed <= leg.t_j:
             if elapsed <= leg.t_i:
-                return _make(trip, leg.s_i, STATUS_AT_STATION, 0.0, a, b, index, service_date, elapsed_s)
+                return _make(
+                    trip, leg.s_i, STATUS_AT_STATION, 0.0, a, b, index, service_date, elapsed_s
+                )
             if elapsed >= leg.t_j:
-                return _make(trip, leg.s_j, STATUS_AT_STATION, 0.0, a, b, index, service_date, elapsed_s)
+                return _make(
+                    trip, leg.s_j, STATUS_AT_STATION, 0.0, a, b, index, service_date, elapsed_s
+                )
             s = distance_at(leg, elapsed)
             v = speed_at(leg, elapsed)
             return _make(trip, s, STATUS_RUNNING, v, a, b, index, service_date, elapsed_s)
 
     last = legs[-1]
     if last[0].t_j <= elapsed <= last[0].t_j + policy.terminal_linger_s:
-        return _make(trip, last[0].s_j, STATUS_AT_STATION, 0.0, last[1], last[2], len(legs) - 1, service_date, elapsed_s)
+        return _make(
+            trip,
+            last[0].s_j,
+            STATUS_AT_STATION,
+            0.0,
+            last[1],
+            last[2],
+            len(legs) - 1,
+            service_date,
+            elapsed_s,
+        )
     return None
 
 
