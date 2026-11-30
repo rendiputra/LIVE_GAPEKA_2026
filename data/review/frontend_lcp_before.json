@@ -1,0 +1,20 @@
+{
+  "url": "http://127.0.0.1:4176/",
+  "lcp": [
+    {
+      "startTime": 2660,
+      "size": 3553,
+      "tag": null,
+      "cls": null,
+      "text": ""
+    },
+    {
+      "startTime": 2912,
+      "size": 4002,
+      "tag": "SPAN",
+      "cls": "text-[12px] font-medium text-amber-700",
+      "text": "Peringatan peta: Sebagian layer peta belum termuat"
+    }
+  ],
+  "cls": 0.0031821634050252286
+}

@@ -28,14 +28,44 @@ from pipeline.review_html import esc, render_page_image
 DB = Path("data/gapeka.db")
 PDF = Path("data/input/GAPEKA_2026.pdf")
 REVIEW = Path("data/review")
+GOLDEN = Path("tests/golden")
 OUT = REVIEW / "verification_sheet.html"
 SELECTION_OUT = REVIEW / "verification_selection.json"
 
 SEED = 20261201
 TARGET = 20
 
-# Already compared by a human; excluded so the 20 are all new evidence.
+# Pilot rows compared by a human before the golden fixtures existed.
 EXCLUDE_TRAINS = {"249", "250", "251", "252", "259F", "260F"}
+
+
+def _already_verified() -> set[str]:
+    """Every train a human has already signed off, so the sheet is NEW evidence.
+
+    Sources: the pilot list above, golden fixtures with
+    ``verified_by_human: true``, and every train named in
+    ``data/review/verifications.json``.
+    """
+    trains = set(EXCLUDE_TRAINS)
+    for path in sorted(GOLDEN.glob("verified_*.json")):
+        try:
+            fixture = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not fixture.get("verified_by_human"):
+            continue
+        for entry in fixture.get("trains", []):
+            number = entry.get("train_no")
+            if number:
+                trains.add(str(number))
+    records_path = REVIEW / "verifications.json"
+    if records_path.exists():
+        records = json.loads(records_path.read_text(encoding="utf-8"))
+        for record in records.get("records", []):
+            for number in (record.get("scope") or {}).get("trains", []):
+                trains.add(str(number))
+    return trains
+
 
 # The human's required minimum per stratum.
 REQUIREMENTS = {
@@ -53,6 +83,17 @@ REQUIREMENTS = {
 }
 
 
+def _clock(value: str | None) -> int | None:
+    """'HH:MM:SS' -> seconds, or None. Keeps the sheet independent of length_m."""
+    if not value:
+        return None
+    try:
+        hours, minutes, seconds = (int(part) for part in value.split(":"))
+    except ValueError:
+        return None
+    return hours * 3600 + minutes * 60 + seconds
+
+
 def _features(connection: sqlite3.Connection) -> list[dict]:
     """Per-trip facts used for stratification, from the database."""
     trips = connection.execute(
@@ -66,6 +107,7 @@ def _features(connection: sqlite3.Connection) -> list[dict]:
     ).fetchall()
 
     rows: list[dict] = []
+    excluded = _already_verified()
     for (
         trip_id,
         train_no,
@@ -77,7 +119,7 @@ def _features(connection: sqlite3.Connection) -> list[dict]:
         status,
         name,
     ) in trips:
-        if train_no in EXCLUDE_TRAINS:
+        if train_no in excluded:
             continue
 
         stops = connection.execute(
@@ -104,6 +146,20 @@ def _features(connection: sqlite3.Connection) -> list[dict]:
             for value in (row[1] for row in stops)
         ) or any((row[2] or "")[-2:] not in ("00", "") for row in stops if row[2])
 
+        # Scheduled duration, used for "the longest and a short trip". The
+        # geometry table's total_length_m is NULL in this database, so routed
+        # length cannot be the key here.
+        start = None
+        end = None
+        for row in stops:
+            depart = _clock(row[2])
+            if depart is not None and start is None:
+                start = depart + (row[5] or 0) * 86_400
+            arrive = _clock(row[1])
+            if arrive is not None:
+                end = arrive + (row[4] or 0) * 86_400
+        duration_s = end - start if start is not None and end is not None and end > start else 0
+
         rows.append(
             {
                 "trip_id": trip_id,
@@ -115,6 +171,7 @@ def _features(connection: sqlite3.Connection) -> list[dict]:
                 "status": status,
                 "pages": pages,
                 "stops": len(stops),
+                "duration_s": duration_s,
                 "marker": marker,
                 "untimed_ls": untimed_ls,
                 "midnight": midnight,
@@ -143,15 +200,18 @@ def select() -> dict:
     connection = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
     try:
         candidates = _features(connection)
-        lengths = _lengths(connection)
     finally:
         connection.close()
 
     if not candidates:
         raise ValueError("no candidate trips")
 
-    longest = max(candidates, key=lambda row: lengths.get(row["trip_id"], 0.0))
-    shortest = min(candidates, key=lambda row: lengths.get(row["trip_id"], 0.0))
+    def duration_key(row: dict) -> int:
+        # Rows with missing times sort last for "shortest", first for "longest".
+        return row["duration_s"] if row["duration_s"] > 0 else 10**9
+
+    longest = max(candidates, key=lambda row: (duration_key(row), row["stops"]))
+    shortest = min(candidates, key=duration_key)
 
     def strata_of(row: dict) -> set[str]:
         keys = {"book1" if row["book"] == 1 else "book2"}

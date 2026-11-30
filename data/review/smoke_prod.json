@@ -1,0 +1,55 @@
+{
+  "url": "http://127.0.0.1:4183/",
+  "checked_at": "2026-11-29T07:18:22.549Z",
+  "effective_from": "2026-12-01",
+  "data_hash": "2f8588adc0168c0e",
+  "ok": true,
+  "checks": [
+    {
+      "name": "deployed bundle has the boot state machine",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "positions appear",
+      "ok": true,
+      "detail": "112 trains"
+    },
+    {
+      "name": "no fatal error card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "replay 2026-12-01 09:00 shows KA 249",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "replay 2026-12-02 00:05 includes KA 260F",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "search finds KA 260F",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Tentang shows the local data hash",
+      "ok": true,
+      "detail": "2f8588adc0168c0e"
+    },
+    {
+      "name": "header checks skipped (local preview)",
+      "ok": true,
+      "detail": "SMOKE_SKIP_HEADERS=1"
+    },
+    {
+      "name": "no console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "console_errors": []
+}

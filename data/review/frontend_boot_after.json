@@ -1,0 +1,944 @@
+{
+  "url": "http://127.0.0.1:4177/",
+  "data_delay_ms": 3000,
+  "states": [
+    {
+      "ms": 6,
+      "boot": null,
+      "loadingCard": false,
+      "errorCard": false,
+      "layerNotice": false,
+      "rails": null,
+      "trains": null
+    },
+    {
+      "ms": 135,
+      "boot": "booting",
+      "loadingCard": true,
+      "errorCard": false,
+      "layerNotice": false,
+      "rails": null,
+      "trains": null
+    },
+    {
+      "ms": 385,
+      "boot": "loading",
+      "loadingCard": true,
+      "errorCard": false,
+      "layerNotice": false,
+      "rails": null,
+      "trains": null
+    },
+    {
+      "ms": 6370,
+      "boot": "ready",
+      "loadingCard": false,
+      "errorCard": false,
+      "layerNotice": false,
+      "rails": "391",
+      "trains": "66"
+    }
+  ],
+  "worker_events": [
+    {
+      "t": 139.89999997615814,
+      "kind": "main->worker",
+      "type": "SR"
+    },
+    {
+      "t": 141.19999998807907,
+      "kind": "main->worker",
+      "type": "init"
+    },
+    {
+      "t": 175.2999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 244.19999998807907,
+      "kind": "main->worker",
+      "type": "SL"
+    },
+    {
+      "t": 253.39999997615814,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 253.39999997615814,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 253.39999997615814,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 253.39999997615814,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 253.39999997615814,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 254.59999999403954,
+      "kind": "main->worker",
+      "type": "UL"
+    },
+    {
+      "t": 398.5,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 398.59999999403954,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 398.89999997615814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 399.19999998807907,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 399.19999998807907,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 399.2999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 399.2999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 401,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.09999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.19999998807907,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.2999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.2999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.2999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.2999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.2999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.2999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.69999998807907,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.69999998807907,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.69999998807907,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.69999998807907,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.69999998807907,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.69999998807907,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.7999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.7999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.7999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.89999997615814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 401.89999997615814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.09999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.09999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.09999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.09999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.09999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.19999998807907,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.2999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.2999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.2999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.2999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.2999999821186,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.39999997615814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.39999997615814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.39999997615814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.39999997615814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.59999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.59999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.59999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.59999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.59999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.59999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.59999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.59999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 402.69999998807907,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 415.19999998807907,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.59999999403954,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.59999999403954,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.69999998807907,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.69999998807907,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.69999998807907,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.69999998807907,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.69999998807907,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.7999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.7999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.7999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.7999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.7999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.7999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.7999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.89999997615814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.89999997615814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 415.89999997615814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.09999999403954,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.09999999403954,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.09999999403954,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.09999999403954,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.09999999403954,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.09999999403954,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.09999999403954,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.09999999403954,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.09999999403954,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.19999998807907,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.19999998807907,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.19999998807907,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.19999998807907,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.2999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.2999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.2999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.2999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.2999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.2999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.2999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.2999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.39999997615814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.39999997615814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 416.39999997615814,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 500.89999997615814,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 501,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 501,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 501,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 501.09999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 501.09999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 501.09999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 501.09999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 501.09999999403954,
+      "kind": "main->worker",
+      "type": "LT"
+    },
+    {
+      "t": 523.5,
+      "kind": "main->worker",
+      "type": "SI"
+    },
+    {
+      "t": 544.6999999880791,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 611.0999999940395,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 612.0999999940395,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 612.3999999761581,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 612.5,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 612.6999999880791,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 612.6999999880791,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 612.6999999880791,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 612.7999999821186,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 612.7999999821186,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 612.7999999821186,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 612.8999999761581,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 613,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 613.0999999940395,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 613.0999999940395,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 613.1999999880791,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 650.0999999940395,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 650.3999999761581,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 650.3999999761581,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 650.3999999761581,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 650.5999999940395,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 650.6999999880791,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 650.6999999880791,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 650.7999999821186,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 650.7999999821186,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 650.7999999821186,
+      "kind": "worker->main",
+      "type": "GG"
+    },
+    {
+      "t": 650.8999999761581,
+      "kind": "worker->main",
+      "type": "GI"
+    },
+    {
+      "t": 650.8999999761581,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 659.0999999940395,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 659.2999999821186,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 659.3999999761581,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 659.5999999940395,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 659.6999999880791,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 660,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 660.1999999880791,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 660.2999999821186,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 660.5,
+      "kind": "main->worker",
+      "type": "<response>"
+    },
+    {
+      "t": 666.1999999880791,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 962.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 962.5,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 963,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 963.3999999761581,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 963.7999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 964.0999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 964.5999999940395,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 964.7999999821186,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6328.699999988079,
+      "kind": "worker->main",
+      "type": "ready"
+    },
+    {
+      "t": 6334.299999982119,
+      "kind": "main->worker",
+      "type": "positions"
+    },
+    {
+      "t": 6351,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 6354.399999976158,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 6354.5999999940395,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 6359.199999988079,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 6359.299999982119,
+      "kind": "main->worker",
+      "type": "LD"
+    },
+    {
+      "t": 6385.5,
+      "kind": "worker->main",
+      "type": "<response>"
+    },
+    {
+      "t": 6385.699999988079,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6385.699999988079,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6385.699999988079,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6385.799999982119,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6385.799999982119,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6385.799999982119,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6385.799999982119,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6385.799999982119,
+      "kind": "main->worker",
+      "type": "RT"
+    },
+    {
+      "t": 6385.899999976158,
+      "kind": "main->worker",
+      "type": "RT"
+    }
+  ]
+}

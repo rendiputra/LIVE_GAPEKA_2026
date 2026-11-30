@@ -1,0 +1,9 @@
+{
+  // Deployed as a Worker with static assets at live-ka.rendiputra-dev.workers.dev.
+  // `wrangler deploy` from frontend/ uploads dist/ and keeps the _headers file.
+  "name": "live-ka",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "./dist"
+  }
+}

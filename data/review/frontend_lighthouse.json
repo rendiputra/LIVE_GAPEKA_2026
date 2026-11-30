@@ -1,0 +1,22 @@
+{
+  "url": "http://127.0.0.1:4174/",
+  "form_factor": "mobile",
+  "viewport": "390x844",
+  "note": "Report only. External tile hosts (OpenFreeMap basemap, OpenRailwayMap overlay) are blocked, so these numbers describe the app shell and the schedule payload, not the tile provider. Blocking logs console errors from the aborted tile fetches; read best-practices with that in mind.",
+  "tiles_blocked": true,
+  "scores": {
+    "performance": 70,
+    "accessibility": 100,
+    "best-practices": 96,
+    "seo": 91
+  },
+  "metrics": {
+    "first_contentful_paint_ms": 905.5150000000001,
+    "largest_contentful_paint_ms": 905.5150000000001,
+    "total_blocking_time_ms": 4992.999999999999,
+    "cumulative_layout_shift": 0.000514333636633015,
+    "speed_index_ms": 1838.2975077361057,
+    "total_byte_weight": 727892
+  },
+  "endpoint": "http://127.0.0.1:9222"
+}
