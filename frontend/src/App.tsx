@@ -340,10 +340,6 @@ export function App(): React.ReactElement {
         // A positions request that raced the load. The loop asks again on its
         // next tick; nothing to surface to the user.
       },
-      onDegraded: (response: Extract<WorkerResponse, { type: "degraded" }>) => {
-        if (cancelled) return;
-        set({ degradedNotice: response.message });
-      },
       onError: (response: Extract<WorkerResponse, { type: "error" }>) => {
         if (cancelled) return;
         if (response.fatal) {
