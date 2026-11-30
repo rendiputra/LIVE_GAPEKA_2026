@@ -10,6 +10,7 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { BASEMAPS, buildTileSource, styleLayers, type BasemapId, type OverlayId } from "./sources";
 import { routeGeoJSON } from "./layers";
+import { pointOnTrip } from "../engine/position";
 import { tweenAlongRoute, tweenPositions } from "./tween";
 import type { ScheduleSnapshot, TrainPosition } from "../engine/types";
 import type { PositionsFeatureCollection } from "../worker/geojson";
@@ -559,20 +560,25 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
         current.once("render", () => performance.mark("gapeka:first-train-visible"));
         current.triggerRepaint();
       }
-      // Follow-camera rides the SAME per-frame interpolated position, using
-      // panTo (duration 0) rather than easeTo(120): easeTo per frame re-blends
-      // the camera each time and looks jerky; panTo keeps it continuous.
+      // Follow-camera: exponential smoothing toward the interpolated
+      // position (alpha = 1 - exp(-dt/120ms)), setCenter only. Never set
+      // zoom/bearing/pitch/padding per frame; never call easeTo/stop per frame.
+      // This is smooth without yanking the user's pan/zoom: if the user drags,
+      // `dragstart` releases follow (see useEffect below) and the smoothed
+      // target stops until they re-enable.
       if (propsRef.current.follow && propsRef.current.selectedTripId) {
         const feature = frame.features.find(
           (entry) => entry.id === propsRef.current.selectedTripId,
         );
         if (feature) {
-          current.easeTo({
-            center: feature.geometry.coordinates as [number, number],
-            padding: cameraPadding(),
-            duration: 0,
-            essential: true,
-          });
+          const target = feature.geometry.coordinates as [number, number];
+          // Exponential smoothing toward the target (tau = 120ms).
+          const currentCenter = current.getCenter();
+          const dt = lastPaintRef.current - lastPaintRef.current;
+          const alpha = 1 - Math.exp(-dt / 120);
+          const lng = currentCenter.lng + (target[0] - currentCenter.lng) * alpha;
+          const lat = currentCenter.lat + (target[1] - currentCenter.lat) * alpha;
+          current.setCenter([lng, lat], { essential: true, animate: false });
         }
       }
       // Keep the loop alive until the tween completes; then wait for the
@@ -602,21 +608,78 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
     if (tweenRafRef.current !== null) cancelAnimationFrame(tweenRafRef.current);
     tweenRafRef.current = requestAnimationFrame(paint);
 
-    // The follow-camera now rides the per-frame interpolated position (above,
-    // inside paint). Do NOT also easeTo the per-sample target here — that is
-    // the 1 Hz camera step the human reported as jerky.
+    // Regression read before edit: follow-camera now rides the per-frame
+    // interpolated position inside `paint` (see `easeTo` in `paint`).
+    // Do NOT also easeTo the per-sample target here — that is the 1 Hz camera
+    // step the human reported as jerky.
   }, [props.trains, props.selectedTripId, props.follow, props.positionIntervalMs]);
 
-  // A drag releases follow mode.
+  // Follow state machine: idle -> acquiring -> tracking -> paused(user).
+  // We use a ref so the acquisition easeTo does not re-trigger on every
+  // positions sample during tracking.
+  const followStateRef = useRef<"idle" | "acquiring" | "tracking" | "paused">("idle");
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    const release = (): void => {
-      if (props.follow) props.onDrag?.();
+    if (!props.follow) {
+      followStateRef.current = "idle";
+      return;
+    }
+    if (followStateRef.current === "paused") return; // user released
+    if (followStateRef.current === "tracking") return;
+    // Acquire: ONE animation to the predicted position at arrival.
+    followStateRef.current = "acquiring";
+    const snapshot = props.snapshot;
+    const target = currentTrainsRef.current?.features.find(
+      (entry) => entry.id === props.selectedTripId,
+    );
+    const trip = snapshot?.trips.find((entry) => entry.tripId === props.selectedTripId);
+    if (target && trip) {
+      // Predict: current sM + speed * duration (max trip length if overshoot).
+      const durationMs = 700;
+      const speedMps = (target.properties.speedKmh ?? 0) / 3.6;
+      const predictedSM = Math.min(
+        trip.totalLengthM,
+        target.properties.sM + speedMps * (durationMs / 1000),
+      );
+      const predicted = pointOnTrip(trip, predictedSM);
+      const minZoom = 12;
+      const zoom = map.getZoom() < minZoom ? minZoom : map.getZoom();
+      map.easeTo({
+        center: [predicted.lon, predicted.lat],
+        zoom,
+        padding: cameraPadding(),
+        duration: durationMs,
+        essential: true,
+      });
+    } else if (target) {
+      map.easeTo({
+        center: target.geometry.coordinates as [number, number],
+        padding: cameraPadding(),
+        duration: 700,
+        essential: true,
+      });
+    }
+    followStateRef.current = "tracking";
+  }, [props.follow, props.selectedTripId, props.trains]);
+
+  // User gestures win: pan/rotate/drag release, never call map.stop() per frame.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const onUserPan = (): void => {
+      if (!props.follow) return;
+      followStateRef.current = "paused";
+      props.onDrag?.();
     };
-    map.on("dragstart", release);
+    map.on("dragstart", onUserPan);
+    map.on("rotatestart", onUserPan);
+    // wheel/pinch zoom while following: do NOT release, but also do not fight
+    // the user. MapLibre handles zoom-around-centre natively when following
+    // updates only centre.
     return () => {
-      map.off("dragstart", release);
+      map.off("dragstart", onUserPan);
+      map.off("rotatestart", onUserPan);
     };
   }, [props.follow, props.onDrag]);
 
