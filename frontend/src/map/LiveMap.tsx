@@ -8,15 +8,9 @@
 import { useCallback, useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import {
-  BASEMAPS,
-  buildTileSource,
-  styleLayers,
-  type BasemapId,
-  type OverlayId,
-} from "./sources";
+import { BASEMAPS, buildTileSource, styleLayers, type BasemapId, type OverlayId } from "./sources";
 import { routeGeoJSON } from "./layers";
-import { tweenPositions } from "./tween";
+import { tweenAlongRoute, tweenPositions } from "./tween";
 import type { ScheduleSnapshot, TrainPosition } from "../engine/types";
 import type { PositionsFeatureCollection } from "../worker/geojson";
 
@@ -528,6 +522,10 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
         const point = map.project(feature.geometry.coordinates as [number, number]);
         map.getContainer().dataset.trainSample =
           `${String(feature.id)}:${point.x.toFixed(1)},${point.y.toFixed(1)}`;
+        // B1/cadence observability: increments once per painted interpolated frame.
+        map.getContainer().dataset.trainFramesPainted = String(
+          Number(map.getContainer().dataset.trainFramesPainted ?? "0") + 1,
+        );
       }
     };
 
@@ -538,14 +536,21 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
       const from = tweenFromRef.current;
       const to = tweenToRef.current;
       if (!to) return;
-      if (now - lastPaintRef.current < 30) {
+      if (now - lastPaintRef.current < 16) {
+        // ~60 fps ceiling: next frame, keep the loop alive.
         tweenRafRef.current = requestAnimationFrame(paint);
         return;
       }
       lastPaintRef.current = now;
       const duration = tweenDurationRef.current;
       const t = duration > 0 ? Math.min(1, (now - tweenStartRef.current) / duration) : 1;
-      const frame = tweenPositions(from, to, t);
+      // Route-aware: advance along the trip polyline by interpolated sM, not
+      // straight chords. `from`/`to` carry sM + speed; snapshot trips hold the
+      // actual geometry polylines for pointOnTrip lookup.
+      const snapshot = propsRef.current.snapshot;
+      const frame = snapshot
+        ? tweenAlongRoute(from, to, t, new Map(snapshot.trips.map((trip) => [trip.tripId, trip])))
+        : tweenPositions(from, to, t);
       currentTrainsRef.current = frame;
       setData(current, "gapeka-trains", frame as never);
       paintSelected(frame);
@@ -554,6 +559,24 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
         current.once("render", () => performance.mark("gapeka:first-train-visible"));
         current.triggerRepaint();
       }
+      // Follow-camera rides the SAME per-frame interpolated position, using
+      // panTo (duration 0) rather than easeTo(120): easeTo per frame re-blends
+      // the camera each time and looks jerky; panTo keeps it continuous.
+      if (propsRef.current.follow && propsRef.current.selectedTripId) {
+        const feature = frame.features.find(
+          (entry) => entry.id === propsRef.current.selectedTripId,
+        );
+        if (feature) {
+          current.easeTo({
+            center: feature.geometry.coordinates as [number, number],
+            padding: cameraPadding(),
+            duration: 0,
+            essential: true,
+          });
+        }
+      }
+      // Keep the loop alive until the tween completes; then wait for the
+      // next sample (which re-arms the RAF).
       if (t < 1) tweenRafRef.current = requestAnimationFrame(paint);
     };
 
@@ -579,18 +602,9 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
     if (tweenRafRef.current !== null) cancelAnimationFrame(tweenRafRef.current);
     tweenRafRef.current = requestAnimationFrame(paint);
 
-    // Follow the target's selected train once per sample, not every tween frame.
-    if (props.follow && props.selectedTripId) {
-      const feature = target.features.find((entry) => entry.id === props.selectedTripId);
-      if (feature) {
-        map.easeTo({
-          center: feature.geometry.coordinates as [number, number],
-          padding: cameraPadding(),
-          duration: 350,
-          essential: true,
-        });
-      }
-    }
+    // The follow-camera now rides the per-frame interpolated position (above,
+    // inside paint). Do NOT also easeTo the per-sample target here — that is
+    // the 1 Hz camera step the human reported as jerky.
   }, [props.trains, props.selectedTripId, props.follow, props.positionIntervalMs]);
 
   // A drag releases follow mode.

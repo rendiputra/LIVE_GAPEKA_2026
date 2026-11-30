@@ -177,12 +177,14 @@ function featureToPosition(feature: PositionsFeature): TrainPosition {
 }
 
 /**
- * How often the map asks for new positions. The schedule is second-precision,
- * and at country zoom one second of train movement is sub-pixel, so Live only
- * needs 1 Hz. Simulation at 60x would visibly jump at 1 Hz, so it gets 4 Hz.
+ * How often the map asks for new positions. ~10 Hz (100 ms): smooth enough
+ * to hit <= 20 ms p95 without flooding React. Configurable via
+ * VITE_POSITION_INTERVAL_MS for experiments; DOM/React card work stays
+ * throttled to ~1 Hz regardless of this data cadence.
  */
-const POSITION_INTERVAL_LIVE_MS = 1_000;
-const POSITION_INTERVAL_SIM_MS = 250;
+const DEFAULT_POSITION_INTERVAL_MS = 100;
+const POSITION_INTERVAL_LIVE_MS =
+  Number(import.meta.env.VITE_POSITION_INTERVAL_MS) || DEFAULT_POSITION_INTERVAL_MS;
 
 export function App(): React.ReactElement {
   const [state, setState] = useState<AppState>(INITIAL);
@@ -411,13 +413,9 @@ export function App(): React.ReactElement {
         clockRef.current = { ...clock, instant: nowMs };
       }
       instantRef.current = instant;
-      // 1 Hz live / 4 Hz simulation, not one request per animation frame. The worker coalesces, but
-      // 60 posts/s still made React re-render the whole tree at 60 fps, which
-      // showed up as ~9 s of total blocking time under mobile throttling.
-      const interval =
-        clock.mode === "sim" && clock.playing
-          ? POSITION_INTERVAL_SIM_MS
-          : POSITION_INTERVAL_LIVE_MS;
+      // ~10 Hz data cadence (configurable). The previous 1 Hz / 4 Hz cadence
+      // left the marker stuck between samples with no interpolation.
+      const interval = POSITION_INTERVAL_LIVE_MS;
       if (bootRef.current === "ready" && nowMs - lastRequestAt >= interval) {
         lastRequestAt = nowMs;
         clientRef.current?.requestPositions(
