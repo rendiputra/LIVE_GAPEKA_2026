@@ -126,7 +126,7 @@ export function AboutModal(props: AboutModalProps): React.ReactElement | null {
             </dl>
             <p className="mt-2 text-[13px] text-neutral-600">
               Kereta dengan tanda{" "}
-              <span className="font-semibold text-amber-700">Estimasi kasar</span> memiliki
+              <span className="font-semibold text-amber-700">Estimasi kasar</span> tidak memiliki
               keterangan (mis. <code className="font-mono text-[12px]">Berh</code> /
               <code className="font-mono text-[12px]">Sb</code>); posisinya dihitung
               melintasi jeda yang lebih panjang, jadi ketepatannya lebih rendah.
