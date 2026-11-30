@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createWorkerClient, WATCHDOG_TIMEOUT_MS, type WorkerClient } from "./worker/client";
 import type { WorkerResponse } from "./worker/host";
+import { positionsAt } from "./engine/position";
 import { stationBoard } from "./engine/queries";
 import { wibFromEpochMs } from "./engine/time";
 import type { Policy, ScheduleSnapshot, Station, TrainPosition, Trip } from "./engine/types";
@@ -90,6 +91,8 @@ interface AppState {
   readonly searchOpen: boolean;
   readonly searchQuery: string;
   readonly tilesNotice: string | null;
+  /** Non-blocking degraded warning (B3); nil when the schedule is whole. */
+  readonly degradedNotice: string | null;
   readonly trainCount: number;
   readonly telemetry: TrainPosition | null;
   readonly trains: PositionsFeatureCollection | null;
@@ -120,6 +123,7 @@ const INITIAL: AppState = {
   searchOpen: false,
   searchQuery: "",
   tilesNotice: null,
+  degradedNotice: null,
   trainCount: 0,
   telemetry: null,
   trains: null,
@@ -164,6 +168,11 @@ function featureToPosition(feature: PositionsFeature): TrainPosition {
     hasStraightLineSegment: p.hasStraightLineSegment,
     serviceClass: p.serviceClass as TrainPosition["serviceClass"],
     motionModel: p.motionModel as TrainPosition["motionModel"],
+    serviceDate: (p as { serviceDate?: string }).serviceDate ?? "",
+    elapsedS: (p as { elapsedS?: number }).elapsedS ?? 0,
+    currentLegIndex: (p as { currentLegIndex?: number }).currentLegIndex ?? 0,
+    etaS: (p as { etaS?: number | null }).etaS ?? null,
+    progress: (p as { progress?: number }).progress ?? 0,
   };
 }
 
@@ -236,12 +245,38 @@ export function App(): React.ReactElement {
     const handlers = {
       onReady: (response: Extract<WorkerResponse, { type: "ready" }>) => {
         if (cancelled) return;
+        // B3 minimal shape validation — deliberately NOT a validator dependency.
+        // `snapshotMetaJson` MUST decode to an object with the meta keys, and
+        // `stationsJson` MUST decode to an array of [code, station] pairs.
+        // Anything else is treated as data corruption rather than a shape the
+        // app can guess at (Hard Rule 1).
+        const metaRaw = JSON.parse(response.snapshotMetaJson) as Record<string, unknown>;
+        if (
+          typeof metaRaw !== "object" ||
+          metaRaw === null ||
+          !Array.isArray(metaRaw) === false
+        ) {
+          setSlowLoad(false);
+          set({ boot: "failed", bootError: "Data jadwal rusak (meta tidak valid)." });
+          return;
+        }
+        const stationsRaw = JSON.parse(response.stationsJson) as unknown;
+        if (!Array.isArray(stationsRaw)) {
+          setSlowLoad(false);
+          set({
+            boot: "failed",
+            bootError: "Data jadwal rusak (daftar stasiun tidak valid).",
+          });
+          return;
+        }
         pendingMeta.current = {
-          meta: JSON.parse(response.snapshotMetaJson) as Omit<
-            ScheduleSnapshot,
-            "stations" | "trips"
-          >,
-          stations: new Map(JSON.parse(response.stationsJson) as Array<[string, Station]>),
+          meta: metaRaw as Omit<ScheduleSnapshot, "stations" | "trips">,
+          stations: new Map(
+            (stationsRaw as Array<[string, Station]>).filter(
+              (entry): entry is [string, Station] =>
+                Array.isArray(entry) && typeof entry[0] === "string" && entry[1] !== null,
+            ),
+          ),
         };
         pendingTrips.current = [];
         snapshotComplete.current = false;
@@ -279,15 +314,21 @@ export function App(): React.ReactElement {
         if (cancelled) return;
         set({ trains: response.geojson, trainCount: response.count });
         const nowMs = Date.now();
-        if (nowMs - telemetryThrottle.current >= 1_000) {
+        // Telemetry is the panel's source of service-date-relative truth.
+        // The 1 Hz throttle is for heavy DOM/React work; a freshly selected
+        // trip must get its first telemetry immediately, otherwise the panel
+        // falls back to wall clock for the first second.
+        const selected = selectedTripIdRef.current;
+        if (
+          selected &&
+          (nowMs - telemetryThrottle.current >= 1_000 ||
+            telemetryThrottle.current === 0)
+        ) {
           telemetryThrottle.current = nowMs;
-          const selected = selectedTripIdRef.current;
-          if (selected) {
-            const feature = response.geojson.features.find(
-              (entry) => entry.id === selected,
-            );
-            set({ telemetry: feature ? featureToPosition(feature) : null });
-          }
+          const feature = response.geojson.features.find(
+            (entry) => entry.id === selected,
+          );
+          set({ telemetry: feature ? featureToPosition(feature) : null });
         }
       },
       onBoard: (response: Extract<WorkerResponse, { type: "board" }>) => {
@@ -296,6 +337,10 @@ export function App(): React.ReactElement {
       onNotReady: () => {
         // A positions request that raced the load. The loop asks again on its
         // next tick; nothing to surface to the user.
+      },
+      onDegraded: (response: Extract<WorkerResponse, { type: "degraded" }>) => {
+        if (cancelled) return;
+        set({ degradedNotice: response.message });
       },
       onError: (response: Extract<WorkerResponse, { type: "error" }>) => {
         if (cancelled) return;
@@ -441,14 +486,37 @@ export function App(): React.ReactElement {
   }, [state.snapshot, state.selectedTripId]);
 
   const selectedPosition = useMemo(() => {
-    if (!state.snapshot || !state.selectedTripId) return null;
-    return state.telemetry?.tripId === state.selectedTripId ? state.telemetry : null;
-  }, [state.snapshot, state.selectedTripId, state.telemetry]);
+    // Bug A (telemetry gap): compute the selected trip's position directly
+    // from the engine (snapshot + instant + policy), independent of the
+    // viewport/filter camera. Workers may hide fakultatif trips from the
+    // GeoJSON (show_fakultatif=false default), leaving telemetry null for a
+    // selected 260F — but the panel must still show its leg/ETA/progress.
+    if (!state.snapshot || !state.selectedTripId) return state.telemetry ?? null;
+    const trip = state.snapshot.trips.find((entry) => entry.tripId === state.selectedTripId);
+    if (!trip) return state.telemetry ?? null;
+    // Prefer the worker telemetry when it matches (it is the canonical
+    // viewport-filtered count); fall back to a direct engine compute for
+    // the selected trip only (1 trip, cheap).
+    if (state.telemetry?.tripId === state.selectedTripId) return state.telemetry;
+    const instant = instantRef.current;
+    // The selected trip is shown because the user explicitly selected it, so
+    // fakultatif/unknown filtering does not apply (same as worker's allow
+    // policy for panel selection).
+    const policy = policyFor(state.snapshot, true);
+    const computed = positionsAt(state.snapshot, instant, policy)
+      .find((entry) => entry.tripId === state.selectedTripId);
+    return computed ?? state.telemetry ?? null;
+  }, [state.snapshot, state.selectedTripId, state.telemetry, state.clock.instant, state.showFakultatif]);
 
-  const elapsed = useMemo(
-    () => wibFromEpochMs(state.clock.instant).secondsOfDay,
-    [state.clock.instant],
-  );
+  const elapsed = useMemo(() => {
+    // Bug A: service-date-relative elapsed_s from the engine ONLY.
+    // Wall clock is not a fallback: before telemetry the panel shows
+    // "Memuat posisi…" and the stop list without highlight/ETA/progress.
+    if (selectedPosition?.elapsedS !== undefined && selectedPosition.elapsedS > 0) {
+      return selectedPosition.elapsedS;
+    }
+    return 0;
+  }, [selectedPosition?.elapsedS]);
 
   const pillLabel = useMemo(() => {
     const base = statusPillLabel(wibFromEpochMs(state.clock.instant).secondsOfDay);
@@ -624,6 +692,10 @@ export function App(): React.ReactElement {
       data-boot-state={state.boot}
       data-snapshot-trips={state.snapshot?.trips.length ?? 0}
       data-snapshot-stations={state.snapshot?.stations.size ?? 0}
+      data-selected-trip={state.selectedTripId ?? ""}
+      data-selected-telemetry={
+        selectedPosition ? `${selectedPosition.elapsedS}:${selectedPosition.serviceDate}` : ""
+      }
     >
       {/* Z-index scale:
           modal (Tentang)  z-50 > search + layers popover  z-40 >
@@ -842,6 +914,17 @@ export function App(): React.ReactElement {
           }`}
         >
           <OverlayLegend overlay={state.overlay} onClose={() => {}} />
+        </div>
+      ) : null}
+
+      {state.degradedNotice && state.boot === "ready" ? (
+        <div
+          role="status"
+          className="pointer-events-none absolute inset-x-0 top-[72px] z-30 flex justify-center px-3"
+        >
+          <p className="pointer-events-auto max-w-md rounded-2xl border border-amber-200 bg-amber-50/95 px-4 py-2.5 text-[12.5px] leading-relaxed text-amber-900 shadow-lg backdrop-blur">
+            {state.degradedNotice}
+          </p>
         </div>
       ) : null}
 

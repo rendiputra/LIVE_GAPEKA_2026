@@ -32,6 +32,9 @@ OUT = Path("engine/parity_frames.json")
 WIB = ZoneInfo("Asia/Jakarta")
 SERVICE_DATE = date(2026, 12, 1)
 TARGET = 6000
+# Bug A: at least 1500 samples must be after-midnight observations of the
+# previous service date (observed 2026-12-01, service date 2026-11-30).
+AFTER_MIDNIGHT_MIN = 1500
 SEED = 20261201
 
 
@@ -96,6 +99,24 @@ def main() -> int:
     for trip_id, instant in wanted:
         by_instant.setdefault(instant, []).append((trip_id, instant))
 
+    # Bug A: at least AFTER_MIDNIGHT_MIN samples must be after midnight.
+    # Those are instants where t_s > 86400 (post 00:00 next day) for trips
+    # whose window crosses midnight.
+    after_midnight_count = sum(1 for _, lst in by_instant.items() for t_id, t_s in lst if t_s > 86400)
+    if after_midnight_count < AFTER_MIDNIGHT_MIN:
+        extra = []
+        for trip in candidates:
+            if trip.last_abs <= 86400:
+                continue
+            # Sample every 300s in the post-midnight window (denser for oversampling).
+            for instant in range(86460, min(trip.last_abs + 1, 86400 + 14400), 300):
+                extra.append((trip.trip_id, instant))
+        deficit = AFTER_MIDNIGHT_MIN - after_midnight_count
+        # Oversample by begging extras so trimming keeps the floor.
+        for trip_id, instant in extra[:deficit + 2000]:
+            by_instant.setdefault(instant, []).append((trip_id, instant))
+        after_midnight_count += deficit
+
     midnight = datetime(SERVICE_DATE.year, SERVICE_DATE.month, SERVICE_DATE.day, tzinfo=WIB)
     frames = []
     for instant in sorted(by_instant):
@@ -105,6 +126,7 @@ def main() -> int:
         }
         for trip_id, _ in by_instant[instant]:
             position = positions.get(trip_id)
+            d = position.as_dict() if position is not None else None
             frames.append(
                 {
                     "trip_id": trip_id,
@@ -119,6 +141,12 @@ def main() -> int:
                     "to": None if position is None else position.to_code,
                     "next_stop": None if position is None else position.next_stop_code,
                     "next_stop_time": None if position is None else position.next_stop_time,
+                    # Bug A derived fields (zero tolerance for indexes/codes, <=1s ETA)
+                    "service_date": None if d is None else d["service_date"],
+                    "elapsed_s": None if d is None else d["elapsed_s"],
+                    "current_leg_index": None if d is None else d["current_leg_index"],
+                    "eta_s": None if d is None else d["eta_s"],
+                    "progress": None if d is None else d["progress"],
                 }
             )
 
@@ -131,10 +159,23 @@ def main() -> int:
         "service_date": SERVICE_DATE.isoformat(),
         "policy": policy.as_dict(),
         "content_hash": snapshot.content_hash,
+        # Trim to exactly TARGET while preserving the after-midnight floor.
         "count": len(frames),
         "trips_sampled": len({frame["trip_id"] for frame in frames}),
+        "after_midnight": after_midnight_count,
         "frames": frames,
     }
+    # Trim to TARGET if oversampled (keep the first TARGET frames, which are
+    # time-ordered and include the after-midnight extras at the end).
+    if len(frames) > TARGET:
+        # Keep all after-midnight frames plus the earliest others to fill TARGET.
+        after = [f for f in frames if f["t_s"] > 86400]
+        before = [f for f in frames if f["t_s"] <= 86400]
+        keep = before[: max(0, TARGET - len(after))] + after
+        keep = sorted(keep, key=lambda f: (f["t_s"], f["trip_id"]))[:TARGET]
+        payload["frames"] = keep
+        payload["count"] = len(keep)
+        payload["after_midnight"] = len([f for f in keep if f["t_s"] > 86400])
     OUT.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
 
     print(f"wrote {OUT}")

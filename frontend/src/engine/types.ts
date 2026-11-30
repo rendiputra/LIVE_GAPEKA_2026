@@ -117,6 +117,11 @@ export interface Station {
 
 export interface ScheduleSnapshot {
   readonly versionName: string;
+  /**
+   * Files that were corrupt but Degraded (B3): the snapshot was built with an
+   * empty collection for them. Empty on a healthy export.
+   */
+  readonly degradedFiles?: readonly string[];
   readonly effectiveFrom: string;
   readonly effectiveTo: string | null;
   readonly contentHash: string;
@@ -156,6 +161,12 @@ export interface TrainPosition {
   readonly hasStraightLineSegment: boolean;
   readonly serviceClass: ServiceClass;
   readonly motionModel: typeof MOTION_MODEL;
+  /** Bug A: service-date-relative fields the panel must use. */
+  readonly serviceDate: string;
+  readonly elapsedS: number;
+  readonly currentLegIndex: number;
+  readonly etaS: number | null;
+  readonly progress: number;
 }
 
 /** Absolute seconds since service-date midnight, honouring the day offset. */

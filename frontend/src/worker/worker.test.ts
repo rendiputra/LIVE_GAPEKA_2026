@@ -139,6 +139,11 @@ describe("toPositionsGeoJSON", () => {
     hasStraightLineSegment: false,
     serviceClass: "reguler",
     motionModel: "trapezoid_v1",
+    serviceDate: "2026-12-01",
+    elapsedS: 30000,
+    currentLegIndex: 1,
+    etaS: 600,
+    progress: 0.5,
   };
 
   it("emits a FeatureCollection with Point features", () => {

@@ -160,6 +160,12 @@ export interface ParityFrame {
   readonly to: string | null;
   readonly next_stop: string | null;
   readonly next_stop_time: string | null;
+  /** Bug A derived fields (optional for backwards compat; required in new fixtures). */
+  readonly service_date?: string | null;
+  readonly elapsed_s?: number | null;
+  readonly current_leg_index?: number | null;
+  readonly eta_s?: number | null;
+  readonly progress?: number | null;
 }
 
 export interface ParityFixture {

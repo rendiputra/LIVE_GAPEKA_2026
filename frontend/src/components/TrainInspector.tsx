@@ -92,7 +92,12 @@ export function stopBadge(stopType: string): string {
   }
 }
 
-/** The first row whose time is at or after `elapsed` — for the timeline marker. */
+/** The first row whose time is at or after `elapsed` — for the timeline marker.
+ *
+ * `elapsed` MUST be service-date-relative `elapsed_s` from the engine
+ * (86400*day_offset + seconds-of-day), NOT wall-clock seconds-of-day.
+ * Using wall clock breaks overnight instances observed after midnight.
+ */
 export function currentIndex(
   trip: Trip,
   elapsed: number,
@@ -129,13 +134,21 @@ export function TrainInspector(props: TrainInspectorProps): React.ReactElement {
   }, [expanded]);
 
   const upcoming = useMemo(() => {
-    // nextStopAhead works from a distance; the inspector knows the elapsed time.
-    // Use the trip's distance from the position when available.
-    const sM = position ? position.sM : 0;
-    return nextStopAhead(trip, sM, elapsed);
-  }, [elapsed, position, trip]);
+    // Bug A: nextStopAhead is driven by engine elapsed_s (service-date absolute),
+    // never wall clock. Without telemetry the trip has no position — return null
+    // so the panel shows the stop list without highlight/ETA/progress.
+    if (!position || position.elapsedS === 0) return null;
+    const sM = position.sM;
+    return nextStopAhead(trip, sM, position.elapsedS);
+  }, [position, trip]);
 
-  const currentRow = useMemo(() => currentIndex(trip, elapsed), [elapsed, trip]);
+  const progress = position?.progress ?? 0;
+  const hasTelemetry = Boolean(position && position.elapsedS > 0);
+
+  const currentRow = useMemo(
+    () => (hasTelemetry ? currentIndex(trip, position!.elapsedS) : -1),
+    [elapsed, trip, hasTelemetry, position],
+  );
 
   // Scroll ONLY the stop list to the current leg.
   //
@@ -163,9 +176,7 @@ export function TrainInspector(props: TrainInspectorProps): React.ReactElement {
   );
 
   const colour = trainColour(trip.book, trip.serviceClass);
-  const sM = position ? position.sM : 0;
   const speed = position ? position.speedKmh : 0;
-  const inProgress = Boolean(position);
 
   // h-auto + max-h: the compact card wraps its own content (~200px), and an
   // expanded card grows only to the safe area before the list scrolls. It must
@@ -230,7 +241,7 @@ export function TrainInspector(props: TrainInspectorProps): React.ReactElement {
         </div>
       </header>
 
-      {/* Telemetry */}
+      {/* Telemetry — engine only, never wall clock (Bug A). */}
       <div className="flex shrink-0 items-center gap-3 border-y border-black/5 bg-neutral-50/70 px-4 py-2.5">
         <span
           className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold ${
@@ -245,38 +256,39 @@ export function TrainInspector(props: TrainInspectorProps): React.ReactElement {
               position?.status === "running" ? "animate-pulse bg-emerald-600" : "bg-blue-600"
             }`}
           />
-          {position ? statusLabel(position.status) : "Di luar jadwal"}
+          {hasTelemetry ? statusLabel(position!.status) : "Memuat posisi…"}
         </span>
         <span
           className="min-w-0 flex-1 truncate text-[13px] text-neutral-600"
           title={
-            position
-              ? `${stationName(snapshot, position.fromCode)} → ${stationName(snapshot, position.toCode)}`
+            hasTelemetry
+              ? `${stationName(snapshot, position!.fromCode)} → ${stationName(snapshot, position!.toCode)}`
               : undefined
           }
         >
-          {position
-            ? `${stationName(snapshot, position.fromCode)} → ${stationName(snapshot, position.toCode)}`
-            : "Tidak aktif pada waktu ini"}
+          {hasTelemetry
+            ? `${stationName(snapshot, position!.fromCode)} → ${stationName(snapshot, position!.toCode)}`
+            : "Memuat posisi…"}
         </span>
         <span className="shrink-0 text-right">
           <span className="block text-[10px] font-semibold tracking-wide text-neutral-400 uppercase">
             Speed
           </span>
           <span className="block text-[15px] leading-tight font-bold text-neutral-900 tabular-nums">
-            {inProgress ? formatSpeed(speed) : "—"}
+            {hasTelemetry ? formatSpeed(speed) : "—"}
           </span>
         </span>
       </div>
 
-      {/* Next stop hero */}
-      <button
-        type="button"
-        aria-expanded={expanded}
-        aria-controls="inspector-timeline"
-        onClick={props.onToggleExpanded}
-        className="group flex w-full shrink-0 items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-blue-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-inset"
-      >
+      {/* Next stop hero — hidden until telemetry lands (Bug A). */}
+      {hasTelemetry ? (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls="inspector-timeline"
+          onClick={props.onToggleExpanded}
+          className="group flex w-full shrink-0 items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-blue-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-inset"
+        >{/* hero content unchanged; rendered only with telemetry */}
         <span
           aria-hidden="true"
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-700 text-white transition-[transform] duration-150 group-hover:scale-105"
@@ -307,31 +319,33 @@ export function TrainInspector(props: TrainInspectorProps): React.ReactElement {
         <span className="shrink-0 text-right">
           <span className="block text-[11px] font-medium text-neutral-500">Perjalanan</span>
           <span className="block text-[13px] font-semibold text-neutral-900 tabular-nums">
-            {Math.round(progressPercent(sM, trip.totalLengthM))}%
+            {Math.round(progress * 100)}%
           </span>
         </span>
       </button>
+      ) : null}
 
-      {/* Progress + expand cue on one line: the compact card stays ~215px so
-          it wraps its content instead of leaving a blank block over the map. */}
-      <div className="flex shrink-0 items-center gap-2 px-4 pb-2">
-        <div
-          className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-neutral-100"
-          role="progressbar"
-          aria-valuenow={Math.round(progressPercent(sM, trip.totalLengthM))}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label="Kemajuan perjalanan"
-        >
+      {/* Progress + expand cue on one line: hide bar without telemetry (Bug A). */}
+      {hasTelemetry ? (
+        <div className="flex shrink-0 items-center gap-2 px-4 pb-2">
           <div
-            className="h-full rounded-full bg-blue-700 transition-[width] duration-500"
-            style={{ width: `${progressPercent(sM, trip.totalLengthM)}%` }}
-          />
+            className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-neutral-100"
+            role="progressbar"
+            aria-valuenow={Math.round(progress * 100)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Kemajuan perjalanan"
+          >
+            <div
+              className="h-full rounded-full bg-blue-700 transition-[width] duration-500"
+              style={{ width: `${progress * 100}%` }}
+            />
+          </div>
+          <span className="shrink-0 text-[11.5px] whitespace-nowrap text-neutral-500">
+            {expanded ? "Sembunyikan daftar" : `Semua stasiun (${trip.rows.length}) ▾`}
+          </span>
         </div>
-        <span className="shrink-0 text-[11.5px] whitespace-nowrap text-neutral-500">
-          {expanded ? "Sembunyikan daftar" : `Semua stasiun (${trip.rows.length}) ▾`}
-        </span>
-      </div>
+      ) : null}
 
       {/* Timeline */}
       {expanded ? (
@@ -380,9 +394,14 @@ export function TrainInspector(props: TrainInspectorProps): React.ReactElement {
                       <span className="block truncate text-[13.5px] font-medium">
                         {stationName(snapshot, row.stationCode)} ({row.stationCode})
                       </span>
-                      {isCurrent && position ? (
+                      {isCurrent && position?.status === "at_station" ? (
                         <span className="mt-0.5 inline-block rounded-full bg-blue-700 px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
                           Posisi saat ini
+                        </span>
+                      ) : null}
+                      {isCurrent && position?.status === "running" ? (
+                        <span className="mt-0.5 inline-block rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
+                          Berikutnya
                         </span>
                       ) : null}
                       {isCurrent && !position ? (

@@ -209,6 +209,13 @@ class TrainPosition:
     has_straight_line_segment: bool
     service_class: str
     calendar_source: str
+    # Bug A (midnight instance): the panel must derive its state from these
+    # service-date-relative fields, not from the wall-clock seconds-of-day.
+    service_date: str = ""  # YYYY-MM-DD of the service date in WIB
+    elapsed_s: float = 0.0  # seconds since service-date midnight (absolute)
+    current_leg_index: int = 0  # index into timed legs (0-based)
+    eta_s: float | None = None  # seconds until next_stop arrival (absolute)
+    progress: float = 0.0  # s_m / totalLengthM, 0..1
 
     def as_dict(self) -> dict:
         return {
@@ -232,4 +239,9 @@ class TrainPosition:
             "service_class": self.service_class,
             "calendar_source": self.calendar_source,
             "motion_model": MOTION_MODEL,
+            "service_date": self.service_date,
+            "elapsed_s": round(self.elapsed_s, 3),
+            "current_leg_index": self.current_leg_index,
+            "eta_s": None if self.eta_s is None else round(self.eta_s, 3),
+            "progress": round(self.progress, 6),
         }

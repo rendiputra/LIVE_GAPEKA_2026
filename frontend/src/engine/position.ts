@@ -16,7 +16,7 @@
  */
 import { bearing, pointAt } from "./geometry";
 import { buildLeg, distanceAt, type Leg, speedAt } from "./profile";
-import { formatSod, wibFromEpochMs } from "./time";
+import { addDays, formatSod, wibFromEpochMs } from "./time";
 import {
   arriveAbs,
   departAbs,
@@ -133,9 +133,14 @@ function make(
   speedMps: number,
   from: Waypoint,
   to: Waypoint,
+  legIndex = 0,
+  serviceDate = "",
+  elapsedS = 0,
 ): TrainPosition {
   const point = pointOnTrip(trip, sM);
   const stop = nextStop(trip, sM);
+  const progress = trip.totalLengthM > 0 ? Math.max(0, Math.min(1, sM / trip.totalLengthM)) : 0;
+  const etaS = etaSeconds(trip, sM, elapsedS);
   return {
     tripId: trip.tripId,
     trainNo: trip.trainNo,
@@ -158,7 +163,24 @@ function make(
     hasStraightLineSegment: trip.hasStraightLineSegment,
     serviceClass: trip.serviceClass,
     motionModel: MOTION_MODEL,
+    serviceDate,
+    elapsedS,
+    currentLegIndex: legIndex,
+    etaS,
+    progress,
   };
+}
+
+function etaSeconds(trip: Trip, sM: number, elapsed: number): number | null {
+  for (const waypoint of trip.waypoints) {
+    if (waypoint.sM <= sM) continue;
+    if (waypoint.stopType !== "stop") continue;
+    const arrive = arriveAbs(waypoint);
+    if (arrive === null) continue;
+    if (arrive <= elapsed) continue;
+    return arrive - elapsed;
+  }
+  return null;
 }
 
 function positionFor(
@@ -166,24 +188,26 @@ function positionFor(
   legs: readonly TimedLeg[],
   elapsed: number,
   policy: Policy,
+  serviceDate = "",
 ): TrainPosition | null {
   // Dwell at a station, or running along a leg.
-  for (const { leg, from, to } of legs) {
+  for (let index = 0; index < legs.length; index += 1) {
+    const { leg, from, to } = legs[index]!;
     const arriveA = arriveAbs(from);
     const departA = departAbs(from);
     if (arriveA !== null && departA !== null && arriveA <= elapsed && elapsed < departA) {
-      return make(trip, from.sM, STATUS_AT_STATION, 0, from, to);
+      return make(trip, from.sM, STATUS_AT_STATION, 0, from, to, index, serviceDate, elapsed);
     }
     if (leg.tI <= elapsed && elapsed <= leg.tJ) {
-      if (elapsed <= leg.tI) return make(trip, leg.sI, STATUS_AT_STATION, 0, from, to);
-      if (elapsed >= leg.tJ) return make(trip, leg.sJ, STATUS_AT_STATION, 0, from, to);
-      return make(trip, distanceAt(leg, elapsed), STATUS_RUNNING, speedAt(leg, elapsed), from, to);
+      if (elapsed <= leg.tI) return make(trip, leg.sI, STATUS_AT_STATION, 0, from, to, index, serviceDate, elapsed);
+      if (elapsed >= leg.tJ) return make(trip, leg.sJ, STATUS_AT_STATION, 0, from, to, index, serviceDate, elapsed);
+      return make(trip, distanceAt(leg, elapsed), STATUS_RUNNING, speedAt(leg, elapsed), from, to, index, serviceDate, elapsed);
     }
   }
 
   const last = legs[legs.length - 1];
   if (last && last.leg.tJ <= elapsed && elapsed <= last.leg.tJ + policy.terminal_linger_s) {
-    return make(trip, last.leg.sJ, STATUS_AT_STATION, 0, last.from, last.to);
+    return make(trip, last.leg.sJ, STATUS_AT_STATION, 0, last.from, last.to, legs.length - 1, serviceDate, elapsed);
   }
   return null;
 }
@@ -207,6 +231,8 @@ export function positionsAt(
     // elapsed = (instant - midnight(date(t) - k)).  Because the instant's own
     // seconds-of-day are `local.secondsOfDay`, that is exactly k days + sod.
     const elapsed = k * SECONDS_PER_DAY + local.secondsOfDay;
+    const serviceDateObj = addDays(local.date, -k);
+    const serviceDate = `${serviceDateObj.year}-${String(serviceDateObj.month).padStart(2, "0")}-${String(serviceDateObj.day).padStart(2, "0")}`;
 
     for (const trip of snapshot.trips) {
       if (!isVisible(trip, policy)) continue;
@@ -220,7 +246,7 @@ export function positionsAt(
       }
       if (legs.length === 0) continue;
 
-      const position = positionFor(trip, legs, elapsed, policy);
+      const position = positionFor(trip, legs, elapsed, policy, serviceDate);
       if (position !== null) positions.push(position);
     }
   }

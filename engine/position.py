@@ -160,35 +160,51 @@ def positions_at(
             if not legs:
                 continue
 
-            position = _position_for(trip, legs, elapsed, policy)
+            position = _position_for(trip, legs, elapsed, policy, service_date.isoformat(), elapsed)
             if position is not None:
                 out.append(position)
     return out
 
 
 def _position_for(
-    trip: Trip, legs: list[tuple[Leg, Waypoint, Waypoint]], elapsed: float, policy: Policy
+    trip: Trip, legs: list[tuple[Leg, Waypoint, Waypoint]], elapsed: float, policy: Policy, service_date: str = "", elapsed_s: float = 0.0
 ) -> TrainPosition | None:
     # Dwell at a station, or running along a leg.
-    for leg, a, b in legs:
+    for index, (leg, a, b) in enumerate(legs):
         if (
             a.depart_abs is not None
             and a.arrive_abs is not None
             and a.arrive_abs <= elapsed < a.depart_abs
         ):
-            return _make(trip, a.s_m, STATUS_AT_STATION, 0.0, a, b)
+            return _make(trip, a.s_m, STATUS_AT_STATION, 0.0, a, b, index, service_date, elapsed_s)
         if leg.t_i <= elapsed <= leg.t_j:
             if elapsed <= leg.t_i:
-                return _make(trip, leg.s_i, STATUS_AT_STATION, 0.0, a, b)
+                return _make(trip, leg.s_i, STATUS_AT_STATION, 0.0, a, b, index, service_date, elapsed_s)
             if elapsed >= leg.t_j:
-                return _make(trip, leg.s_j, STATUS_AT_STATION, 0.0, a, b)
+                return _make(trip, leg.s_j, STATUS_AT_STATION, 0.0, a, b, index, service_date, elapsed_s)
             s = distance_at(leg, elapsed)
             v = speed_at(leg, elapsed)
-            return _make(trip, s, STATUS_RUNNING, v, a, b)
+            return _make(trip, s, STATUS_RUNNING, v, a, b, index, service_date, elapsed_s)
 
     last = legs[-1]
     if last[0].t_j <= elapsed <= last[0].t_j + policy.terminal_linger_s:
-        return _make(trip, last[0].s_j, STATUS_AT_STATION, 0.0, last[1], last[2])
+        return _make(trip, last[0].s_j, STATUS_AT_STATION, 0.0, last[1], last[2], len(legs) - 1, service_date, elapsed_s)
+    return None
+
+
+def _eta_seconds(trip: Trip, s_m: float, elapsed: float) -> float | None:
+    """Seconds until the next STOP arrival, using absolute elapsed (service-date)."""
+    for waypoint in trip.waypoints:
+        if waypoint.s_m <= s_m:
+            continue
+        if waypoint.stop_type != "stop":
+            continue
+        arrive = waypoint.arrive_abs
+        if arrive is None:
+            continue
+        if arrive <= elapsed:
+            continue
+        return float(arrive - elapsed)
     return None
 
 
@@ -199,9 +215,21 @@ def _make(
     speed_mps: float,
     a: Waypoint,
     b: Waypoint,
+    leg_index: int = 0,
+    service_date: str = "",
+    elapsed_s: float = 0.0,
 ) -> TrainPosition:
     lat, lon = _point_on_trip(trip, s_m)
     next_code, next_time = _next_stop(trip, s_m)
+    progress = 0.0
+    # totalLengthM is derived from segments in snapshot(); use segments sum.
+    total = 0.0
+    # Trip has no totalLengthM in Python model; derive from segments.
+    # (snapshot.py sets total_length_m on Trip.)
+    total = float(getattr(trip, "total_length_m", 0) or 0)
+    if total > 0:
+        progress = max(0.0, min(1.0, s_m / total))
+    eta = _eta_seconds(trip, s_m, elapsed_s) if elapsed_s else None
     return TrainPosition(
         trip_id=trip.trip_id,
         train_no=trip.train_no,
@@ -222,6 +250,11 @@ def _make(
         has_straight_line_segment=trip.has_straight_line_segment,
         service_class=trip.service_class,
         calendar_source=trip.calendar_source,
+        service_date=service_date,
+        elapsed_s=float(elapsed_s),
+        current_leg_index=int(leg_index),
+        eta_s=eta,
+        progress=float(progress),
     )
 
 

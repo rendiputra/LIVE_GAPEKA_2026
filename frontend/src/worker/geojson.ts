@@ -27,6 +27,12 @@ export interface PositionsFeatureProperties {
   readonly hasStraightLineSegment: boolean;
   readonly serviceClass: string;
   readonly motionModel: string;
+  /** Bug A: engine service-date fields, for the inspector. */
+  readonly serviceDate: string;
+  readonly elapsedS: number;
+  readonly currentLegIndex: number;
+  readonly etaS: number | null;
+  readonly progress: number;
   /**
    * The semantic colour the map paints with. Derived from `book`/`serviceClass`
    * by `trainColour` — the map cannot infer it from `match` expressions alone.
@@ -80,6 +86,11 @@ export function toPositionsGeoJSON(
         hasStraightLineSegment: position.hasStraightLineSegment,
         serviceClass: position.serviceClass,
         motionModel: position.motionModel,
+        serviceDate: position.serviceDate,
+        elapsedS: position.elapsedS,
+        currentLegIndex: position.currentLegIndex,
+        etaS: position.etaS,
+        progress: position.progress,
         colour: trainColour(position.book, position.serviceClass),
         label: trainLabel(position.trainNo, position.name),
       },

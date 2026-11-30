@@ -95,6 +95,23 @@ beforeAll(async () => {
         push("next_stop_time", frame.next_stop_time, actual.nextStopTime);
       }
 
+      // --- Bug A derived fields: zero tolerance for indexes/codes, <=1s ETA ---
+      if (frame.service_date !== undefined && actual.serviceDate !== frame.service_date) {
+        push("service_date", frame.service_date, actual.serviceDate);
+      }
+      if (frame.current_leg_index !== undefined && frame.current_leg_index !== null) {
+        if (actual.currentLegIndex !== frame.current_leg_index) {
+          push("current_leg_index", frame.current_leg_index, actual.currentLegIndex);
+        }
+      }
+      if (frame.eta_s !== undefined) {
+        if (frame.eta_s === null) {
+          if (actual.etaS !== null) push("eta_s", null, actual.etaS);
+        } else if (actual.etaS === null || Math.abs(actual.etaS - frame.eta_s) > 1) {
+          push("eta_s", frame.eta_s, actual.etaS, `>${1}s`);
+        }
+      }
+
       // --- metric tolerances ---
       const expectedPoint = { lat: frame.lat!, lon: frame.lon! };
       const actualPoint = { lat: actual.lat, lon: actual.lon };
