@@ -714,9 +714,12 @@ export function App(): React.ReactElement {
           onStationClick={onStationClick}
           onTilesWarning={onTilesWarning}
           onStatus={onStatus}
-          onDrag={() => {
-            if (stateRef.current.following) set({ following: false });
-          }}
+          // Auto-return model (2026-12-01): dragging pauses tracking inside
+          // LiveMap and dragend re-acquires; follow stays ON. `onDrag` is
+          // therefore no longer invoked by LiveMap; kept as a no-op so a
+          // backport/older LiveMap build cannot flip `following` off and
+          // fight the re-acquire.
+          onDrag={() => undefined}
           onInstance={(map) => {
             mapRef.current = map;
           }}

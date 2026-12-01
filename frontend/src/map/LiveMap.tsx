@@ -152,11 +152,21 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
   const tweenToRef = useRef<PositionsFeatureCollection | null>(null);
   const tweenDurationRef = useRef(0);
   const lastPaintRef = useRef(0);
+  // Follow state machine: idle -> acquiring -> tracking -> paused(user drag).
+  // While paused the user owns the centre; dragend (or the next tick with
+  // follow still on) re-acquires with a smooth easeTo. See the follow effects
+  // below. Declared here (before `paint` closes over them) so the rAF loop
+  // can read the state without a stale-closure TDZ hazard.
+  const followStateRef = useRef<"idle" | "acquiring" | "tracking" | "paused">("idle");
+  const lastFollowPaintRef = useRef(0);
+  const followResumeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
       if (tweenRafRef.current !== null) cancelAnimationFrame(tweenRafRef.current);
       tweenRafRef.current = null;
+      if (followResumeTimerRef.current !== null) window.clearTimeout(followResumeTimerRef.current);
+      followResumeTimerRef.current = null;
     };
   }, []);
 
@@ -562,19 +572,36 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
       }
       // Follow-camera: exponential smoothing toward the interpolated
       // position (alpha = 1 - exp(-dt/120ms)), setCenter only. Never set
-      // zoom/bearing/pitch/padding per frame; never call easeTo/stop per frame.
-      // This is smooth without yanking the user's pan/zoom: if the user drags,
-      // `dragstart` releases follow (see useEffect below) and the smoothed
-      // target stops until they re-enable.
-      if (propsRef.current.follow && propsRef.current.selectedTripId) {
+      // zoom/bearing/pitch per frame; never call easeTo/stop per frame.
+      // While the user drags, state is `paused` and the camera is untouched
+      // (the map follows the finger); on dragend the re-acquire easeTo below
+      // glides back to the train. Zoom (wheel/pinch) never pauses.
+      // dt MUST be a real frame delta: `now - lastFollowPaintRef.current`.
+      // The old self-subtraction `lastPaintRef - lastPaintRef` made alpha 0
+      // and the camera never moved at all.
+      // Padding: the acquire/re-acquire easeTo lands the train at the padded
+      // centre (cameraPadding shifts it up above the inspector card on
+      // phones). setCenter itself ignores padding, so while tracking we keep
+      // the same padding live via setPadding — otherwise the smoothing
+      // converges to the *unpadded* centre and the marker parks (120-320)/2
+      // ≈ 100px high on mobile (the (a) mobile RED). On desktop padding is
+      // 0,0 so this is a no-op there.
+      if (
+        propsRef.current.follow &&
+        propsRef.current.selectedTripId &&
+        followStateRef.current === "tracking"
+      ) {
         const feature = frame.features.find(
           (entry) => entry.id === propsRef.current.selectedTripId,
         );
         if (feature) {
           const target = feature.geometry.coordinates as [number, number];
           // Exponential smoothing toward the target (tau = 120ms).
+          current.setPadding(cameraPadding());
           const currentCenter = current.getCenter();
-          const dt = lastPaintRef.current - lastPaintRef.current;
+          const prevNow = lastFollowPaintRef.current;
+          const dt = prevNow > 0 ? Math.max(0, now - prevNow) : 16;
+          lastFollowPaintRef.current = now;
           const alpha = 1 - Math.exp(-dt / 120);
           const lng = currentCenter.lng + (target[0] - currentCenter.lng) * alpha;
           const lat = currentCenter.lat + (target[1] - currentCenter.lat) * alpha;
@@ -614,10 +641,11 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
     // step the human reported as jerky.
   }, [props.trains, props.selectedTripId, props.follow, props.positionIntervalMs]);
 
-  // Follow state machine: idle -> acquiring -> tracking -> paused(user).
+  // Follow state machine: idle -> acquiring -> tracking -> paused(user drag).
   // We use a ref so the acquisition easeTo does not re-trigger on every
-  // positions sample during tracking.
-  const followStateRef = useRef<"idle" | "acquiring" | "tracking" | "paused">("idle");
+  // positions sample during tracking. While `paused`, the user owns the
+  // centre (drag) but follow stays ON and the button stays "Mengikuti";
+  // the re-acquire below glides back once the gesture ends.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -625,14 +653,22 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
       followStateRef.current = "idle";
       return;
     }
-    if (followStateRef.current === "paused") return; // user released
+    if (followStateRef.current === "paused") return; // user owns the centre
+    if (followStateRef.current === "acquiring") return;
     if (followStateRef.current === "tracking") return;
     // Acquire: ONE animation to the predicted position at arrival.
+    // `currentTrainsRef` is populated by the tween loop; on the very first
+    // tick after the click it may still be null (worker sample not yet
+    // painted). In that case fall back to the live `props.trains` sample
+    // instead of skipping the easeTo and freezing the camera (the second
+    // factor of the "frame tidak bergerak" report).
     followStateRef.current = "acquiring";
     const snapshot = props.snapshot;
-    const target = currentTrainsRef.current?.features.find(
-      (entry) => entry.id === props.selectedTripId,
-    );
+    const target =
+      currentTrainsRef.current?.features.find(
+        (entry) => entry.id === props.selectedTripId,
+      ) ??
+      props.trains?.features.find((entry) => entry.id === props.selectedTripId);
     const trip = snapshot?.trips.find((entry) => entry.tripId === props.selectedTripId);
     if (target && trip) {
       // Predict: current sM + speed * duration (max trip length if overshoot).
@@ -663,25 +699,87 @@ export function LiveMap(props: LiveMapProps): React.ReactElement {
     followStateRef.current = "tracking";
   }, [props.follow, props.selectedTripId, props.trains]);
 
-  // User gestures win: pan/rotate/drag release, never call map.stop() per frame.
+  // Auto-return: drag pauses tracking (button stays on), dragend schedules
+  // a smooth re-acquire. Zoom (wheel/pinch) is never a pause — it must
+  // persist while following without being fought.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    const onUserPan = (): void => {
-      if (!props.follow) return;
+    const cancelResume = (): void => {
+      if (followResumeTimerRef.current !== null) {
+        window.clearTimeout(followResumeTimerRef.current);
+        followResumeTimerRef.current = null;
+      }
+    };
+    const reacquire = (): void => {
+      const current = mapRef.current;
+      if (!current || !propsRef.current.follow) return;
+      if (followStateRef.current !== "paused") return;
+      const snapshot = propsRef.current.snapshot;
+      const target =
+        currentTrainsRef.current?.features.find(
+          (entry) => entry.id === propsRef.current.selectedTripId,
+        ) ??
+        propsRef.current.trains?.features.find(
+          (entry) => entry.id === propsRef.current.selectedTripId,
+        );
+      const trip = snapshot?.trips.find(
+        (entry) => entry.tripId === propsRef.current.selectedTripId,
+      );
+      if (target && trip) {
+        const durationMs = 600;
+        const speedMps = (target.properties.speedKmh ?? 0) / 3.6;
+        const predictedSM = Math.min(
+          trip.totalLengthM,
+          target.properties.sM + speedMps * (durationMs / 1000),
+        );
+        const predicted = pointOnTrip(trip, predictedSM);
+        current.easeTo({
+          center: [predicted.lon, predicted.lat],
+          padding: cameraPadding(),
+          duration: durationMs,
+          essential: true,
+        });
+      } else if (target) {
+        current.easeTo({
+          center: target.geometry.coordinates as [number, number],
+          padding: cameraPadding(),
+          duration: 600,
+          essential: true,
+        });
+      }
+      followStateRef.current = "tracking";
+      lastFollowPaintRef.current = 0;
+    };
+    const scheduleResume = (): void => {
+      cancelResume();
+      followResumeTimerRef.current = window.setTimeout(() => {
+        followResumeTimerRef.current = null;
+        reacquire();
+      }, 400);
+    };
+    const onDragStart = (): void => {
+      if (!propsRef.current.follow) return;
+      cancelResume();
       followStateRef.current = "paused";
-      props.onDrag?.();
     };
-    map.on("dragstart", onUserPan);
-    map.on("rotatestart", onUserPan);
-    // wheel/pinch zoom while following: do NOT release, but also do not fight
-    // the user. MapLibre handles zoom-around-centre natively when following
-    // updates only centre.
+    const onDragEnd = (): void => {
+      if (!propsRef.current.follow) return;
+      if (followStateRef.current !== "paused") return;
+      scheduleResume();
+    };
+    map.on("dragstart", onDragStart);
+    map.on("dragend", onDragEnd);
+    map.on("rotatestart", onDragStart);
+    map.on("rotateend", onDragEnd);
     return () => {
-      map.off("dragstart", onUserPan);
-      map.off("rotatestart", onUserPan);
+      cancelResume();
+      map.off("dragstart", onDragStart);
+      map.off("dragend", onDragEnd);
+      map.off("rotatestart", onDragStart);
+      map.off("rotateend", onDragEnd);
     };
-  }, [props.follow, props.onDrag]);
+  }, []);
 
   return (
     <div

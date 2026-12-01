@@ -34,7 +34,7 @@ export default defineConfig({
     {
       name: "mobile",
       use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
-      testMatch: /acceptance\.spec\.ts/,
+      testMatch: /acceptance\.spec\.ts|rc-follow\.spec\.ts/,
     },
     {
       // The acceptance suite at the desktop viewport, named explicitly so the
