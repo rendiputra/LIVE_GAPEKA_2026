@@ -183,6 +183,16 @@ try {
     /immutable/i.test(trips.headers["cache-control"] ?? "") && Boolean(trips.headers["content-encoding"]),
     `${trips.headers["content-encoding"] ?? "none"}, ${trips.bytes} B`,
   );
+  // Every manifest file must be reachable (HTTP 200, non-zero bytes, content-encoding).
+  // This closes the class of failure where the bundle ships but data/ files 404.
+  for (const [key, filename] of Object.entries(localManifest.files)) {
+    const h = header(new URL(`data/${filename}`, TARGET).href);
+    check(
+      `manifest file ${key} (${filename}) reachable`,
+      h.status === 200 && h.bytes > 0 && Boolean(h.headers["content-encoding"]),
+      `status=${h.status} bytes=${h.bytes} enc=${h.headers["content-encoding"] ?? "none"}`,
+    );
+  }
   }
 
   check("no console errors", consoleErrors.length === 0, consoleErrors.slice(0, 3).join(" | "));

@@ -1,4 +1,4 @@
-.PHONY: launch-checklist smoke-prod setup doctor inventory extract parse parse-intercity conflicts validity summary-tables stations build-db phase3a verify-status validate geometry geometry-baseline triple engine-sweep engine-replay suspects coverage h5h6 day-offsets bridge-probe snap-experiment verify-sheet import-verifications v15 snap-audit station-spacing basemap web-assets export-web export-frontend parity web-dev web-build web-test web-e2e web-lighthouse frontend-dev frontend-build frontend-test frontend-e2e frontend-lighthouse deploy-plan reports test lint fmt serve clean
+.PHONY: launch-checklist smoke-prod setup doctor inventory extract parse parse-intercity conflicts validity summary-tables stations build-db phase3a verify-status validate geometry geometry-baseline triple engine-sweep engine-replay suspects coverage h5h6 day-offsets bridge-probe snap-experiment verify-sheet import-verifications v15 snap-audit station-spacing basemap web-assets export-web export-frontend parity web-dev web-build web-test web-e2e web-lighthouse frontend-dev frontend-build frontend-verify-dist frontend-test frontend-e2e frontend-lighthouse deploy-plan reports test lint fmt serve clean
 
 PDF ?= data/input/GAPEKA_2026.pdf
 
@@ -130,6 +130,9 @@ export-frontend: ## schedule -> frontend/public/data (frontend variant, no banne
 frontend-dev: export-frontend ## Vite dev server for the new frontend
 	cd frontend && pnpm install --silent && pnpm dev
 
+frontend-verify-dist: ## build guard: manifest-referenced files exist in frontend/dist/data
+	node frontend/scripts/verify-dist-data.mjs --dist frontend/dist
+
 frontend-test: export-frontend parity ## Vitest unit + 6000-frame parity gate
 	cd frontend && pnpm install --silent && pnpm test
 
@@ -144,6 +147,7 @@ frontend-e2e: export-frontend ## Playwright smoke (specs land with the UI in Tur
 
 frontend-build: export-frontend ## static production bundle into frontend/dist
 	cd frontend && pnpm install --silent && pnpm build
+	$(MAKE) frontend-verify-dist
 
 frontend-lighthouse: ## Lighthouse mobile report -> data/review/frontend_lighthouse.json
 	cd frontend && pnpm build:e2e && (pnpm exec vite preview --outDir dist-e2e --port 4174 --strictPort --host 127.0.0.1 &) && sleep 4 && node e2e/lighthouse.mjs; pkill -f "vite preview" || true
