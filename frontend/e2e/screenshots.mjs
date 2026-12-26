@@ -12,11 +12,14 @@
 // "disabled"` freezes the pulse/progress animations so two runs match.
 
 import { chromium } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const RAIL_SEGMENTS = String(
+  JSON.parse(readFileSync(resolve(HERE, "../public/data/manifest.json"), "utf8")).counts.segments,
+);
 const OUT = resolve(HERE, "../../data/review/frontend_screens");
 const BASE = process.env.SHOT_URL ?? "http://127.0.0.1:4183/";
 
@@ -33,14 +36,14 @@ async function ready(page) {
     .first()
     .waitFor({ timeout: 40_000 });
   await page.waitForFunction(
-    () => {
+    (expectedRails) => {
       const el = document.querySelector('[data-testid="live-map"]');
       return (
-        el?.getAttribute("data-rail-features") === "391" &&
+        el?.getAttribute("data-rail-features") === expectedRails &&
         Number(el?.getAttribute("data-station-features") ?? 0) > 100
       );
     },
-    null,
+    RAIL_SEGMENTS,
     { timeout: 30_000 },
   );
   // Let the basemap finish its first tile batch.

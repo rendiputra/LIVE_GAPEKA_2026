@@ -31,8 +31,10 @@ function recorder() {
 
 describe("worker host: init", () => {
   it("loads the snapshot and announces readiness with the manifest facts", async () => {
+    const bundle = await readExportedBundle();
+    const expectedSegments = bundle.manifest.counts.segments;
     const out = recorder();
-    const host = createWorkerHost({ loadSnapshot: realSnapshot, post: out.post });
+    const host = createWorkerHost({ loadSnapshot: async () => buildSnapshot(bundle), post: out.post });
 
     host.receive({ type: "init" });
     await host.whenIdle();
@@ -42,15 +44,17 @@ describe("worker host: init", () => {
     expect(ready[0]!.versionName).toBe("Gapeka 2026");
     expect(ready[0]!.contentHash).toMatch(/^[0-9a-f]{16}$/);
     expect(ready[0]!.trips).toBe(625);
-    expect(ready[0]!.segments).toBe(391);
+    expect(ready[0]!.segments).toBe(expectedSegments);
     expect(ready[0]!.stations).toBe(389);
     // Meta and stations are small; trips are streamed separately.
     const meta = JSON.parse(ready[0]!.snapshotMetaJson) as { contentHash: string };
     expect(meta.contentHash).toMatch(/^[0-9a-f]{16}$/);
     expect(JSON.parse(ready[0]!.stationsJson) as unknown[]).toHaveLength(389);
     // Map geometry is built off the main thread and shipped as JSON.
-    expect((JSON.parse(ready[0]!.railJson) as { features: unknown[] }).features).toHaveLength(391);
-    expect(ready[0]!.railCount).toBe(391);
+    expect((JSON.parse(ready[0]!.railJson) as { features: unknown[] }).features).toHaveLength(
+      expectedSegments,
+    );
+    expect(ready[0]!.railCount).toBe(expectedSegments);
     expect(ready[0]!.stationCount).toBeGreaterThan(300);
   });
 

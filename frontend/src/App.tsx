@@ -924,7 +924,11 @@ export function App(): React.ReactElement {
             selectedTrip || state.selectedStation ? "hidden lg:flex" : "flex"
           }`}
         >
-          <OverlayLegend overlay={state.overlay} onClose={() => {}} />
+          <OverlayLegend
+            overlay={state.overlay}
+            railCount={state.railCount || (state.snapshot?.segmentCount ?? 0)}
+            onClose={() => {}}
+          />
         </div>
       ) : null}
 
@@ -1004,15 +1008,7 @@ export function App(): React.ReactElement {
         effectiveTo={state.snapshot?.effectiveTo ?? null}
         contentHash={state.snapshot?.contentHash ?? null}
         trips={state.snapshot?.trips.length ?? 0}
-        segments={
-          state.snapshot
-            ? new Set(
-                state.snapshot.trips.flatMap((trip) =>
-                  trip.segments.map((segment) => `${segment.fromCode}|${segment.toCode}`),
-                ),
-              ).size
-            : 0
-        }
+        segments={state.railCount || state.snapshot?.segmentCount || 0}
         stations={state.snapshot?.stations.size ?? 0}
         attribution={state.snapshot?.attribution ?? null}
         onClose={() => set({ aboutOpen: false })}

@@ -132,16 +132,10 @@ export function createWorkerHost(deps: WorkerHostDeps): WorkerHost {
   let pendingBoard: Extract<WorkerRequest, { type: "board" }> | null = null;
 
   const announceReady = (loaded: ScheduleSnapshot): void => {
-    const segmentKeys = new Set<string>();
-    for (const trip of loaded.trips) {
-      for (const segment of trip.segments) {
-        const [a, b] = [segment.fromCode, segment.toCode].sort();
-        segmentKeys.add(`${a}|${b}`);
-      }
-    }
     const rail = railNetworkGeoJSON(loaded.trips);
     const stationPoints = stationsGeoJSON(loaded.stations.values());
     const { trips, stations: _stationMap, ...meta } = loaded;
+    const segmentCount = loaded.segmentCount ?? rail.features.length;
     deps.post({
       type: "ready",
       snapshotMetaJson: JSON.stringify(meta),
@@ -155,7 +149,7 @@ export function createWorkerHost(deps: WorkerHostDeps): WorkerHost {
       contentHash: loaded.contentHash,
       maxDayOffset: loaded.maxDayOffset,
       trips: loaded.trips.length,
-      segments: segmentKeys.size,
+      segments: segmentCount,
       stations: loaded.stations.size,
       attribution: loaded.attribution,
     });

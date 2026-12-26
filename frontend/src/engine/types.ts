@@ -147,6 +147,8 @@ export interface ScheduleSnapshot {
   readonly effectiveTo: string | null;
   readonly contentHash: string;
   readonly maxDayOffset: number;
+  /** Exported unique rail segment count from manifest.counts.segments (ADR 016). */
+  readonly segmentCount?: number;
   readonly policy: Policy;
   readonly trips: readonly Trip[];
   readonly stations: ReadonlyMap<string, Station>;

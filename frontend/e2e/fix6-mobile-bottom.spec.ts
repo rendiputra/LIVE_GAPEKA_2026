@@ -5,7 +5,17 @@
  * Desktop must keep its top-left placement; these assertions are mobile-only
  * because the wrapper switches at the `sm`/`lg` breakpoints.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+
+const RAIL_SEGMENTS = String(
+  (
+    JSON.parse(readFileSync(resolve(process.cwd(), "public", "data", "manifest.json"), "utf8")) as {
+      counts: { segments: number };
+    }
+  ).counts.segments,
+);
 
 const MOBILE = { width: 390, height: 844 } as const;
 const DOCK_GAP = 8;
@@ -20,7 +30,7 @@ async function ready(page: Page): Promise<void> {
   // Wait for the schedule so search has results.
   await expect
     .poll(async () => page.locator('[data-testid="live-map"]').getAttribute("data-rail-features"))
-    .toBe("391");
+    .toBe(RAIL_SEGMENTS);
 }
 
 async function openTrain(page: Page, query = "98"): Promise<void> {

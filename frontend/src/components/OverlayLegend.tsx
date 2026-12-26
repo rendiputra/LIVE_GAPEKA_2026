@@ -67,6 +67,7 @@ export function legendSummary(overlay: OverlayId): string {
 
 export function OverlayLegend(props: {
   readonly overlay: OverlayId;
+  readonly railCount?: number;
   readonly onClose: () => void;
 }): React.ReactElement | null {
   const [collapsed, setCollapsed] = useState(false);
@@ -119,7 +120,8 @@ export function OverlayLegend(props: {
             ))}
           </ul>
           <p className="mt-2 border-t border-black/5 pt-1.5 text-[11px] text-neutral-500">
-            Rel Gapeka sendiri digambar sebagai garis abu-abu tipis (391 segmen).
+            Rel Gapeka sendiri digambar sebagai garis abu-abu tipis
+            {props.railCount && props.railCount > 0 ? ` (${props.railCount} segmen)` : ""}.
           </p>
         </div>
       )}

@@ -6,6 +6,14 @@
 // first sighting of a UI boot state. `TRACE_DELAY` artificially delays the
 // schedule files so a fast local machine reproduces a slow first load.
 import { chromium } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const RAIL_SEGMENTS = String(
+  JSON.parse(readFileSync(resolve(HERE, "../public/data/manifest.json"), "utf8")).counts.segments,
+);
 
 const URL = process.env.TRACE_URL ?? "http://127.0.0.1:4183/";
 const DELAY = Number(process.env.TRACE_DELAY ?? 0);
@@ -68,7 +76,7 @@ while (Date.now() - started < 25_000) {
     lastKey = key;
     states.push({ ms: Date.now() - started, ...state, worker: undefined });
   }
-  if (state.rails === "391" && Number(state.trains) > 0) break;
+  if (state.rails === RAIL_SEGMENTS && Number(state.trains) > 0) break;
   await page.waitForTimeout(100);
 }
 

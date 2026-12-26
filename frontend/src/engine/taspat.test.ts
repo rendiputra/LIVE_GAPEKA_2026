@@ -10,6 +10,7 @@
  * - Cached `positionsAt` tick latency benchmark at peak real trains & simulated 500+ active trains
  */
 import { beforeAll, describe, expect, it } from "vitest";
+import { haversineM } from "./geometry";
 import { buildSnapshot, orientSegment, reverseSpeedProfile } from "./load";
 import { buildLegs, positionsAt } from "./position";
 import {
@@ -227,30 +228,125 @@ describe("real Gapeka 2026 taspat trajectories & worker tick benchmark", () => {
     snapshot = buildSnapshot(await readExportedBundle());
   });
 
-  it("reproduces KA 376 (b2-376-v1-01, CKP -> CBR, 12:31-12:40 WIB) conflict-free", () => {
-    const samples: Array<{ tS: number; speedKmh: number; cap: number | null; conflict: boolean }> =
-      [];
-    for (let tS = 45_120; tS <= 45_540; tS += 60) {
-      const pos = positionsAt(snapshot, SERVICE_MIDNIGHT + tS * 1000).find(
-        (p) => p.tripId === "b2-376-v1-01",
-      );
-      expect(pos).toBeDefined();
-      expect(pos!.fromCode).toBe("CKP");
-      expect(pos!.toCode).toBe("CBR");
-      expect(pos!.motionModel).toBe(MOTION_MODEL_V2);
-      expect(pos!.taspatConflict).toBe(false);
-      samples.push({
-        tS,
-        speedKmh: pos!.speedKmh,
-        cap: pos!.trackSpeedLimitKmh,
-        conflict: pos!.taspatConflict,
-      });
+  it("reproduces KA 104, KA 138, KA 318, KA 376 (CKP -> CBR west track) and KA 137 (CBR -> CKP east track) conflict-free under ADR 016 + taspat_overrides", () => {
+    const at = (tripId: string, hh: number, mm: number, ss = 0) => {
+      const tS = hh * 3600 + mm * 60 + ss;
+      return positionsAt(snapshot, SERVICE_MIDNIGHT + tS * 1000).find((p) => p.tripId === tripId);
+    };
+
+    // KA 104 Harina (CKP -> CBR 14:22 WIB, CBR -> PWK 14:29 WIB): right-hand west track, conflict-free.
+    const ka104Ckp = at("b1-104-v1-01", 14, 22, 0);
+    expect(ka104Ckp).toBeDefined();
+    expect(ka104Ckp!.fromCode).toBe("CKP");
+    expect(ka104Ckp!.toCode).toBe("CBR");
+    expect(ka104Ckp!.motionModel).toBe(MOTION_MODEL_V2);
+    expect(ka104Ckp!.taspatConflict).toBe(false);
+    expect(ka104Ckp!.trackSpeedLimitKmh).toBe(100);
+    expect(ka104Ckp!.speedKmh).toBeCloseTo(61.3, 0);
+
+    const ka104Pwk = at("b1-104-v1-01", 14, 29, 0);
+    expect(ka104Pwk).toBeDefined();
+    expect(ka104Pwk!.fromCode).toBe("CBR");
+    expect(ka104Pwk!.toCode).toBe("PWK");
+    expect(ka104Pwk!.motionModel).toBe(MOTION_MODEL_V2);
+    expect(ka104Pwk!.taspatConflict).toBe(false);
+    expect(ka104Pwk!.trackSpeedLimitKmh).toBe(100);
+    expect(ka104Pwk!.speedKmh).toBeCloseTo(70.4, 0);
+
+    // KA 137 Parahyangan (CBR -> CKP, 13:57:00 WIB): right-hand east track, conflict-free.
+    const ka137 = at("b1-137-v1-01", 13, 57, 0);
+    expect(ka137).toBeDefined();
+    expect(ka137!.fromCode).toBe("CBR");
+    expect(ka137!.toCode).toBe("CKP");
+    expect(ka137!.motionModel).toBe(MOTION_MODEL_V2);
+    expect(ka137!.taspatConflict).toBe(false);
+    expect(ka137!.trackSpeedLimitKmh).toBe(80);
+    expect(ka137!.speedKmh).toBeCloseTo(59.1, 0);
+
+    // KA 138 Parahyangan (CKP -> CBR, 08:47:00 WIB): right-hand west 100 km/h track, conflict-free.
+    const ka138 = at("b1-138-v1-01", 8, 47, 0);
+    expect(ka138).toBeDefined();
+    expect(ka138!.fromCode).toBe("CKP");
+    expect(ka138!.toCode).toBe("CBR");
+    expect(ka138!.motionModel).toBe(MOTION_MODEL_V2);
+    expect(ka138!.taspatConflict).toBe(false);
+    expect(ka138!.trackSpeedLimitKmh).toBe(100);
+    expect(ka138!.speedKmh).toBeCloseTo(59.1, 0);
+
+    // KA 318 Serayu (CKP -> CBR, 11:29:00 WIB): right-hand west track (Gapeka cap 90), conflict-free.
+    const ka318 = at("b1-318-v1-01", 11, 29, 0);
+    expect(ka318).toBeDefined();
+    expect(ka318!.fromCode).toBe("CKP");
+    expect(ka318!.toCode).toBe("CBR");
+    expect(ka318!.motionModel).toBe(MOTION_MODEL_V2);
+    expect(ka318!.taspatConflict).toBe(false);
+    expect(ka318!.trackSpeedLimitKmh).toBe(90);
+    expect(ka318!.speedKmh).toBeCloseTo(61.3, 0);
+
+    // KA 376 Walahar (CKP -> CBR, 12:35:00 WIB): right-hand west track (Gapeka cap 90), conflict-free.
+    const ka376 = at("b2-376-v1-01", 12, 35, 0);
+    expect(ka376).toBeDefined();
+    expect(ka376!.fromCode).toBe("CKP");
+    expect(ka376!.toCode).toBe("CBR");
+    expect(ka376!.motionModel).toBe(MOTION_MODEL_V2);
+    expect(ka376!.taspatConflict).toBe(false);
+    expect(ka376!.trackSpeedLimitKmh).toBe(90);
+    expect(ka376!.speedKmh).toBeCloseTo(55.1, 0);
+
+    // Lateral separation check: SE-bound trains (KA 104, 138, 318, 376) sit on the WEST track,
+    // strictly separated (> 2 m) from the opposing CBR -> CKP EAST polyline (and vice versa).
+    const trip137 = snapshot.trips.find((t) => t.tripId === "b1-137-v1-01")!;
+    const trip138 = snapshot.trips.find((t) => t.tripId === "b1-138-v1-01")!;
+    const eastTrack = trip137.segments.find((s) => s.fromCode === "CBR" && s.toCode === "CKP")!;
+    const westTrack = trip138.segments.find((s) => s.fromCode === "CKP" && s.toCode === "CBR")!;
+    expect(eastTrack).toBeDefined();
+    expect(westTrack).toBeDefined();
+
+    const minDistToPolylineM = (
+      pt: { lat: number; lon: number },
+      coords: ReadonlyArray<{ lat: number; lon: number }>,
+    ): { distM: number; nearestLon: number } => {
+      let bestDist = Infinity;
+      let nearestLon = pt.lon;
+      const cosLat = Math.cos((pt.lat * Math.PI) / 180);
+      const degLatM = 111_195;
+      const degLonM = degLatM * cosLat;
+      for (let i = 0; i + 1 < coords.length; i += 1) {
+        const a = coords[i]!;
+        const b = coords[i + 1]!;
+        const ax = (a.lon - pt.lon) * degLonM;
+        const ay = (a.lat - pt.lat) * degLatM;
+        const bx = (b.lon - pt.lon) * degLonM;
+        const by = (b.lat - pt.lat) * degLatM;
+        const abx = bx - ax;
+        const aby = by - ay;
+        const lenSq = abx * abx + aby * aby;
+        const t = lenSq === 0 ? 0 : Math.max(0, Math.min(1, (-ax * abx - ay * aby) / lenSq));
+        const projLat = a.lat + t * (b.lat - a.lat);
+        const projLon = a.lon + t * (b.lon - a.lon);
+        const d = haversineM(pt, { lat: projLat, lon: projLon });
+        if (d < bestDist) {
+          bestDist = d;
+          nearestLon = projLon;
+        }
+      }
+      return { distM: bestDist, nearestLon };
+    };
+
+    for (const seTrain of [ka104Ckp!, ka138!, ka318!, ka376!]) {
+      const toWest = minDistToPolylineM(seTrain, westTrack.coordinates);
+      const toEast = minDistToPolylineM(seTrain, eastTrack.coordinates);
+      expect(toWest.distM).toBeLessThan(0.5);
+      expect(toEast.distM).toBeGreaterThan(2.0);
+      // On this NNW-SSE corridor, the west track has strictly smaller longitude than the east track.
+      expect(seTrain.lon).toBeLessThan(toEast.nearestLon);
     }
-    expect(samples[0]!.cap).toBe(90);
-    expect(samples[samples.length - 1]!.cap).toBe(80);
-    for (const sample of samples) {
-      expect(sample.speedKmh).toBeCloseTo(55.1, 0);
-    }
+
+    const ka137ToEast = minDistToPolylineM(ka137!, eastTrack.coordinates);
+    const ka137ToWest = minDistToPolylineM(ka137!, westTrack.coordinates);
+    expect(ka137ToEast.distM).toBeLessThan(0.5);
+    expect(ka137ToWest.distM).toBeGreaterThan(2.0);
+    expect(ka137!.lon).toBeGreaterThan(ka137ToWest.nearestLon);
   });
 
   it("reproduces KA 105 (b1-105-v1-01, KH -> LBG, 10:17-10:21 WIB) 30 km/h braking & re-accel", () => {

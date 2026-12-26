@@ -12,7 +12,17 @@
 //   - "Muat ulang" recovers;
 //   - a dead basemap falls back to a plain background and the app still works;
 //   - no app console errors during a throttled first load.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+
+const RAIL_SEGMENTS = String(
+  (
+    JSON.parse(readFileSync(resolve(process.cwd(), "public", "data", "manifest.json"), "utf8")) as {
+      counts: { segments: number };
+    }
+  ).counts.segments,
+);
 
 const MINIMAL_STYLE = {
   version: 8,
@@ -69,7 +79,7 @@ async function ready(page: Page): Promise<void> {
     .poll(async () => page.locator('[data-testid="live-map"]').getAttribute("data-rail-features"), {
       timeout: 30_000,
     })
-    .toBe("391");
+    .toBe(RAIL_SEGMENTS);
 }
 
 function collectConsole(page: Page): string[] {

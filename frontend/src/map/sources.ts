@@ -117,18 +117,29 @@ export interface MapLayerSpec {
 export function styleLayers(): MapLayerSpec[] {
   return [
     {
+      // Zoom-interpolated widths (ADR 016): stay crisp without heavy alpha
+      // stacking at low zoom (z6-z14) while cleanly separating ~4-5 m parallel
+      // double-track geometries at z16+.
       id: "gapeka-rail-casing",
       type: "line",
       source: "gapeka-rail",
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": COLOUR_RAIL_CASING, "line-width": 4.5, "line-opacity": 0.9 },
+      paint: {
+        "line-color": COLOUR_RAIL_CASING,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 6, 3.6, 12, 3.6, 15, 2.8, 17, 2.1, 19, 2.6],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.85, 14, 0.9, 16, 0.95],
+      },
     },
     {
       id: "gapeka-rail",
       type: "line",
       source: "gapeka-rail",
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": COLOUR_RAIL, "line-width": 2.2, "line-opacity": 0.85 },
+      paint: {
+        "line-color": COLOUR_RAIL,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.8, 12, 1.9, 15, 1.5, 17, 1.2, 19, 1.5],
+        "line-opacity": 0.9,
+      },
     },
     {
       id: "gapeka-route-casing",

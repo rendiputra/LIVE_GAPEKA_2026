@@ -17,9 +17,15 @@
 //   9. Tentang modal disclaimer
 //  10. timezone invariance (Asia/Jakarta vs America/New_York)
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-const RAIL_SEGMENTS = 391;
+const RAIL_SEGMENTS = (
+  JSON.parse(readFileSync(resolve(process.cwd(), "public", "data", "manifest.json"), "utf8")) as {
+    counts: { segments: number };
+  }
+).counts.segments;
 
 /** Wait until the schedule has loaded and the live clock is running. */
 async function ready(page: Page): Promise<void> {
@@ -76,7 +82,7 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/*.pmtiles*", (route) => route.abort());
 });
 
-test("1. loads cleanly with 391 rail lines and station labels", async ({ page }) => {
+test("1. loads cleanly with exported rail lines and station labels", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => {

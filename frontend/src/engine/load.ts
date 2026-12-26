@@ -392,6 +392,7 @@ export function buildSnapshot(raw: RawExport): ScheduleSnapshot {
     effectiveTo: raw.manifest.effective_to,
     contentHash: raw.manifest.content_hash,
     maxDayOffset: raw.manifest.max_day_offset,
+    segmentCount: raw.manifest.counts?.segments ?? canonical.length,
     policy: normalizedPolicy,
     trips: raw.trips.trips.map((trip) =>
       buildTrip(trip, stationCodes, raw.trips.stop_types, canonical),

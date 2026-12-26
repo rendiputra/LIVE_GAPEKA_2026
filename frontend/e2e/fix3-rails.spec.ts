@@ -11,9 +11,15 @@
  * The app therefore publishes a read-only `data-rail-features` count on the map
  * container, set by the same code path that hands geometry to MapLibre.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
-const RAIL_SEGMENTS = 391;
+const RAIL_SEGMENTS = (
+  JSON.parse(readFileSync(resolve(process.cwd(), "public", "data", "manifest.json"), "utf8")) as {
+    counts: { segments: number };
+  }
+).counts.segments;
 
 test("rails reach the map on a cold load without touching the layers menu", async ({ page }) => {
   const mapErrors: string[] = [];

@@ -89,21 +89,45 @@ export interface GeoJsonFeature {
 }
 
 /**
- * The unique routed segments of the network, one per station pair.
+ * Canonical direction-independent key for a polyline's physical geometry.
  *
- * A trip list repeats the same pair many times (both directions, every train),
- * so `trips.flatMap(t => t.segments)` produces thousands of overlapping copies.
- * The map wants each physical segment once: 391 for Gapeka 2026.
+ * Single-track corridors traversed in opposite directions produce exact
+ * reversed coordinate arrays, so `fwdKey` and `revKey` swap and `min(fwd, rev)`
+ * collapses them to ONE physical line. Double-track RHT corridors (ADR 016)
+ * have parallel offset coordinates, so their forward and reverse tracks keep
+ * distinct physical keys and both render cleanly.
+ */
+function physicalPolylineKey(segment: SegmentGeom): string {
+  const coords = segment.coordinates;
+  if (coords.length === 0) return `${segment.fromCode}|${segment.toCode}`;
+  const fwdParts: string[] = new Array(coords.length);
+  const revParts: string[] = new Array(coords.length);
+  const last = coords.length - 1;
+  for (let i = 0; i < coords.length; i += 1) {
+    const p = coords[i]!;
+    const encoded = `${p.lat.toFixed(6)},${p.lon.toFixed(6)}`;
+    fwdParts[i] = encoded;
+    revParts[last - i] = encoded;
+  }
+  const fwd = fwdParts.join(";");
+  const rev = revParts.join(";");
+  return fwd < rev ? fwd : rev;
+}
+
+/**
+ * The unique physical rail segments of the network (ADR 016).
+ *
+ * Single-track corridors traversed in both directions share the exact same
+ * physical polyline (reversed) and are emitted ONCE to avoid double-stroking.
+ * Double-track corridors with distinct Right-Hand Running (RHT) tracks emit
+ * BOTH parallel LineStrings so opposing tracks render cleanly in Default mode.
  */
 export function uniqueRailSegments(trips: readonly Trip[]): SegmentGeom[] {
   const seen = new Set<string>();
   const out: SegmentGeom[] = [];
   for (const trip of trips) {
     for (const segment of trip.segments) {
-      const key =
-        segment.fromCode < segment.toCode
-          ? `${segment.fromCode}|${segment.toCode}`
-          : `${segment.toCode}|${segment.fromCode}`;
+      const key = physicalPolylineKey(segment);
       if (seen.has(key)) continue;
       seen.add(key);
       out.push(segment);
