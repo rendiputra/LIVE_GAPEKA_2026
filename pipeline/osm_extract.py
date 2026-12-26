@@ -33,9 +33,14 @@ from pathlib import Path
 
 import osmium
 
-PBF = Path("data/external/java-latest.osm.pbf")
+from pipeline.taspat import extract_way_speeds
+
+PBF_PINNED = Path("data/external/java-261119.osm.pbf")
+PBF = PBF_PINNED if PBF_PINNED.exists() else Path("data/external/java-latest.osm.pbf")
 OUT = Path("data/external/java_rail_graph.json")
 MANIFEST = Path("data/external/manifest.json")
+UNPARSED_OUT = Path("data/review/taspat_unparsed_tags.json")
+PASS1_SCHEMA_VERSION = 2
 
 EXCLUDED_RAILWAY = {
     "abandoned",
@@ -65,28 +70,45 @@ class WaysPass(osmium.SimpleHandler):
         super().__init__()
         self.ways: list[dict] = []
         self.node_ids: set[int] = set()
+        self.unparsed_speed_tags: list[dict] = []
 
     def way(self, w) -> None:
-        tags = {tag.k: tag.v for tag in w.tags}
-        railway = tags.get("railway")
         # ALLOWLIST, not a blocklist: only real track may enter the routing graph.
         # A blocklist let railway=platform (1,074 ways) in, which fragmented the
         # network into ~1,150 components and made most routes unreachable.
+        # Check railway tag before allocating a Python tag dict (~20M non-rail ways).
+        railway = w.tags.get("railway")
         if railway != "rail":
             return
-        if tags.get("service") in EXCLUDED_SERVICE:
+        service = w.tags.get("service")
+        if service in EXCLUDED_SERVICE:
             return
         nodes = [node.ref for node in w.nodes]
         if len(nodes) < 2:
             return
+        tags = {tag.k: tag.v for tag in w.tags}
+        raw_speed_tags, fwd_kmh, bwd_kmh, unparsed = extract_way_speeds(tags)
+        name = tags.get("name")
+        for item in unparsed:
+            self.unparsed_speed_tags.append(
+                {
+                    "way_id": w.id,
+                    "name": name,
+                    "service": service,
+                    **item,
+                }
+            )
         self.ways.append(
             {
                 "id": w.id,
                 "nodes": nodes,
                 "railway": railway,
-                "service": tags.get("service"),
-                "name": tags.get("name"),
+                "service": service,
+                "name": name,
                 "maxspeed": tags.get("maxspeed"),
+                "maxspeed_tags": raw_speed_tags,
+                "maxspeed_forward_kmh": fwd_kmh,
+                "maxspeed_backward_kmh": bwd_kmh,
             }
         )
         self.node_ids.update(nodes)
@@ -155,6 +177,35 @@ def record_manifest(entry: dict) -> None:
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
+def write_unparsed_report(
+    unparsed: list[dict],
+    pbf_sha256: str,
+    total_ways: int,
+    out_path: Path = UNPARSED_OUT,
+) -> dict:
+    """Write ``data/review/taspat_unparsed_tags.json`` deterministically."""
+    ordered = sorted(unparsed, key=lambda item: (item["way_id"], item["tag"], item["raw"]))
+    by_reason: dict[str, int] = {}
+    by_tag: dict[str, int] = {}
+    for item in ordered:
+        by_reason[item["reason"]] = by_reason.get(item["reason"], 0) + 1
+        by_tag[item["tag"]] = by_tag.get(item["tag"], 0) + 1
+    report = {
+        "pbf_sha256": pbf_sha256,
+        "total_routable_ways": total_ways,
+        "unparsed_count": len(ordered),
+        "by_reason": dict(sorted(by_reason.items())),
+        "by_tag": dict(sorted(by_tag.items())),
+        "items": ordered,
+    }
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return report
+
+
 def main(cache_dir: Path = Path("/tmp")) -> int:
     if not PBF.exists():
         print(f"error: {PBF} missing; see docs/DATA_SOURCES.md")
@@ -162,21 +213,34 @@ def main(cache_dir: Path = Path("/tmp")) -> int:
 
     started = time.time()
 
-    pass1_cache = cache_dir / "gapeka_osm_ways.pkl"
+    pass1_cache = cache_dir / f"gapeka_osm_ways_v{PASS1_SCHEMA_VERSION}.pkl"
     if pass1_cache.exists():
         print("pass 1: reusing cached ways")
         with pass1_cache.open("rb") as handle:
             pass1 = pickle.load(handle)
-        ways, node_ids = pass1["ways"], pass1["node_ids"]
+        ways = pass1["ways"]
+        node_ids = pass1["node_ids"]
+        unparsed_speed_tags = pass1.get("unparsed_speed_tags", [])
     else:
         print("pass 1: ways ...")
         ways_pass = WaysPass()
         ways_pass.apply_file(str(PBF), locations=False)
-        ways, node_ids = ways_pass.ways, ways_pass.node_ids
+        ways = ways_pass.ways
+        node_ids = ways_pass.node_ids
+        unparsed_speed_tags = ways_pass.unparsed_speed_tags
         with pass1_cache.open("wb") as handle:
-            pickle.dump({"ways": ways, "node_ids": node_ids}, handle)
+            pickle.dump(
+                {
+                    "schema_version": PASS1_SCHEMA_VERSION,
+                    "ways": ways,
+                    "node_ids": node_ids,
+                    "unparsed_speed_tags": unparsed_speed_tags,
+                },
+                handle,
+            )
         print(
-            f"pass 1: {len(ways):,} ways, {len(node_ids):,} node ids ({time.time() - started:.0f}s)"
+            f"pass 1: {len(ways):,} ways, {len(node_ids):,} node ids, "
+            f"{len(unparsed_speed_tags):,} unparsed speed tags ({time.time() - started:.0f}s)"
         )
 
     print("pass 2: nodes ...")
@@ -193,11 +257,16 @@ def main(cache_dir: Path = Path("/tmp")) -> int:
     ]
     coord_index = {item["id"] for item in coords}
     usable = [w for w in ways if all(n in coord_index for n in w["nodes"])]
+    usable_ids = {w["id"] for w in usable}
+    usable_unparsed = [u for u in unparsed_speed_tags if u["way_id"] in usable_ids]
+
+    pbf_sha = sha256_of(PBF)
+    write_unparsed_report(usable_unparsed, pbf_sha, len(usable))
 
     payload = {
         "source": "Geofabrik Java extract",
         "retrieved": date.today().isoformat(),
-        "pbf_sha256": sha256_of(PBF),
+        "pbf_sha256": pbf_sha,
         "license": "ODbL 1.0, © OpenStreetMap contributors",
         "ways": usable,
         "stations": nodes_pass.stations,
@@ -219,6 +288,7 @@ def main(cache_dir: Path = Path("/tmp")) -> int:
     )
 
     print(f"ways usable: {len(usable):,}")
+    print(f"unparsed speed tags: {len(usable_unparsed):,} -> {UNPARSED_OUT}")
     print(f"output: {OUT} ({OUT.stat().st_size / 1e6:.1f} MB)")
     print(f"runtime: {time.time() - started:.0f}s")
     return 0

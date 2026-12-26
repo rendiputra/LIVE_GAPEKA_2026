@@ -214,3 +214,59 @@ def test_v13_skips_hops_with_a_missing_segment():
     }
     report = validate_v13([train], {}, 160, 10)
     assert report.details["hops_measured"] == 0
+
+
+# --- ADR 015: structural mainline routing preference ------------------------
+
+
+def test_mainline_cost_preference_avoids_crossover_shortcut_and_keeps_true_length():
+    """Structural penalty affects path choice only; length_m stays exact physical distance."""
+    from pipeline.build_geometry import routing_costs, shortest_path
+
+    # Mainline path 1 -> 2 -> 3 is slightly longer (~0.001 deg detour north), while
+    # crossover+siding path 1 -> 4 -> 3 is straight and slightly shorter geometrically.
+    coords = {
+        1: pt(0, 0),
+        2: pt(0.2, 5),
+        3: pt(0, 10),
+        4: pt(0, 5),
+    }
+    ways = [
+        {"id": 10, "nodes": [1, 2, 3], "service": None},
+        {"id": 20, "nodes": [1, 4], "service": "crossover"},
+        {"id": 30, "nodes": [4, 3], "service": "siding"},
+    ]
+    graph = RailGraph.from_ways(ways, coords)
+
+    len_unweighted, path_unweighted = shortest_path(graph, 1, 3, costs=None)
+    assert path_unweighted == [1, 4, 3]
+
+    costs = routing_costs({"cost_mainline": 1.0, "cost_siding": 1.15, "cost_crossover": 1.15})
+    len_weighted, path_weighted = shortest_path(graph, 1, 3, costs=costs)
+    assert path_weighted == [1, 2, 3]
+    # Reported length must equal true physical haversine sum, never weighted cost.
+    expected_physical = haversine_m(coords[1], coords[2]) + haversine_m(coords[2], coords[3])
+    assert len_weighted == pytest.approx(expected_physical, rel=1e-9)
+    assert len_weighted > len_unweighted
+
+
+def test_mainline_cost_preference_still_uses_crossover_when_needed_for_connectivity():
+    """Crossovers/sidings remain in the graph and are still traversed when required."""
+    from pipeline.build_geometry import routing_costs, shortest_path
+
+    coords = {1: pt(0, 0), 2: pt(0, 5), 3: pt(0.1, 5), 4: pt(0.1, 10)}
+    ways = [
+        {"id": 10, "nodes": [1, 2], "service": None},
+        {"id": 20, "nodes": [2, 3], "service": "crossover"},
+        {"id": 30, "nodes": [3, 4], "service": None},
+    ]
+    graph = RailGraph.from_ways(ways, coords)
+    costs = routing_costs({"cost_mainline": 1.0, "cost_siding": 1.15, "cost_crossover": 1.15})
+    length, path = shortest_path(graph, 1, 4, costs=costs)
+    assert path == [1, 2, 3, 4]
+    expected_physical = (
+        haversine_m(coords[1], coords[2])
+        + haversine_m(coords[2], coords[3])
+        + haversine_m(coords[3], coords[4])
+    )
+    assert length == pytest.approx(expected_physical, rel=1e-9)

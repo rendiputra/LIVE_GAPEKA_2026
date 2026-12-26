@@ -26,6 +26,7 @@ from pathlib import Path
 
 from pipeline import segment_reviews, snap_pins
 from pipeline.rail_graph import RailGraph, haversine_m
+from pipeline.taspat import compress_speed_profile
 
 PARSED = Path("data/parsed")
 EXTERNAL = Path("data/external")
@@ -42,11 +43,24 @@ DEFAULT_CONFIG = {
     "implausible_slow_kmh": 10.0,
     "gap_bridge_m": 25.0,
     "cost_mainline": 1.0,
-    "cost_siding": 1.0,
-    "cost_crossover": 1.0,
-    "cost_spur": 1.0,
+    "cost_siding": 1.15,
+    "cost_crossover": 1.15,
+    "cost_spur": 1.15,
     "cost_yard": 4.0,
 }
+
+
+def routing_costs(config: dict) -> dict[str, float]:
+    """Structural service-class cost multipliers for path choice only (ADR 015)."""
+    return {
+        "mainline": float(config.get("cost_mainline", 1.0)),
+        "siding": float(config.get("cost_siding", 1.15)),
+        "crossover": float(config.get("cost_crossover", 1.15)),
+        "spur": float(config.get("cost_spur", 1.15)),
+        "yard": float(config.get("cost_yard", 4.0)),
+        "gap_bridge": 1.0,
+        "human_bridge": 1.0,
+    }
 
 
 def load_config(path: Path = CONFIG) -> dict:
@@ -106,12 +120,14 @@ def apply_bridges(graph: RailGraph, bridges: list[dict]) -> int:
         if any(edge.b == b for edge in graph.adjacency.get(a, [])):
             continue
         length = haversine_m(graph.coords[a], graph.coords[b])
-        graph.adjacency.setdefault(a, []).append(Edge(a, b, length, 0))
-        graph.adjacency.setdefault(b, []).append(Edge(b, a, length, 0))
+        graph.adjacency.setdefault(a, []).append(Edge(a, b, length, 0, None))
+        graph.adjacency.setdefault(b, []).append(Edge(b, a, length, 0, None))
         graph.way_of_edge[(a, b)] = 0
         graph.way_of_edge[(b, a)] = 0
         graph.service_of_edge[(a, b)] = "human_bridge"
         graph.service_of_edge[(b, a)] = "human_bridge"
+        graph.maxspeed_of_edge[(a, b)] = None
+        graph.maxspeed_of_edge[(b, a)] = None
         applied += 1
     return applied
 
@@ -211,6 +227,53 @@ def path_service_counts(graph: RailGraph, path: list[int]) -> dict[str, int]:
         service = graph.service_of_edge.get((a, b), "unknown")
         counts[service] = counts.get(service, 0) + 1
     return counts
+
+
+def path_way_ids(graph: RailGraph, path: list[int]) -> list[int]:
+    """Ordered unique OSM way IDs traversed along ``path`` (excluding synthetic 0)."""
+    seen: set[int] = set()
+    ordered: list[int] = []
+    for a, b in zip(path, path[1:], strict=False):
+        way_id = graph.way_of_edge.get((a, b), 0)
+        if way_id and way_id not in seen:
+            seen.add(way_id)
+            ordered.append(way_id)
+    return ordered
+
+
+def path_speed_profiles(
+    graph: RailGraph,
+    path: list[int],
+    total_length_m: float,
+) -> tuple[list[list[float | int | None]], list[list[float | int | None]] | None]:
+    """Build compressed canonical and (if asymmetric) reverse speed profiles (ADR 014).
+
+    Returns ``(speed_profile, speed_profile_rev)`` where ``speed_profile_rev`` is
+    ``None`` when every traversed edge is directionally symmetric
+    (``maxspeed(a, b) == maxspeed(b, a)``), so callers mirror ``speed_profile``
+    via ``reverse_speed_profile`` without redundant storage or 0.1 m rounding drift.
+    """
+    fwd_spans: list[tuple[float, int | float | None]] = []
+    asymmetric = False
+    for a, b in zip(path, path[1:], strict=False):
+        elen = graph.edge_length(a, b)
+        fwd_spd = graph.maxspeed_of_edge.get((a, b))
+        bwd_spd = graph.maxspeed_of_edge.get((b, a))
+        if fwd_spd != bwd_spd:
+            asymmetric = True
+        fwd_spans.append((elen, fwd_spd))
+
+    profile = compress_speed_profile(fwd_spans, total_length_m=total_length_m)
+    if not asymmetric:
+        return profile, None
+
+    rev_path = list(reversed(path))
+    rev_spans = [
+        (graph.edge_length(a, b), graph.maxspeed_of_edge.get((a, b)))
+        for a, b in zip(rev_path, rev_path[1:], strict=False)
+    ]
+    rev_profile = compress_speed_profile(rev_spans, total_length_m=total_length_m)
+    return profile, rev_profile
 
 
 def shortest_path(
@@ -394,6 +457,9 @@ def build(
                 pairs.add((a, b) if a < b else (b, a))
 
     # Route each undirected pair once.
+    # ADR 015: apply structural service-class preference for path choice only
+    # (length_m stays true geometric distance); baseline stays unweighted.
+    costs = None if baseline else routing_costs(config)
     segments: dict[tuple[str, str], dict] = {}
     route_cache: dict[tuple[int, int], tuple[float, list[int]] | None] = {}
 
@@ -408,6 +474,9 @@ def build(
                 "length_m": None,
                 "straight_m": None,
                 "detour_ratio": None,
+                "source_way_ids": [],
+                "speed_profile": None,
+                "speed_profile_rev": None,
                 "geometry": None,
             }
             continue
@@ -417,7 +486,7 @@ def build(
 
         key = (na, nb) if na < nb else (nb, na)
         if key not in route_cache:
-            route_cache[key] = shortest_path(graph, key[0], key[1])
+            route_cache[key] = shortest_path(graph, key[0], key[1], costs=costs)
         route = route_cache[key]
 
         if route is None:
@@ -429,6 +498,9 @@ def build(
                 "length_m": round(straight, 1),
                 "straight_m": round(straight, 1),
                 "detour_ratio": None,
+                "source_way_ids": [],
+                "speed_profile": None,
+                "speed_profile_rev": None,
                 "geometry": {
                     "type": "LineString",
                     "coordinates": [
@@ -452,6 +524,8 @@ def build(
             + service_counts.get("spur", 0)
         )
         total_hops = sum(service_counts.values()) or 1
+        way_ids = path_way_ids(graph, path)
+        speed_profile, speed_profile_rev = path_speed_profiles(graph, path, length)
 
         base_quality = "osm_suspect" if suspect else "osm_routed"
         review = review_index.get((a, b))
@@ -472,6 +546,9 @@ def build(
             "length_m": round(length, 1),
             "straight_m": round(straight, 1),
             "detour_ratio": None if ratio is None else round(ratio, 3),
+            "source_way_ids": way_ids,
+            "speed_profile": speed_profile,
+            "speed_profile_rev": speed_profile_rev,
             "geometry": {
                 "type": "LineString",
                 "coordinates": [

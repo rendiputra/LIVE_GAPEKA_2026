@@ -26,7 +26,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-from engine.model import Policy
+from engine.model import MOTION_MODEL_V1, MOTION_MODEL_V2, Policy
 from engine.snapshot import load
 from pipeline import station_aliases
 
@@ -88,6 +88,22 @@ def encode_polyline(points: list[tuple[float, float]], precision: int = POLYLINE
     return "".join(out)
 
 
+def _parse_max_speed(raw: str | None) -> int | float:
+    """Parse printed Gapeka Kecepatan Maksimum to km/h, or -1 when unconstrained."""
+    if raw is None:
+        return -1
+    text = str(raw).strip()
+    if not text or text == "-":
+        return -1
+    try:
+        value = float(text)
+    except ValueError:
+        return -1
+    if value <= 0:
+        return -1
+    return int(value) if value.is_integer() else round(value, 3)
+
+
 def _read_stop_rows() -> dict[str, list[dict]]:
     """Every printed row per trip, including the ones the bypass skipped.
 
@@ -99,7 +115,7 @@ def _read_stop_rows() -> dict[str, list[dict]]:
     try:
         rows = connection.execute(
             "SELECT trip_id, seq, station_code, arrive, depart, arrive_day_offset,"
-            " depart_day_offset, stop_type, time_source FROM stop_times"
+            " depart_day_offset, stop_type, time_source, speed_raw FROM stop_times"
             " ORDER BY trip_id, seq"
         ).fetchall()
         bypassed = {
@@ -120,6 +136,7 @@ def _read_stop_rows() -> dict[str, list[dict]]:
         depart_offset,
         stop_type,
         time_source,
+        speed_raw,
     ) in rows:
         out.setdefault(trip_id, []).append(
             {
@@ -131,6 +148,7 @@ def _read_stop_rows() -> dict[str, list[dict]]:
                 "depart_offset": depart_offset,
                 "stop_type": stop_type,
                 "time_source": time_source,
+                "max_speed": _parse_max_speed(speed_raw),
                 "bypassed": 1 if (trip_id, seq) in bypassed else 0,
             }
         )
@@ -196,16 +214,18 @@ def build_payload() -> dict:
                 for coordinate in (record.get("geometry") or {}).get("coordinates", [])
             ]
             segment_index[pair] = len(segments)
-            segments.append(
-                {
-                    "from": record["from_code"],
-                    "to": record["to_code"],
-                    "length_m": round(float(record["length_m"]), 1),
-                    "quality": record["quality"],
-                    "polyline": encode_polyline(points),
-                    "points": len(points),
-                }
-            )
+            seg_entry: dict = {
+                "from": record["from_code"],
+                "to": record["to_code"],
+                "length_m": round(float(record["length_m"]), 1),
+                "quality": record["quality"],
+                "polyline": encode_polyline(points),
+                "points": len(points),
+                "speed_profile": record.get("speed_profile"),
+            }
+            if record.get("speed_profile_rev") is not None:
+                seg_entry["speed_profile_rev"] = record["speed_profile_rev"]
+            segments.append(seg_entry)
         reversed_flag = (
             0
             if (segment.from_code, segment.to_code) == (record["from_code"], record["to_code"])
@@ -242,6 +262,7 @@ def build_payload() -> dict:
             "depart": [],
             "stop_type": [],
             "bypassed": [],
+            "max_speed": [],
         }
         last_distance = 0.0
         trip_stops = all_stop_rows.get(trip.trip_id, [])
@@ -278,6 +299,7 @@ def build_payload() -> dict:
                 STOP_TYPES.index(stop["stop_type"]) if stop["stop_type"] in STOP_TYPES else 0
             )
             rows["bypassed"].append(int(stop["bypassed"]))
+            rows["max_speed"].append(stop["max_speed"])
 
         trips.append(
             {
@@ -383,12 +405,13 @@ def export(out: Path = OUT, variant: str = "web") -> dict:
         # accident. The disclaimer stays; it moves into the "Tentang" modal.
         attribution.pop("preview_banner")
 
+    policy_model = MOTION_MODEL_V1 if variant == "web" else MOTION_MODEL_V2
     manifest = {
         "schema": SCHEMA_VERSION,
         "version_name": snapshot.version_name,
         "effective_from": snapshot.effective_from,
         "effective_to": snapshot.effective_to,
-        "policy": Policy().as_dict(),
+        "policy": Policy(motion_model=policy_model).as_dict(),
         "content_hash": content_hash,
         "max_day_offset": snapshot.max_day_offset,
         "counts": {

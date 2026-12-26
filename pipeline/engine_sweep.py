@@ -24,6 +24,7 @@ from pathlib import Path
 
 from engine.model import Policy
 from engine.position import _legs, _point_on_trip, positions_at
+from engine.profile import TaspatLeg
 from engine.snapshot import load
 from pipeline.rail_graph import haversine_m
 
@@ -154,6 +155,7 @@ def main() -> int:
     total_legs = 0
     legs_with_printed = 0
     ratio_buckets: dict[str, int] = {}
+    taspat_resolutions: dict[str, int] = {}
 
     def bucket(ratio: float) -> str:
         if ratio <= 1.0:
@@ -169,6 +171,8 @@ def main() -> int:
     for trip in snapshot.trips:
         for leg, a, b in _legs(trip, policy):
             total_legs += 1
+            if isinstance(leg, TaspatLeg):
+                taspat_resolutions[leg.resolution] = taspat_resolutions.get(leg.resolution, 0) + 1
             limit = printed_speed.get((trip.trip_id, a.seq))
             if limit is None:
                 limit = printed_speed.get((trip.trip_id, b.seq))
@@ -268,6 +272,7 @@ def main() -> int:
             "with_printed_max": legs_with_printed,
             "over_printed_max_10pct": len(fast_legs),
             "cruise_to_printed_ratio_buckets": dict(sorted(ratio_buckets.items())),
+            "taspat_resolutions": dict(sorted(taspat_resolutions.items())),
         },
         "fast_leg_examples": fast_legs[:20],
         "excluded": dict(excluded),

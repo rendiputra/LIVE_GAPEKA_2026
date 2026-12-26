@@ -416,8 +416,9 @@ def build(db_path: Path = DB_PATH) -> dict:
                 continue
             connection.execute(
                 "INSERT OR REPLACE INTO segments (from_station, to_station, geometry,"
-                " length_m, straight_m, detour_ratio, geometry_quality, reason, source_way_ids)"
-                " VALUES (?,?,?,?,?,?,?,?,?)",
+                " length_m, straight_m, detour_ratio, geometry_quality, reason,"
+                " source_way_ids, speed_profile_json, speed_profile_rev_json)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     seg["from_code"],
                     seg["to_code"],
@@ -427,7 +428,13 @@ def build(db_path: Path = DB_PATH) -> dict:
                     seg["detour_ratio"],
                     seg["quality"],
                     seg.get("reason", ""),
-                    "[]",
+                    json.dumps(seg.get("source_way_ids") or []),
+                    json.dumps(seg["speed_profile"])
+                    if seg.get("speed_profile") is not None
+                    else None,
+                    json.dumps(seg["speed_profile_rev"])
+                    if seg.get("speed_profile_rev") is not None
+                    else None,
                 ),
             )
 

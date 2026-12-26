@@ -261,3 +261,43 @@ def test_train_name_is_the_real_name_not_the_number(exported):
         assert trip["name"].strip() == expected, (
             f"KA {trip['train_no']}: name {trip['name']!r} != {expected!r}"
         )
+
+
+def test_export_includes_speed_profile_and_gapeka_max_speed(exported):
+    """ADR 014: segments carry speed_profile; trips carry columnar waypoints.max_speed."""
+    out, _summary = exported
+    segments = json.loads((out / "segments.json").read_text(encoding="utf-8"))["segments"]
+    trips = json.loads((out / "trips.json").read_text(encoding="utf-8"))["trips"]
+
+    for seg in segments:
+        assert "speed_profile" in seg
+        if seg["quality"] in ("osm_routed", "osm_routed_reviewed", "osm_suspect"):
+            assert seg["speed_profile"]
+            assert seg["speed_profile"][-1][0] == seg["length_m"]
+        # Symmetric segments omit speed_profile_rev completely.
+        if "speed_profile_rev" in seg:
+            assert seg["speed_profile_rev"] is not None
+
+    assert trips
+    for trip in trips:
+        ms = trip["waypoints"]["max_speed"]
+        assert len(ms) == len(trip["waypoints"]["code"])
+        # Terminal rows (0 or '-') export as -1 (unconstrained).
+        assert ms[-1] == -1
+        assert any(v > 0 for v in ms[:-1])
+
+
+def test_variant_manifests_select_expected_motion_model(tmp_path):
+    """web/ stays frozen on trapezoid_v1; frontend/ defaults to trapezoid_taspat_v2."""
+    from pipeline import export_web
+
+    try:
+        web = export_web.export(tmp_path / "web", variant="web")
+        frontend = export_web.export(tmp_path / "frontend", variant="frontend")
+    except (FileNotFoundError, ValueError) as error:
+        pytest.skip(f"database not available: {error}")
+
+    assert web["manifest"]["policy"]["motion_model"] == "trapezoid_v1"
+    assert frontend["manifest"]["policy"]["motion_model"] == "trapezoid_taspat_v2"
+    assert frontend["manifest"]["policy"]["accel_mps2"] == 0.5
+    assert frontend["manifest"]["policy"]["decel_mps2"] == 0.6

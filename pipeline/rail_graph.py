@@ -22,6 +22,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+from pipeline.taspat import SPEED_TAG_KEYS, extract_way_speeds
+
 EARTH_RADIUS_M = 6371008.8
 
 
@@ -88,6 +90,7 @@ class Edge:
     b: int
     length_m: float
     way_id: int
+    maxspeed_kmh: int | float | None = None
 
 
 def orient_geometry(segment: dict, from_code: str, to_code: str) -> list[list[float]]:
@@ -143,25 +146,35 @@ class RailGraph:
     adjacency: dict[int, list[Edge]] = field(default_factory=dict)
     way_of_edge: dict[tuple[int, int], int] = field(default_factory=dict)
     service_of_edge: dict[tuple[int, int], str] = field(default_factory=dict)
+    maxspeed_of_edge: dict[tuple[int, int], int | float | None] = field(default_factory=dict)
 
     @classmethod
     def from_ways(cls, ways: list[dict], coords: dict[int, tuple[float, float]]) -> RailGraph:
         graph = cls(coords=coords)
         for way in ways:
             nodes = way["nodes"]
+            if "maxspeed_forward_kmh" in way or "maxspeed_backward_kmh" in way:
+                fwd_speed = way.get("maxspeed_forward_kmh")
+                bwd_speed = way.get("maxspeed_backward_kmh")
+            else:
+                raw_tags = {k: str(way[k]) for k in SPEED_TAG_KEYS if way.get(k) is not None}
+                _, fwd_speed, bwd_speed, _ = extract_way_speeds(raw_tags)
+
             for a, b in zip(nodes, nodes[1:], strict=False):
                 if a not in coords or b not in coords:
                     continue
                 length = haversine_m(coords[a], coords[b])
                 if length <= 0:
                     continue
-                graph.adjacency.setdefault(a, []).append(Edge(a, b, length, way["id"]))
-                graph.adjacency.setdefault(b, []).append(Edge(b, a, length, way["id"]))
+                graph.adjacency.setdefault(a, []).append(Edge(a, b, length, way["id"], fwd_speed))
+                graph.adjacency.setdefault(b, []).append(Edge(b, a, length, way["id"], bwd_speed))
                 graph.way_of_edge[(a, b)] = way["id"]
                 graph.way_of_edge[(b, a)] = way["id"]
                 service = way.get("service") or "mainline"
                 graph.service_of_edge[(a, b)] = service
                 graph.service_of_edge[(b, a)] = service
+                graph.maxspeed_of_edge[(a, b)] = fwd_speed
+                graph.maxspeed_of_edge[(b, a)] = bwd_speed
         return graph
 
     @property
@@ -252,27 +265,35 @@ class RailGraph:
         length_a = haversine_m(self.coords[a], projected)
         length_b = haversine_m(projected, self.coords[b])
         way = self.way_of_edge.get((a, b), 0)
-        # Synthetic split edges inherit the original edge's service class, so a
-        # station's own stub is not counted as an unknown class.
+        # Synthetic split edges inherit the original edge's service class and
+        # directed maxspeed, so a station's own stub is not counted as unknown.
         service = self.service_of_edge.get((a, b), "mainline")
+        speed_ab = self.maxspeed_of_edge.get((a, b))
+        speed_ba = self.maxspeed_of_edge.get((b, a))
 
         # Remove the original edge in both directions.
         self.adjacency[a] = [e for e in self.adjacency.get(a, []) if not (e.a == a and e.b == b)]
         self.adjacency[b] = [e for e in self.adjacency.get(b, []) if not (e.a == b and e.b == a)]
 
         # Wire a -> new -> b and the reverse.
-        self.adjacency[a].append(Edge(a, new_id, length_a, way))
-        self.adjacency[b].append(Edge(b, new_id, length_b, way))
+        self.adjacency[a].append(Edge(a, new_id, length_a, way, speed_ab))
+        self.adjacency[b].append(Edge(b, new_id, length_b, way, speed_ba))
         self.adjacency[new_id] = [
-            Edge(new_id, a, length_a, way),
-            Edge(new_id, b, length_b, way),
+            Edge(new_id, a, length_a, way, speed_ba),
+            Edge(new_id, b, length_b, way, speed_ab),
         ]
 
         for key in ((a, new_id), (new_id, a), (b, new_id), (new_id, b)):
             self.way_of_edge[key] = way
             self.service_of_edge[key] = service
+        self.maxspeed_of_edge[(a, new_id)] = speed_ab
+        self.maxspeed_of_edge[(new_id, b)] = speed_ab
+        self.maxspeed_of_edge[(b, new_id)] = speed_ba
+        self.maxspeed_of_edge[(new_id, a)] = speed_ba
         self.way_of_edge.pop((a, b), None)
         self.way_of_edge.pop((b, a), None)
+        self.maxspeed_of_edge.pop((a, b), None)
+        self.maxspeed_of_edge.pop((b, a), None)
         return new_id
 
     _synthetic = 0
@@ -323,13 +344,15 @@ class RailGraph:
             if best is None:
                 continue
             gap, other = best
-            self.adjacency[node].append(Edge(node, other, gap, 0))
-            self.adjacency[other].append(Edge(other, node, gap, 0))
+            self.adjacency[node].append(Edge(node, other, gap, 0, None))
+            self.adjacency[other].append(Edge(other, node, gap, 0, None))
             self.way_of_edge[(node, other)] = 0
             self.way_of_edge[(other, node)] = 0
             # A synthetic topology repair is mainline-equivalent for reporting.
             self.service_of_edge[(node, other)] = "gap_bridge"
             self.service_of_edge[(other, node)] = "gap_bridge"
+            self.maxspeed_of_edge[(node, other)] = None
+            self.maxspeed_of_edge[(other, node)] = None
             used.add(node)
             used.add(other)
             bridged += 1
