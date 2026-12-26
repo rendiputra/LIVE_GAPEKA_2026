@@ -275,3 +275,21 @@ Updated in Session 2 (`pipeline/export_web.py`):
   loaded whole per segment; a compact JSON column `speed_profile_json` keeps
   build determinism, content hashing, and static export trivial while preserving
   strict schema validation in tests.
+
+## Amendment 2026-12-26 — Versioned human overrides (`data/config/taspat_overrides.yaml`)
+
+When an upstream OSM `maxspeed` tag is a verified tagging defect (confirmed via
+OSM way history and `GAPEKA_2026.pdf`), the raw Geofabrik PBF and
+`data/external/java_rail_graph.json` are **never** modified manually (Hard Rule 2).
+Instead, human-approved speed-limit overrides are recorded in tracked
+`data/config/taspat_overrides.yaml` (hashed by `pipeline/config_tracking.py`, P2)
+with `way_id`, `maxspeed_kmh`, `osm_raw_maxspeed`, `reason`, `evidence`,
+`decided_by`, and `date`.
+
+`pipeline/taspat_overrides.py` applies these overrides deterministically to
+`RailGraph` in `pipeline/build_geometry.py` **before** station snapping (so split
+synthetic edges inherit the overridden limit), records both `applied` and
+`missing` way IDs in `data/parsed/segments.json`, and never writes the YAML file.
+First recorded entry: `way 350355790` (`CKP -> CBR` right-hand west track,
+overriding OSM v33 `#192060284` unsplit `30` back to v32 `#191125169` / Gapeka
+p.291 `100 km/h`).

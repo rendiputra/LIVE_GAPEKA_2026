@@ -45,7 +45,7 @@ make day-offsets     # midnight-straddling rows
 make suspects        # suspect-segment review page + draft bridges
 make coverage        # why trips are hidden, top blockers
 make v15             # endpoint cross-check vs index + summary tables
-make taspat-audit    # OSM speed-limit coverage + conflict audit (ADR 014/015)
+make taspat-audit    # OSM speed-limit coverage + conflict audit (ADR 014/015/016)
 
 # 6. verify reproducibility before trusting the numbers
 make reproduce       # must print REPRODUCIBLE
@@ -60,10 +60,11 @@ tracked; find it before continuing (see §5).
 |---|---|
 | `data/config/station_overrides.yaml` | a station's coordinate |
 | `data/config/station_aliases.yaml` | official names, `conflict_resolutions` |
-| `data/config/segment_reviews.yaml` | `accept_route` / `needs_bridge` per suspect segment |
+| `data/config/segment_reviews.yaml` | `accept_route` / `needs_bridge` per suspect segment (`direction: both \| exact`, ADR 016) |
 | `data/config/geometry_bridges.yaml` | join two OSM nodes (a digitising seam) |
-| `data/config/geometry.yaml` | snapping thresholds & ADR 015 structural routing costs (`cost_mainline: 1.0`, `cost_siding/crossover/spur: 1.15`) |
+| `data/config/geometry.yaml` | snapping thresholds & ADR 015/016 structural + RHT routing costs (`cost_mainline: 1.0`, `cost_mainline_middle: 1.05`, `cost_mainline_left/siding/crossover/spur: 1.15`, `switchback_penalty_m: 300`) |
 | `data/config/snap_pins.yaml` | which track a station is on |
+| `data/config/taspat_overrides.yaml` | human-approved OSM way `maxspeed` overrides for verified upstream tagging defects (ADR 014) |
 | `data/config/rejected_stations.yaml` | coordinates that must not be routed |
 
 All are tracked in git. The pipeline only reads them. A human edits, then re-runs

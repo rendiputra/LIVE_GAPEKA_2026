@@ -1,0 +1,17 @@
+# Human-approved OSM way maxspeed overrides (ADR 014, P2).
+#
+# Never edit data/external/java-latest.osm.pbf or data/external/java_rail_graph.json
+# manually. When an upstream OSM tagging defect is verified against OSM way history
+# and GAPEKA_2026.pdf, record the decision here with full provenance.
+#
+# Applied deterministically when building the rail graph and segment speed profiles.
+# The pipeline never writes this file.
+
+overrides:
+  - way_id: 350355790
+    maxspeed_kmh: 100
+    osm_raw_maxspeed: "30"
+    reason: "OSM Changeset #192060284 ('Added speed in CKP') forgot to split way at CKP throat (W53D/J54), overwriting v32 (#191125169) maxspeed=100 across 4.6 km mainline; contradicts Gapeka 2026 p.291 (100 km/h, 8 min CKP->CBR) and parallel east track way 1180153164 (100 km/h)."
+    evidence: "https://www.openstreetmap.org/way/350355790/history (v32 #191125169 vs v33 #192060284); GAPEKA_2026.pdf p.291"
+    decided_by: "human"
+    date: "2026-12-26"

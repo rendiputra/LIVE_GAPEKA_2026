@@ -36,10 +36,19 @@ service_excluded: [yard, parking_aisle]
 v14b_jump_m: 5000        # max gap between two consecutive points inside one segment
 v14b_join_slack_m: 50    # extra slack on top of snap distances at hop joins
 
-# Structural mainline routing preference (ADR 015). Costs affect PATH CHOICE
-# only; length_m always reports the real geometric length. main track = 1.0.
+# Structural mainline routing preference (ADR 015 + ADR 016). Costs affect PATH
+# CHOICE only; length_m always reports the real geometric length.
 cost_mainline: 1.0
+cost_mainline_middle: 1.05
+cost_mainline_left: 1.15
 cost_siding: 1.15
 cost_crossover: 1.15
 cost_spur: 1.15
 cost_yard: 4.0
+
+# Turn-penalized edge-state Dijkstra + geometric RHT detector (ADR 016 Option B).
+switchback_penalty_m: 300
+switchback_angle_deg: 120
+rht_min_lateral_m: 2.5
+rht_max_lateral_m: 20.0
+rht_max_bearing_deg: 20.0

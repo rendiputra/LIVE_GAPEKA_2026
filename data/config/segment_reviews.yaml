@@ -11,6 +11,7 @@
 #   reviews:
 #     - from:       "<station code>"
 #       to:         "<station code>"
+#       direction:  "both" | "exact"             # optional, defaults to "both" (ADR 016)
 #       decision:   "accept_route" | "needs_bridge"
 #       reason:     "<why, in your words>"
 #       decided_by: "<your name>"

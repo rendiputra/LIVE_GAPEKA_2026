@@ -21,7 +21,7 @@ Schema changes require an ADR (`docs/decisions/`).
 | `trips` | one row per train per direction: `book`, `service_class`, `completeness`, `has_untimed_markers` |
 | `stop_times` | the timetable: `arrive`, `depart`, `arrive_day_offset`, `depart_day_offset`, `day_offset_source`, `stop_type`, `time_source`, raw cells, `source_page` |
 | `calendar` | `service_pattern` + `pattern_source` (ADR 002; the PDF states no weekday pattern) |
-| `segments` | routed geometry per station pair: `geometry_quality`, `length_m`, `straight_m`, `detour_ratio`, `source_way_ids`, `speed_profile_json`, `speed_profile_rev_json` (ADR 014) |
+| `segments` | directed routed geometry per `(from_station, to_station)` pair (ADR 016 RHT): `geometry_quality`, `length_m`, `straight_m`, `detour_ratio`, `source_way_ids`, `speed_profile_json`, `speed_profile_rev_json` (ADR 014) |
 | `trip_geometry_status` | per trip: `status`, `has_bypassed_waypoints`, quality counts |
 | `trip_waypoint_estimates` | one row per bypassed waypoint (`bypass_between_neighbours`) |
 | `overrides` | generic patch table (documented, unused by the MVP build) |
@@ -56,7 +56,7 @@ Deterministic, content-hashed, no timestamps. Files: `manifest.json`,
 |---|---|
 | `manifest.json` | `schema`, `version_name`, `effective_from`, `policy` defaults, `max_day_offset`, `content_hash`, `counts`, `attribution` |
 | `stations.json` | `code`, `official_name`, `disambiguator`, `lat`, `lon` (null when there is no coordinate) |
-| `segments.json` | one record per **unique** pair, polyline-encoded at precision 6, `length_m`, `quality`, `speed_profile` (and `speed_profile_rev` only when asymmetric, ADR 014) |
+| `segments.json` | deduplicated polylines at precision 6 (ADR 016): one canonical record for identical single-track reverse pairs (`reversed = 1` on opposite trips), two directed records (`reversed = 0`) when double-track geometries or speed profiles differ; carries `length_m`, `quality`, `speed_profile` (and optional `speed_profile_rev` only when asymmetric, ADR 014) |
 | `trips.json` | columnar per trip: `service_class`, `status`, `flags`, `hidden_by_default`, `first_s`, `last_s`, `segment_ids`, `reversed`, and `waypoints` columns (`code`, `s_m`, `arrive`, `depart`, `stop_type`, `bypassed`, `max_speed`) |
 
 Rules:
@@ -64,8 +64,7 @@ Rules:
 - Only `complete` and `complete_estimated` trips are exported. `has_unmeasured`
   never appears.
 - Fakultatif trips are exported with `hidden_by_default: true`.
-- A segment is stored **once**, in its canonical direction; the trip's direction
-  is the `reversed` flag, applied at runtime.
+- Single-track corridors with identical reversed geometry and symmetric speed limits are stored **once** (`from < to`, with `reversed = 1` on opposing trips); double-track corridors with distinct RHT geometries or directed speed limits are exported as **two directed records** (`reversed = 0` on each, ADR 016).
 - Bypassed rows are exported with `bypassed: 1` and inherit the previous known
   distance. They are display-only: the engine never builds a leg from them.
 - `-1` means "no time" in the `arrive` / `depart` columns, and "no limit / unconstrained" (NULL, `-`, or `0`) in `max_speed`.
