@@ -185,53 +185,90 @@ def build_payload() -> dict:
     by_code = {code: index for index, code in enumerate(sorted(stations))}
     all_stop_rows = _read_stop_rows()
 
-    # --- unique segments ---------------------------------------------------
-    # F1: a segment must be exported ONCE, in ONE canonical direction. Keying on
-    # the trip-oriented coordinates exported A->B and B->A separately (782 for 391
-    # segments). The canonical record comes from data/parsed/segments.json, whose
-    # geometry starts at its own `from_code`; the trip's direction becomes the
-    # `reversed` flag and is applied at runtime.
-    canonical_records = json.loads(
-        (Path("data/parsed") / "segments.json").read_text(encoding="utf-8")
-    )["segments"]
-    canonical: dict[tuple[str, str], dict] = {}
-    for record in canonical_records:
-        pair = tuple(sorted((record["from_code"], record["to_code"])))
-        canonical[pair] = record
+    # --- deduplicated directed segments (ADR 016) --------------------------
+    # Single-track pairs whose A->B and B->A geometries are exact reverses and
+    # whose edge speed limits are symmetric export ONCE (in lexicographic
+    # from < to order) with reversed=1 on the opposing trip, preserving F1
+    # compactness and 100% compatibility with frozen `web/`.
+    # Double-track pairs (different polylines or asymmetric directed speeds)
+    # export BOTH directed records with reversed=0 on each direction.
+    raw_records = json.loads((Path("data/parsed") / "segments.json").read_text(encoding="utf-8"))[
+        "segments"
+    ]
+    by_directed: dict[tuple[str, str], dict] = {
+        (record["from_code"], record["to_code"]): record for record in raw_records
+    }
 
-    segment_index: dict[tuple[str, str], int] = {}
+    def _is_identical_single_track(a: str, b: str) -> bool:
+        ab = by_directed.get((a, b))
+        ba = by_directed.get((b, a))
+        if ab is None or ba is None:
+            return False
+        if ab.get("speed_profile_rev") is not None or ba.get("speed_profile_rev") is not None:
+            return False
+        ab_coords = (ab.get("geometry") or {}).get("coordinates") or []
+        ba_coords = (ba.get("geometry") or {}).get("coordinates") or []
+        return bool(ab_coords) and ab_coords == list(reversed(ba_coords))
+
+    segment_index: dict[tuple[str, tuple[str, str]], int] = {}
     segments: list[dict] = []
+    dedup_single_pairs: set[tuple[str, str]] = set()
+    dedup_double_pairs: set[tuple[str, str]] = set()
+    dedup_oneway_pairs: set[tuple[str, str]] = set()
+
+    def _append_segment_record(record: dict, include_rev: bool) -> int:
+        points = [
+            (coordinate[1], coordinate[0])
+            for coordinate in (record.get("geometry") or {}).get("coordinates", [])
+        ]
+        sid = len(segments)
+        seg_entry: dict = {
+            "from": record["from_code"],
+            "to": record["to_code"],
+            "length_m": round(float(record["length_m"]), 1),
+            "quality": record["quality"],
+            "polyline": encode_polyline(points),
+            "points": len(points),
+            "speed_profile": record.get("speed_profile"),
+        }
+        if include_rev and record.get("speed_profile_rev") is not None:
+            seg_entry["speed_profile_rev"] = record["speed_profile_rev"]
+        segments.append(seg_entry)
+        return sid
 
     def segment_id(segment) -> tuple[int, int]:
-        pair = tuple(sorted((segment.from_code, segment.to_code)))
-        record = canonical.get(pair)
-        if record is None:
-            # Should not happen: geometry only exists for routed segments.
-            raise ValueError(f"no canonical segment for {segment.from_code}-{segment.to_code}")
-        if pair not in segment_index:
-            points = [
-                (coordinate[1], coordinate[0])
-                for coordinate in (record.get("geometry") or {}).get("coordinates", [])
-            ]
-            segment_index[pair] = len(segments)
-            seg_entry: dict = {
-                "from": record["from_code"],
-                "to": record["to_code"],
-                "length_m": round(float(record["length_m"]), 1),
-                "quality": record["quality"],
-                "polyline": encode_polyline(points),
-                "points": len(points),
-                "speed_profile": record.get("speed_profile"),
-            }
-            if record.get("speed_profile_rev") is not None:
-                seg_entry["speed_profile_rev"] = record["speed_profile_rev"]
-            segments.append(seg_entry)
-        reversed_flag = (
-            0
-            if (segment.from_code, segment.to_code) == (record["from_code"], record["to_code"])
-            else 1
-        )
-        return segment_index[pair], reversed_flag
+        a, b = segment.from_code, segment.to_code
+        undir = (a, b) if a < b else (b, a)
+
+        if _is_identical_single_track(a, b):
+            # Identical single-track reverse pair: export once in canonical a < b order.
+            dedup_single_pairs.add(undir)
+            key = ("undir", undir)
+            if key not in segment_index:
+                segment_index[key] = _append_segment_record(by_directed[undir], include_rev=False)
+            reversed_flag = 0 if (a, b) == undir else 1
+            return segment_index[key], reversed_flag
+
+        if (a, b) in by_directed:
+            # Distinct double-track direction, asymmetric single-track, or one-way-only.
+            if (b, a) in by_directed:
+                dedup_double_pairs.add(undir)
+            else:
+                dedup_oneway_pairs.add(undir)
+            key = ("dir", (a, b))
+            if key not in segment_index:
+                segment_index[key] = _append_segment_record(by_directed[(a, b)], include_rev=False)
+            return segment_index[key], 0
+
+        if (b, a) in by_directed:
+            # Legacy undirected fallback (only when data/parsed/segments.json is undirected).
+            dedup_single_pairs.add(undir)
+            key = ("undir", (b, a))
+            if key not in segment_index:
+                segment_index[key] = _append_segment_record(by_directed[(b, a)], include_rev=True)
+            return segment_index[key], 1
+
+        raise ValueError(f"no routed segment for {a}->{b}")
 
     trips: list[dict] = []
     for trip in snapshot.trips:
@@ -346,6 +383,13 @@ def build_payload() -> dict:
         "segments": segments,
         "trips": trips,
         "snapshot": snapshot,
+        "export_dedup": {
+            "db_directed_segments": len(by_directed),
+            "exported_segments": len(segments),
+            "single_track_dedup_pairs": len(dedup_single_pairs),
+            "double_track_directed_pairs": len(dedup_double_pairs),
+            "one_way_pairs": len(dedup_oneway_pairs),
+        },
     }
 
 
@@ -457,6 +501,7 @@ def export(out: Path = OUT, variant: str = "web") -> dict:
         "trips": len(trips["trips"]),
         "segments": len(segments["segments"]),
         "stations": len(stations["stations"]),
+        "export_dedup": payload["export_dedup"],
     }
     # A variant-specific artefact: the frontend export must not overwrite the
     # `web/` baseline report that `make reports` reads.

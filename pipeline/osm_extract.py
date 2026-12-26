@@ -40,7 +40,7 @@ PBF = PBF_PINNED if PBF_PINNED.exists() else Path("data/external/java-latest.osm
 OUT = Path("data/external/java_rail_graph.json")
 MANIFEST = Path("data/external/manifest.json")
 UNPARSED_OUT = Path("data/review/taspat_unparsed_tags.json")
-PASS1_SCHEMA_VERSION = 2
+PASS1_SCHEMA_VERSION = 3
 
 EXCLUDED_RAILWAY = {
     "abandoned",
@@ -109,6 +109,8 @@ class WaysPass(osmium.SimpleHandler):
                 "maxspeed_tags": raw_speed_tags,
                 "maxspeed_forward_kmh": fwd_kmh,
                 "maxspeed_backward_kmh": bwd_kmh,
+                "preferred_direction": tags.get("railway:preferred_direction"),
+                "oneway": tags.get("oneway"),
             }
         )
         self.node_ids.update(nodes)

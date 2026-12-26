@@ -98,20 +98,28 @@ def test_files_are_named_with_the_content_hash(exported):
 
 
 def test_segments_are_unique_not_one_per_direction(exported):
-    """F1: a segment used in both directions must be exported ONCE.
+    """F1 + ADR 016: directed pairs are unique, and single-track pairs deduplicate.
 
-    The runtime applies direction, so exporting A->B and B->A separately doubles
-    the file and breaks the "unique polylines" contract.
+    Each directed ``(from, to)`` appears at most once in ``segments.json``;
+    identical single-track reverse pairs are collapsed into one canonical record
+    with ``reversed=1`` on the opposite direction, while distinct double-track
+    RHT pairs export both directed geometries.
     """
     out, summary = exported
     segments = json.loads((out / "segments.json").read_text(encoding="utf-8"))["segments"]
-    pairs = [tuple(sorted((segment["from"], segment["to"]))) for segment in segments]
-    assert len(pairs) == len(set(pairs)), "duplicate segment pairs in the export"
-    assert summary["segments"] == len(set(pairs))
+    directed_pairs = [(segment["from"], segment["to"]) for segment in segments]
+    assert len(directed_pairs) == len(set(directed_pairs)), "duplicate directed segments in export"
+    assert summary["segments"] == len(segments)
+    dedup = summary["export_dedup"]
+    assert dedup["single_track_dedup_pairs"] > 0
+    assert dedup["double_track_directed_pairs"] > 0
+    assert dedup["single_track_dedup_pairs"] + 2 * dedup["double_track_directed_pairs"] + dedup[
+        "one_way_pairs"
+    ] == len(segments)
 
 
 def test_exported_segment_count_matches_the_database(exported):
-    """The export must not invent or drop segments relative to the DB."""
+    """Deduplicated export count must never exceed the directed DB rows."""
     import sqlite3
 
     out, summary = exported
@@ -120,7 +128,8 @@ def test_exported_segment_count_matches_the_database(exported):
         db_count = connection.execute("SELECT COUNT(*) FROM segments").fetchone()[0]
     finally:
         connection.close()
-    assert summary["segments"] == db_count
+    assert 0 < summary["segments"] <= db_count
+    assert summary["export_dedup"]["db_directed_segments"] == db_count
 
 
 def test_reversed_flag_marks_the_trip_direction(exported):

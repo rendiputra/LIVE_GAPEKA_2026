@@ -21,6 +21,7 @@ DEFAULT_PATH = Path("data/config/segment_reviews.yaml")
 ACCEPT_ROUTE = "accept_route"
 NEEDS_BRIDGE = "needs_bridge"
 DECISIONS = (ACCEPT_ROUTE, NEEDS_BRIDGE)
+DIRECTIONS = ("both", "exact")
 
 QUALITY_SUSPECT = "osm_suspect"
 QUALITY_REVIEWED = "osm_routed_reviewed"
@@ -34,9 +35,12 @@ class Review:
     reason: str
     decided_by: str
     date: str
+    direction: str = "both"
 
     @property
     def key(self) -> tuple[str, str]:
+        if self.direction == "exact":
+            return (self.from_code, self.to_code)
         return (
             (self.from_code, self.to_code)
             if self.from_code < self.to_code
@@ -82,6 +86,9 @@ def load(path: Path = DEFAULT_PATH) -> list[Review]:
             continue
         if not entry.get("from") or not entry.get("to"):
             continue
+        direction = entry.get("direction", "both") or "both"
+        if direction not in DIRECTIONS:
+            continue
         out.append(
             Review(
                 from_code=entry["from"],
@@ -90,13 +97,28 @@ def load(path: Path = DEFAULT_PATH) -> list[Review]:
                 reason=entry.get("reason", ""),
                 decided_by=entry.get("decided_by", ""),
                 date=entry.get("date", ""),
+                direction=direction,
             )
         )
     return out
 
 
 def index(reviews: list[Review]) -> dict[tuple[str, str], Review]:
-    return {review.key: review for review in reviews}
+    """Index reviews by directed ``(from_code, to_code)`` pair (ADR 016).
+
+    Entries with ``direction="both"`` (default) apply to both ``(from, to)`` and
+    ``(to, from)``. Entries with ``direction="exact"`` apply strictly to
+    ``(from, to)`` and take precedence over a ``both`` entry for the same pair.
+    """
+    mapped: dict[tuple[str, str], Review] = {}
+    for review in reviews:
+        if review.direction == "both":
+            mapped[(review.from_code, review.to_code)] = review
+            mapped[(review.to_code, review.from_code)] = review
+    for review in reviews:
+        if review.direction == "exact":
+            mapped[(review.from_code, review.to_code)] = review
+    return mapped
 
 
 def apply_quality(quality: str, review: Review | None) -> tuple[str, str]:

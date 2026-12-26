@@ -1,7 +1,9 @@
-"""Phase 4: route every consecutive station pair over the OSM rail network.
+"""Phase 4: route every consecutive directed station pair over the OSM rail network.
 
-Deterministic. A pair is routed once (undirected) and reused reversed for the
-opposite direction. Quality tiers are explicit:
+Deterministic. Each directed pair ``(from_station, to_station)`` is routed with
+Right-Hand Running (RHT / Jalur Kanan) and structural service preference (ADR 015
++ ADR 016 Option B); ``--baseline`` retains historical undirected/unweighted mode.
+Quality tiers are explicit:
 
 - ``osm_routed``    — a path was found; length from OSM.
 - ``osm_suspect``   — routed but the detour ratio exceeds the configured limit.
@@ -20,11 +22,12 @@ import argparse
 import contextlib
 import hashlib
 import json
+import math
 import time
 from collections import Counter
 from pathlib import Path
 
-from pipeline import segment_reviews, snap_pins
+from pipeline import segment_reviews, snap_pins, taspat_overrides
 from pipeline.rail_graph import RailGraph, haversine_m
 from pipeline.taspat import compress_speed_profile
 
@@ -43,17 +46,26 @@ DEFAULT_CONFIG = {
     "implausible_slow_kmh": 10.0,
     "gap_bridge_m": 25.0,
     "cost_mainline": 1.0,
+    "cost_mainline_middle": 1.05,
+    "cost_mainline_left": 1.15,
     "cost_siding": 1.15,
     "cost_crossover": 1.15,
     "cost_spur": 1.15,
     "cost_yard": 4.0,
+    "switchback_penalty_m": 300.0,
+    "switchback_angle_deg": 120.0,
+    "rht_min_lateral_m": 2.5,
+    "rht_max_lateral_m": 20.0,
+    "rht_max_bearing_deg": 20.0,
 }
 
 
 def routing_costs(config: dict) -> dict[str, float]:
-    """Structural service-class cost multipliers for path choice only (ADR 015)."""
+    """Structural service + RHT cost multipliers for path choice only (ADR 015 + 016)."""
     return {
         "mainline": float(config.get("cost_mainline", 1.0)),
+        "mainline_middle": float(config.get("cost_mainline_middle", 1.05)),
+        "mainline_left": float(config.get("cost_mainline_left", 1.15)),
         "siding": float(config.get("cost_siding", 1.15)),
         "crossover": float(config.get("cost_crossover", 1.15)),
         "spur": float(config.get("cost_spur", 1.15)),
@@ -276,57 +288,144 @@ def path_speed_profiles(
     return profile, rev_profile
 
 
+def _turn_angle_deg(
+    coords: dict[int, tuple[float, float]],
+    n0: int,
+    n1: int,
+    n2: int,
+) -> float:
+    """Deflection angle (degrees) at ``n1`` along ``n0 -> n1 -> n2`` (0=straight, 180=U-turn)."""
+    la0, lo0 = coords[n0]
+    la1, lo1 = coords[n1]
+    la2, lo2 = coords[n2]
+    cos_l = math.cos(math.radians(la1))
+    v1x, v1y = (lo1 - lo0) * cos_l, la1 - la0
+    v2x, v2y = (lo2 - lo1) * cos_l, la2 - la1
+    m1, m2 = math.hypot(v1x, v1y), math.hypot(v2x, v2y)
+    if m1 < 1e-12 or m2 < 1e-12:
+        return 0.0
+    dot = max(-1.0, min(1.0, (v1x * v2x + v1y * v2y) / (m1 * m2)))
+    return math.degrees(math.acos(dot))
+
+
+def _edge_weight(graph: RailGraph, key: tuple[int, int], costs: dict[str, float] | None) -> float:
+    """Structural + RHT cost multiplier for directed edge ``key`` (path choice only)."""
+    if not costs:
+        return 1.0
+    svc = graph.service_of_edge.get(key, "mainline")
+    if svc != "mainline":
+        return costs.get(svc, 1.0)
+    # Precedence (ADR 016): explicit OSM oneway/preferred_direction first, geometric RHT fallback.
+    exp = graph.preferred_dir_of_edge.get(key)
+    if exp == "preferred":
+        return costs.get("mainline", 1.0)
+    if exp == "against":
+        return costs.get("mainline_left", costs.get("mainline", 1.0))
+    side = graph.rht_side_of_edge.get(key, "single")
+    if side == "left":
+        return costs.get("mainline_left", costs.get("mainline", 1.0))
+    if side == "middle":
+        return costs.get("mainline_middle", costs.get("mainline", 1.0))
+    return costs.get("mainline", 1.0)
+
+
+def path_rht_side_lengths(graph: RailGraph, path: list[int]) -> dict[str, float]:
+    """Mainline physical length (m) per RHT side classification along ``path``."""
+    totals: dict[str, float] = {}
+    for a, b in zip(path, path[1:], strict=False):
+        if graph.service_of_edge.get((a, b)) != "mainline":
+            continue
+        side = graph.rht_side_of_edge.get((a, b), "single")
+        totals[side] = totals.get(side, 0.0) + graph.edge_length(a, b)
+    return {k: round(v, 1) for k, v in sorted(totals.items())}
+
+
 def shortest_path(
     graph: RailGraph,
     start: int,
     goal: int,
     costs: dict[str, float] | None = None,
+    switchback_penalty_m: float = 0.0,
+    switchback_angle_deg: float = 120.0,
 ) -> tuple[float, list[int]] | None:
-    """Dijkstra over geometric length, optionally weighted by service class.
+    """Dijkstra over geometric length, optionally weighted by service/RHT & turn penalty.
 
-    ``costs`` multiplies an edge's LENGTH for path CHOICE only. The returned
-    length is always the real geometric distance, so reported km never depend on
-    the experiment's weights.
-    """
-    """BFS on hop count, then Dijkstra-style relaxation by length.
-
-    The rail network is small per component; a bounded Dijkstra over a deque of
-    priority buckets keeps this dependency-free while returning the shortest
-    metric path.
+    ``costs`` and ``switchback_penalty_m`` affect PATH CHOICE only. The returned
+    length is ALWAYS the exact physical haversine distance along ``path``.
     """
     import heapq
 
-    dist: dict[int, float] = {start: 0.0}
-    previous: dict[int, int] = {}
-    heap: list[tuple[float, int]] = [(0.0, start)]
-    seen: set[int] = set()
-    real_length: dict[int, float] = {start: 0.0}
+    if switchback_penalty_m <= 0.0:
+        dist: dict[int, float] = {start: 0.0}
+        previous: dict[int, int] = {}
+        heap: list[tuple[float, int]] = [(0.0, start)]
+        seen: set[int] = set()
 
-    while heap:
-        cost, node = heapq.heappop(heap)
-        if node in seen:
+        while heap:
+            cost, node = heapq.heappop(heap)
+            if node in seen:
+                continue
+            seen.add(node)
+            if node == goal:
+                path = [goal]
+                while path[-1] != start:
+                    path.append(previous[path[-1]])
+                path.reverse()
+                total = sum(graph.edge_length(a, b) for a, b in zip(path, path[1:], strict=False))
+                return total, path
+            for edge in graph.adjacency.get(node, []):
+                if edge.b in seen:
+                    continue
+                weight = _edge_weight(graph, (edge.a, edge.b), costs)
+                new_cost = cost + edge.length_m * weight
+                if new_cost < dist.get(edge.b, float("inf")):
+                    dist[edge.b] = new_cost
+                    previous[edge.b] = node
+                    heapq.heappush(heap, (new_cost, edge.b))
+        return None
+
+    # Turn-penalized edge-state Dijkstra (ADR 016 Option B): state = (prev_node, curr_node).
+    start_state = (-1, start)
+    dist_e: dict[tuple[int, int], float] = {start_state: 0.0}
+    prev_e: dict[tuple[int, int], tuple[int, int]] = {}
+    heap_e: list[tuple[float, int, int]] = [(0.0, -1, start)]
+    seen_e: set[tuple[int, int]] = set()
+
+    while heap_e:
+        cost, pnode, node = heapq.heappop(heap_e)
+        state = (pnode, node)
+        if state in seen_e:
             continue
-        seen.add(node)
+        seen_e.add(state)
         if node == goal:
             path = [goal]
-            while path[-1] != start:
-                path.append(previous[path[-1]])
+            cur = state
+            while cur[1] != start:
+                cur = prev_e[cur]
+                path.append(cur[1])
             path.reverse()
-            # Report the real geometric length, never the weighted cost.
             total = sum(graph.edge_length(a, b) for a, b in zip(path, path[1:], strict=False))
             return total, path
+
         for edge in graph.adjacency.get(node, []):
-            if edge.b in seen:
+            nb = edge.b
+            if nb == pnode:
+                continue  # never immediately ping-pong back on the exact same edge
+            next_state = (node, nb)
+            if next_state in seen_e:
                 continue
-            weight = 1.0
-            if costs:
-                weight = costs.get(graph.service_of_edge.get((edge.a, edge.b), "mainline"), 1.0)
-            new_cost = cost + edge.length_m * weight
-            if new_cost < dist.get(edge.b, float("inf")):
-                dist[edge.b] = new_cost
-                real_length[edge.b] = real_length.get(node, 0.0) + edge.length_m
-                previous[edge.b] = node
-                heapq.heappush(heap, (new_cost, edge.b))
+            weight = _edge_weight(graph, (edge.a, nb), costs)
+            turn_pen = 0.0
+            if (
+                pnode != -1
+                and _turn_angle_deg(graph.coords, pnode, node, nb) >= switchback_angle_deg
+            ):
+                turn_pen = switchback_penalty_m
+            new_cost = cost + edge.length_m * weight + turn_pen
+            if new_cost < dist_e.get(next_state, float("inf")):
+                dist_e[next_state] = new_cost
+                prev_e[next_state] = state
+                heapq.heappush(heap_e, (new_cost, node, nb))
     return None
 
 
@@ -347,6 +446,18 @@ def build(
     bridged = graph.bridge_gaps(config.get("gap_bridge_m", 0.0))
     human_bridges = [] if baseline else load_bridges()
     human_bridged = apply_bridges(graph, human_bridges)
+    # Human-approved OSM maxspeed overrides (ADR 014, P2). Applied before snapping
+    # so synthetic split edges inherit overridden limits; skipped in baseline mode.
+    speed_overrides = [] if baseline else taspat_overrides.load()
+    taspat_applied, taspat_missing = taspat_overrides.apply_to_graph(graph, speed_overrides)
+    # ADR 016: classify geometric RHT sides before station snaps split edges, so
+    # synthetic split edges inherit their parent edge's RHT side cleanly.
+    if not baseline:
+        graph.classify_rht_sides(
+            min_lat_m=float(config.get("rht_min_lateral_m", 2.5)),
+            max_lat_m=float(config.get("rht_max_lateral_m", 20.0)),
+            max_bearing_deg=float(config.get("rht_max_bearing_deg", 20.0)),
+        )
     # Human segment reviews (ADR 005). Ignored in baseline mode so the
     # before/after comparison stays about Q1/Q4.
     reviews = [] if baseline else segment_reviews.load()
@@ -454,12 +565,15 @@ def build(
             ]
         for a, b in sequence:
             if a != b:
-                pairs.add((a, b) if a < b else (b, a))
+                if baseline:
+                    pairs.add((a, b) if a < b else (b, a))
+                else:
+                    pairs.add((a, b))
 
-    # Route each undirected pair once.
-    # ADR 015: apply structural service-class preference for path choice only
-    # (length_m stays true geometric distance); baseline stays unweighted.
+    # Route each directed pair (ADR 016); baseline stays undirected/unweighted.
     costs = None if baseline else routing_costs(config)
+    switchback_penalty_m = 0.0 if baseline else float(config.get("switchback_penalty_m", 300.0))
+    switchback_angle_deg = float(config.get("switchback_angle_deg", 120.0))
     segments: dict[tuple[str, str], dict] = {}
     route_cache: dict[tuple[int, int], tuple[float, list[int]] | None] = {}
 
@@ -484,10 +598,23 @@ def build(
         na, nb = snap_a["node_id"], snap_b["node_id"]
         straight = haversine_m((snap_a["lat"], snap_a["lon"]), (snap_b["lat"], snap_b["lon"]))
 
-        key = (na, nb) if na < nb else (nb, na)
-        if key not in route_cache:
-            route_cache[key] = shortest_path(graph, key[0], key[1], costs=costs)
-        route = route_cache[key]
+        if baseline:
+            key = (na, nb) if na < nb else (nb, na)
+            if key not in route_cache:
+                route_cache[key] = shortest_path(graph, key[0], key[1], costs=None)
+            route = route_cache[key]
+        else:
+            key = (na, nb)
+            if key not in route_cache:
+                route_cache[key] = shortest_path(
+                    graph,
+                    na,
+                    nb,
+                    costs=costs,
+                    switchback_penalty_m=switchback_penalty_m,
+                    switchback_angle_deg=switchback_angle_deg,
+                )
+            route = route_cache[key]
 
         if route is None:
             segments[(a, b)] = {
@@ -512,7 +639,7 @@ def build(
             continue
 
         length, path = route
-        if key[0] != na:
+        if baseline and key[0] != na:
             path = list(reversed(path))
         ratio = length / straight if straight > 0 else None
         suspect = ratio is not None and ratio > config["detour_suspect_ratio"]
@@ -526,6 +653,7 @@ def build(
         total_hops = sum(service_counts.values()) or 1
         way_ids = path_way_ids(graph, path)
         speed_profile, speed_profile_rev = path_speed_profiles(graph, path, length)
+        rht_side_m = {} if baseline else path_rht_side_lengths(graph, path)
 
         base_quality = "osm_suspect" if suspect else "osm_routed"
         review = review_index.get((a, b))
@@ -542,6 +670,7 @@ def build(
             "quality": quality,
             "service_counts": service_counts,
             "special_service_share": round(special / total_hops, 4),
+            "rht_mainline_m": rht_side_m,
             "reason": reason,
             "length_m": round(length, 1),
             "straight_m": round(straight, 1),
@@ -559,6 +688,26 @@ def build(
 
     quality_counts = Counter(seg["quality"] for seg in segments.values())
 
+    # Aggregate RHT mainline length summary across routed directed segments (ADR 016).
+    rht_totals: Counter[str] = Counter()
+    for seg in segments.values():
+        for side, meters in (seg.get("rht_mainline_m") or {}).items():
+            rht_totals[side] += meters
+    rht_right_km = round(rht_totals.get("right", 0.0) / 1000.0, 2)
+    rht_left_km = round(rht_totals.get("left", 0.0) / 1000.0, 2)
+    rht_double_km = rht_totals.get("right", 0.0) + rht_totals.get("left", 0.0)
+    rht_summary = {
+        "right_km": rht_right_km,
+        "left_wrong_side_km": rht_left_km,
+        "middle_km": round(rht_totals.get("middle", 0.0) / 1000.0, 2),
+        "single_km": round(rht_totals.get("single", 0.0) / 1000.0, 2),
+        "right_share_of_double_pct": (
+            round(100.0 * rht_totals.get("right", 0.0) / rht_double_km, 2)
+            if rht_double_km > 0
+            else None
+        ),
+    }
+
     # Per-trip geometry status.
     trip_status: dict[str, dict] = {}
     for trip_key, sequence in trip_pairs.items():
@@ -566,7 +715,7 @@ def build(
         for a, b in sequence:
             if a == b:
                 continue
-            entry = segments.get((a, b) if a < b else (b, a))
+            entry = segments.get((a, b)) or segments.get((b, a))
             counts[entry["quality"] if entry else "unmeasured"] += 1
         if counts.get("unmeasured"):
             status = "has_unmeasured"
@@ -600,7 +749,7 @@ def build(
         for a, b in sequence:
             if a == b:
                 continue
-            entry = segments.get((a, b) if a < b else (b, a))
+            entry = segments.get((a, b)) or segments.get((b, a))
             if entry is None or entry["length_m"] is None:
                 complete = False
                 break
@@ -609,6 +758,8 @@ def build(
 
     payload = {
         "config": config,
+        "directed": not baseline,
+        "rht_summary": rht_summary,
         "trip_lengths_m": trip_lengths,
         "graph": {
             "nodes": graph.node_count,
@@ -624,6 +775,8 @@ def build(
         "trip_bypass": trip_bypass,
         "snap_pins_applied": pins_applied,
         "snap_pins_unusable": pins_unusable,
+        "taspat_overrides_applied": taspat_applied,
+        "taspat_overrides_missing": taspat_missing,
         "trip_status_counts": dict(status_counts),
         "content_hash": digest.hexdigest(),
         "runtime_seconds": round(time.time() - started, 1),

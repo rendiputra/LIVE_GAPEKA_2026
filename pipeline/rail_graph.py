@@ -7,8 +7,10 @@ Graph model
 -----------
 - nodes are OSM node IDs, edges are consecutive node pairs inside a way;
 - an edge carries its length in metres (haversine on the two node coordinates);
-- ways are undirected for routing: a trip using A->B reuses the B->A route
-  reversed, so a pair is routed once.
+- directed edge metadata carries explicit OSM directional preference
+  (``oneway`` / ``railway:preferred_direction``) and pure geometric Right-Hand
+  Running (RHT) track-side classification (``right`` / ``left`` / ``middle`` /
+  ``single``) per ADR 016.
 
 Snapping
 --------
@@ -20,11 +22,40 @@ at the projection so routed lengths stay accurate. Bands come from
 from __future__ import annotations
 
 import math
+from collections import defaultdict
 from dataclasses import dataclass, field
 
 from pipeline.taspat import SPEED_TAG_KEYS, extract_way_speeds
 
 EARTH_RADIUS_M = 6371008.8
+
+
+def extract_way_direction(way: dict) -> tuple[str | None, str | None]:
+    """Return explicit ``(fwd, bwd)`` direction preference from OSM tags.
+
+    Precedence (ADR 016):
+    1. ``oneway`` = ``yes|1|true`` -> ``('preferred', 'against')``;
+       ``-1`` -> ``('against', 'preferred')``.
+    2. ``railway:preferred_direction`` = ``forward`` -> ``('preferred', 'against')``;
+       ``backward`` -> ``('against', 'preferred')``; ``both`` -> ``('both', 'both')``.
+    3. ``oneway = no`` -> ``('both', 'both')``.
+    4. Absent or unrecognised -> ``(None, None)`` (falls back to geometric RHT).
+    """
+    ow = (way.get("oneway") or "").strip().lower()
+    if ow in ("yes", "1", "true"):
+        return "preferred", "against"
+    if ow == "-1":
+        return "against", "preferred"
+
+    raw_pref = way.get("preferred_direction") or way.get("railway:preferred_direction") or ""
+    pref = raw_pref.strip().lower()
+    if pref == "forward":
+        return "preferred", "against"
+    if pref == "backward":
+        return "against", "preferred"
+    if pref == "both" or ow == "no":
+        return "both", "both"
+    return None, None
 
 
 def haversine_m(a: tuple[float, float], b: tuple[float, float]) -> float:
@@ -147,6 +178,8 @@ class RailGraph:
     way_of_edge: dict[tuple[int, int], int] = field(default_factory=dict)
     service_of_edge: dict[tuple[int, int], str] = field(default_factory=dict)
     maxspeed_of_edge: dict[tuple[int, int], int | float | None] = field(default_factory=dict)
+    preferred_dir_of_edge: dict[tuple[int, int], str] = field(default_factory=dict)
+    rht_side_of_edge: dict[tuple[int, int], str] = field(default_factory=dict)
 
     @classmethod
     def from_ways(cls, ways: list[dict], coords: dict[int, tuple[float, float]]) -> RailGraph:
@@ -159,6 +192,8 @@ class RailGraph:
             else:
                 raw_tags = {k: str(way[k]) for k in SPEED_TAG_KEYS if way.get(k) is not None}
                 _, fwd_speed, bwd_speed, _ = extract_way_speeds(raw_tags)
+
+            fwd_dir, bwd_dir = extract_way_direction(way)
 
             for a, b in zip(nodes, nodes[1:], strict=False):
                 if a not in coords or b not in coords:
@@ -175,7 +210,138 @@ class RailGraph:
                 graph.service_of_edge[(b, a)] = service
                 graph.maxspeed_of_edge[(a, b)] = fwd_speed
                 graph.maxspeed_of_edge[(b, a)] = bwd_speed
+                if fwd_dir is not None:
+                    graph.preferred_dir_of_edge[(a, b)] = fwd_dir
+                if bwd_dir is not None:
+                    graph.preferred_dir_of_edge[(b, a)] = bwd_dir
         return graph
+
+    def classify_rht_sides(
+        self,
+        min_lat_m: float = 2.5,
+        max_lat_m: float = 20.0,
+        max_bearing_deg: float = 20.0,
+    ) -> dict[tuple[int, int], str]:
+        """Pure geometric Right-Hand Running (RHT) side classifier for mainline edges (ADR 016).
+
+        For every directed mainline edge ``(u -> v)``, searches nearby parallel
+        mainline edges from other ways (disjoint endpoints, bearing delta <=
+        ``max_bearing_deg``, perpendicular lateral separation in
+        ``[min_lat_m, max_lat_m]``):
+
+        - parallel mainline on LEFT only  -> ``"right"``  (preferred for Indonesian RHT)
+        - parallel mainline on RIGHT only -> ``"left"``   (oncoming track)
+        - parallel mainlines on BOTH sides -> ``"middle"``
+        - no parallel mainline            -> ``"single"``
+
+        Deterministic, zero I/O. Stores and returns ``self.rht_side_of_edge``.
+        """
+        cos_thresh = math.cos(math.radians(max_bearing_deg))
+        deg_lat_m = EARTH_RADIUS_M * math.pi / 180.0
+
+        undirected: list[tuple[int, int, int]] = []
+        seen_undir: set[tuple[int, int]] = set()
+        for u in sorted(self.adjacency):
+            for edge in self.adjacency[u]:
+                key = (u, edge.b) if u < edge.b else (edge.b, u)
+                if key in seen_undir:
+                    continue
+                if self.service_of_edge.get((u, edge.b)) != "mainline":
+                    continue
+                seen_undir.add(key)
+                undirected.append((key[0], key[1], edge.way_id))
+
+        cell = 0.0005  # ~55 m
+        pad_deg = max(0.00025, (max_lat_m + 5.0) / deg_lat_m)
+        grid: dict[tuple[int, int], list[int]] = defaultdict(list)
+
+        edge_geom: list[tuple[float, float, float, float, int, int, int]] = []
+        for idx, (u, v, wid) in enumerate(undirected):
+            lat1, lon1 = self.coords[u]
+            lat2, lon2 = self.coords[v]
+            edge_geom.append((lat1, lon1, lat2, lon2, u, v, wid))
+            min_i = int(math.floor((min(lat1, lat2) - pad_deg) / cell))
+            max_i = int(math.floor((max(lat1, lat2) + pad_deg) / cell))
+            min_j = int(math.floor((min(lon1, lon2) - pad_deg) / cell))
+            max_j = int(math.floor((max(lon1, lon2) + pad_deg) / cell))
+            for gi in range(min_i, max_i + 1):
+                for gj in range(min_j, max_j + 1):
+                    grid[(gi, gj)].append(idx)
+
+        side_of_edge: dict[tuple[int, int], str] = {}
+        for idx, (lat1, lon1, lat2, lon2, u, v, wid) in enumerate(edge_geom):
+            mlat = 0.5 * (lat1 + lat2)
+            mlon = 0.5 * (lon1 + lon2)
+            deg_lon_m = deg_lat_m * math.cos(math.radians(mlat))
+
+            dx = (lon2 - lon1) * deg_lon_m
+            dy = (lat2 - lat1) * deg_lat_m
+            seg_len = math.hypot(dx, dy)
+            if seg_len < 1e-6:
+                side_of_edge[(u, v)] = "single"
+                side_of_edge[(v, u)] = "single"
+                continue
+
+            tx, ty = dx / seg_len, dy / seg_len
+            nlx, nly = -ty, tx  # 90 deg CCW from tangent (left normal)
+
+            gi = int(math.floor(mlat / cell))
+            gj = int(math.floor(mlon / cell))
+            candidates = grid.get((gi, gj), ())
+
+            has_left = False
+            has_right = False
+            for cidx in candidates:
+                if cidx == idx:
+                    continue
+                clat1, clon1, clat2, clon2, cu, cv, cwid = edge_geom[cidx]
+                if cwid == wid:
+                    continue
+                if cu in (u, v) or cv in (u, v):
+                    continue
+
+                cdx = (clon2 - clon1) * deg_lon_m
+                cdy = (clat2 - clat1) * deg_lat_m
+                clen = math.hypot(cdx, cdy)
+                if clen < 1e-6:
+                    continue
+                ctx, cty = cdx / clen, cdy / clen
+
+                if abs(tx * ctx + ty * cty) < cos_thresh:
+                    continue
+
+                ax = (clon1 - mlon) * deg_lon_m
+                ay = (clat1 - mlat) * deg_lat_m
+                proj_s = (-ax * ctx) + (-ay * cty)
+                if proj_s < -1e-6 or proj_s > clen + 1e-6:
+                    continue
+                proj_s = max(0.0, min(clen, proj_s))
+                px = ax + proj_s * ctx
+                py = ay + proj_s * cty
+                dist = math.hypot(px, py)
+                if dist < min_lat_m or dist > max_lat_m:
+                    continue
+
+                lat_off = px * nlx + py * nly
+                if lat_off > 0:
+                    has_left = True
+                elif lat_off < 0:
+                    has_right = True
+
+            if has_left and not has_right:
+                cls_uv, cls_vu = "right", "left"
+            elif has_right and not has_left:
+                cls_uv, cls_vu = "left", "right"
+            elif has_left and has_right:
+                cls_uv, cls_vu = "middle", "middle"
+            else:
+                cls_uv, cls_vu = "single", "single"
+
+            side_of_edge[(u, v)] = cls_uv
+            side_of_edge[(v, u)] = cls_vu
+
+        self.rht_side_of_edge = side_of_edge
+        return side_of_edge
 
     @property
     def node_count(self) -> int:
@@ -270,6 +436,10 @@ class RailGraph:
         service = self.service_of_edge.get((a, b), "mainline")
         speed_ab = self.maxspeed_of_edge.get((a, b))
         speed_ba = self.maxspeed_of_edge.get((b, a))
+        pref_ab = self.preferred_dir_of_edge.get((a, b))
+        pref_ba = self.preferred_dir_of_edge.get((b, a))
+        side_ab = self.rht_side_of_edge.get((a, b))
+        side_ba = self.rht_side_of_edge.get((b, a))
 
         # Remove the original edge in both directions.
         self.adjacency[a] = [e for e in self.adjacency.get(a, []) if not (e.a == a and e.b == b)]
@@ -290,10 +460,26 @@ class RailGraph:
         self.maxspeed_of_edge[(new_id, b)] = speed_ab
         self.maxspeed_of_edge[(b, new_id)] = speed_ba
         self.maxspeed_of_edge[(new_id, a)] = speed_ba
+        if pref_ab is not None:
+            self.preferred_dir_of_edge[(a, new_id)] = pref_ab
+            self.preferred_dir_of_edge[(new_id, b)] = pref_ab
+        if pref_ba is not None:
+            self.preferred_dir_of_edge[(b, new_id)] = pref_ba
+            self.preferred_dir_of_edge[(new_id, a)] = pref_ba
+        if side_ab is not None:
+            self.rht_side_of_edge[(a, new_id)] = side_ab
+            self.rht_side_of_edge[(new_id, b)] = side_ab
+        if side_ba is not None:
+            self.rht_side_of_edge[(b, new_id)] = side_ba
+            self.rht_side_of_edge[(new_id, a)] = side_ba
         self.way_of_edge.pop((a, b), None)
         self.way_of_edge.pop((b, a), None)
         self.maxspeed_of_edge.pop((a, b), None)
         self.maxspeed_of_edge.pop((b, a), None)
+        self.preferred_dir_of_edge.pop((a, b), None)
+        self.preferred_dir_of_edge.pop((b, a), None)
+        self.rht_side_of_edge.pop((a, b), None)
+        self.rht_side_of_edge.pop((b, a), None)
         return new_id
 
     _synthetic = 0

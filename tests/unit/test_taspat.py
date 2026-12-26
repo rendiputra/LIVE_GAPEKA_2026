@@ -408,3 +408,139 @@ def test_sqlite_segments_speed_profile_invariants():
                 f"{from_s}->{to_s} non-routed segment should have NULL profile"
             )
             assert rev_json is None
+
+
+# --- versioned taspat overrides (ADR 014 amendment, P2) ---------------------
+
+
+def test_taspat_overrides_load_valid_and_real_config(tmp_path):
+    from pipeline import taspat_overrides
+
+    cfg = tmp_path / "taspat_overrides.yaml"
+    cfg.write_text(
+        """# test overrides
+overrides:
+  - way_id: 350355790
+    maxspeed_kmh: 100
+    osm_raw_maxspeed: "30"
+    reason: "OSM v33 forgot to split way"
+    evidence: "https://www.openstreetmap.org/way/350355790/history"
+    decided_by: "human"
+    date: "2026-12-26"
+""",
+        encoding="utf-8",
+    )
+    items = taspat_overrides.load(cfg)
+    assert len(items) == 1
+    assert items[0].way_id == 350355790
+    assert items[0].maxspeed_kmh == 100
+    assert items[0].osm_raw_maxspeed == "30"
+    assert items[0].evidence == "https://www.openstreetmap.org/way/350355790/history"
+
+    # Missing file returns empty list cleanly.
+    assert taspat_overrides.load(tmp_path / "nonexistent.yaml") == []
+
+    # Real tracked config loads cleanly and contains way 350355790 -> 100 km/h.
+    real = taspat_overrides.index(taspat_overrides.load())
+    assert 350355790 in real
+    assert real[350355790].maxspeed_kmh == 100
+    assert real[350355790].decided_by == "human"
+
+
+def test_taspat_overrides_rejects_malformed_and_duplicates(tmp_path):
+    from pipeline import taspat_overrides
+
+    dup = tmp_path / "dup.yaml"
+    dup.write_text(
+        "overrides:\n  - way_id: 10\n    maxspeed_kmh: 80\n  - way_id: 10\n    maxspeed_kmh: 90\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="duplicate"):
+        taspat_overrides.load(dup)
+
+    bad_speed = tmp_path / "bad.yaml"
+    bad_speed.write_text(
+        "overrides:\n  - way_id: 10\n    maxspeed_kmh: 0\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="positive"):
+        taspat_overrides.load(bad_speed)
+
+
+def test_taspat_overrides_apply_to_graph_and_report_missing():
+    from pipeline import taspat_overrides
+    from pipeline.taspat_overrides import TaspatOverride
+
+    coords = {1: pt(0, 0), 2: pt(0, 5), 3: pt(0, 10)}
+    ways = [
+        {"id": 350355790, "nodes": [1, 2], "maxspeed": "30"},
+        {"id": 1180153164, "nodes": [2, 3], "maxspeed": "80"},
+    ]
+    graph = RailGraph.from_ways(ways, coords)
+    assert graph.maxspeed_of_edge[(1, 2)] == 30
+    assert graph.maxspeed_of_edge[(2, 1)] == 30
+
+    overrides = [
+        TaspatOverride(
+            way_id=350355790,
+            maxspeed_kmh=100,
+            osm_raw_maxspeed="30",
+            reason="verified upstream defect",
+            evidence="history",
+            decided_by="human",
+            date="2026-12-26",
+        ),
+        TaspatOverride(
+            way_id=999999999,
+            maxspeed_kmh=120,
+            osm_raw_maxspeed="40",
+            reason="non-existent way",
+            evidence="none",
+            decided_by="human",
+            date="2026-12-26",
+        ),
+    ]
+    applied, missing = taspat_overrides.apply_to_graph(graph, overrides)
+
+    assert len(applied) == 1
+    assert applied[0]["way_id"] == 350355790
+    assert applied[0]["maxspeed_kmh"] == 100
+    assert applied[0]["directed_edges_updated"] == 2
+    assert len(missing) == 1
+    assert missing[0]["way_id"] == 999999999
+    assert "not found" in missing[0]["reason"]
+
+    # Both directions updated; other way untouched.
+    assert graph.maxspeed_of_edge[(1, 2)] == 100
+    assert graph.maxspeed_of_edge[(2, 1)] == 100
+    assert graph.maxspeed_of_edge[(2, 3)] == 80
+    assert all(e.maxspeed_kmh == 100 for e in graph.adjacency[1] if e.way_id == 350355790)
+
+    # Snapping after override inherits the overridden 100 km/h on split edges.
+    snap = graph.snap("MID", pt(0, 2.5), 300, 1000)
+    assert snap.node_id is not None
+    assert graph.maxspeed_of_edge[(1, snap.node_id)] == 100
+    assert graph.maxspeed_of_edge[(snap.node_id, 2)] == 100
+
+
+def test_config_tracking_includes_taspat_overrides_and_changes_hash(tmp_path):
+    from pipeline import config_tracking
+
+    assert "taspat_overrides.yaml" in config_tracking.TRACKED
+    (tmp_path / "geometry.yaml").write_text("snap_accept_m: 300\n", encoding="utf-8")
+    before = config_tracking.config_hash(tmp_path)
+
+    (tmp_path / "taspat_overrides.yaml").write_text(
+        "overrides:\n  - way_id: 350355790\n    maxspeed_kmh: 100\n",
+        encoding="utf-8",
+    )
+    with_override = config_tracking.config_hash(tmp_path)
+    assert with_override != before
+
+    (tmp_path / "taspat_overrides.yaml").write_text(
+        "overrides:\n  - way_id: 350355790\n    maxspeed_kmh: 90\n",
+        encoding="utf-8",
+    )
+    edited = config_tracking.config_hash(tmp_path)
+    assert edited != with_override
+    assert "taspat_overrides.yaml" in config_tracking.manifest(tmp_path)["files"]

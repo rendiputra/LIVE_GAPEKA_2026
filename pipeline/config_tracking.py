@@ -29,6 +29,7 @@ TRACKED = (
     "geometry.yaml",
     "coverage.yaml",
     "rejected_stations.yaml",
+    "taspat_overrides.yaml",
 )
 
 

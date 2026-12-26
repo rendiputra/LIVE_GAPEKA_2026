@@ -16,15 +16,16 @@ Usage:
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from engine.model import MOTION_MODEL_V2, Policy
 from engine.position import _legs
 from engine.profile import TaspatLeg
 from engine.snapshot import load as load_snapshot
-from pipeline import config_tracking, snap_pins
+from pipeline import config_tracking, snap_pins, taspat_overrides
 from pipeline.build_geometry import (
     accepted_coordinates,
     apply_bridges,
@@ -34,6 +35,7 @@ from pipeline.build_geometry import (
     routing_costs,
     shortest_path,
 )
+from pipeline.rail_graph import EARTH_RADIUS_M, RailGraph
 from pipeline.taspat import reverse_speed_profile
 
 DB = Path("data/gapeka.db")
@@ -42,6 +44,7 @@ SEGMENTS_JSON = Path("data/parsed/segments.json")
 UNPARSED_JSON = Path("data/review/taspat_unparsed_tags.json")
 REPORT_JSON = Path("data/review/taspat_coverage_report.json")
 CONFLICTS_JSON = Path("data/review/taspat_conflicts.json")
+ANOMALIES_JSON = Path("data/review/taspat_osm_anomalies.json")
 REPORT_MD = Path("docs/taspat_audit.md")
 
 ROUTED_QUALITIES = ("osm_routed", "osm_routed_reviewed", "osm_suspect")
@@ -94,10 +97,42 @@ def _min_travel_seconds(
     return total_s
 
 
+def _prepare_routed_graph() -> tuple[
+    dict, RailGraph, dict[str, object], dict, list[dict], list[dict]
+]:
+    """Build the exact post-override, post-snap RailGraph used by ``build_geometry.py``."""
+    cfg = load_config()
+    graph = load_graph()
+    graph.bridge_gaps(cfg.get("gap_bridge_m", 0.0))
+    apply_bridges(graph, load_bridges())
+    speed_overrides = taspat_overrides.load()
+    overrides_applied, overrides_missing = taspat_overrides.apply_to_graph(graph, speed_overrides)
+    graph.classify_rht_sides(
+        min_lat_m=float(cfg.get("rht_min_lateral_m", 2.5)),
+        max_lat_m=float(cfg.get("rht_max_lateral_m", 20.0)),
+        max_bearing_deg=float(cfg.get("rht_max_bearing_deg", 20.0)),
+    )
+    coordinates = accepted_coordinates()
+    pins = snap_pins.load()
+    pin_index = snap_pins.index(pins)
+    snaps: dict[str, object] = {}
+    for code, entry in sorted(coordinates.items()):
+        pin = pin_index.get(code)
+        snaps[code] = graph.snap(
+            code,
+            (entry["lat"], entry["lon"]),
+            cfg["snap_accept_m"],
+            cfg["snap_review_m"],
+            pin_way=pin.way_id if pin else None,
+        )
+    return cfg, graph, snaps, pin_index, overrides_applied, overrides_missing
+
+
 def _diagnose_ckp_cbr(
     conn: sqlite3.Connection,
     graph_payload: dict,
     segments_payload: dict,
+    prepared: tuple[dict, RailGraph, dict[str, object], dict, list[dict], list[dict]],
 ) -> dict:
     """Diagnostic dump for CKP -> CBR (KA 376 Commuter Line Walahar)."""
     # 1. KA 376 timetable rows for CKP -> CBR
@@ -149,13 +184,18 @@ def _diagnose_ckp_cbr(
             "gapeka_printed_max_kmh": gapeka_cap_kmh,
         }
 
-    # 2. DB segment row (canonical alphabetical key CBR -> CKP)
+    # 2. DB segment row: prefer exact directed CKP -> CBR (ADR 016), fallback undirected.
     seg_row = conn.execute(
         "SELECT from_station, to_station, length_m, straight_m, detour_ratio,"
         " geometry_quality, source_way_ids, speed_profile_json, speed_profile_rev_json"
-        " FROM segments WHERE (from_station='CBR' AND to_station='CKP')"
-        " OR (from_station='CKP' AND to_station='CBR')"
+        " FROM segments WHERE from_station='CKP' AND to_station='CBR'"
     ).fetchone()
+    if seg_row is None:
+        seg_row = conn.execute(
+            "SELECT from_station, to_station, length_m, straight_m, detour_ratio,"
+            " geometry_quality, source_way_ids, speed_profile_json, speed_profile_rev_json"
+            " FROM segments WHERE from_station='CBR' AND to_station='CKP'"
+        ).fetchone()
     if seg_row is None:
         return {"error": "segment CBR-CKP not found in SQLite", "ka376": ka376_info}
 
@@ -183,25 +223,9 @@ def _diagnose_ckp_cbr(
         ckp_to_cbr_profile = canonical_profile
 
     # 3. Re-walk exact routed path on RailGraph to list every way run and snap info
-    cfg = load_config()
-    graph = load_graph()
-    graph.bridge_gaps(cfg.get("gap_bridge_m", 0.0))
-    apply_bridges(graph, load_bridges())
-    coordinates = accepted_coordinates()
-    pins = snap_pins.load()
-    pin_index = snap_pins.index(pins)
+    cfg, graph, snaps, pin_index, overrides_applied, _overrides_missing = prepared
     ways_by_id = {w["id"]: w for w in graph_payload["ways"]}
-
-    snaps: dict[str, object] = {}
-    for code, entry in sorted(coordinates.items()):
-        pin = pin_index.get(code)
-        snaps[code] = graph.snap(
-            code,
-            (entry["lat"], entry["lon"]),
-            cfg["snap_accept_m"],
-            cfg["snap_review_m"],
-            pin_way=pin.way_id if pin else None,
-        )
+    overrides_by_way = {item["way_id"]: item for item in overrides_applied}
 
     snap_details = {}
     for code in ("CKP", "CBR"):
@@ -221,11 +245,20 @@ def _diagnose_ckp_cbr(
             "snapped_way_maxspeed_kmh": way_meta.get("maxspeed_forward_kmh"),
         }
 
-    # Route CKP -> CBR using the exact same ADR 015 routing costs as build_geometry.py
+    # Route CKP -> CBR using the exact same ADR 015 + ADR 016 routing costs as build_geometry.py
     costs = routing_costs(cfg)
+    sb_pen = float(cfg.get("switchback_penalty_m", 300.0))
+    sb_ang = float(cfg.get("switchback_angle_deg", 120.0))
     na = snaps["CKP"].node_id
     nb = snaps["CBR"].node_id
-    route = shortest_path(graph, na, nb, costs=costs)
+    route = shortest_path(
+        graph,
+        na,
+        nb,
+        costs=costs,
+        switchback_penalty_m=sb_pen,
+        switchback_angle_deg=sb_ang,
+    )
     assert route is not None, "CKP -> CBR should be routable"
     routed_len, path = route
 
@@ -362,19 +395,28 @@ def _diagnose_ckp_cbr(
             "(way 350355790)."
         )
     elif not any_pin and picked_30 and picked_100:
+        way350_runs = [r for r in way_runs if r["way_id"] == 350355790]
+        way350_eff = way350_runs[0]["effective_kmh"] if way350_runs else None
+        ov350 = overrides_by_way.get(350355790)
+        if ov350 is not None:
+            way350_desc = (
+                f"way 350355790, OSM raw maxspeed={ov350['osm_raw_maxspeed']} overridden to "
+                f"{way350_eff} km/h via data/config/taspat_overrides.yaml, "
+                f"{sum(r['length_m'] for r in way350_runs):.1f} m"
+            )
+        else:
+            way350_desc = (
+                f"way 350355790, OSM maxspeed={way350_eff}, "
+                f"{sum(r['length_m'] for r in way350_runs):.1f} m"
+            )
         selection_summary = (
             "Neither CKP nor CBR is pinned in snap_pins.yaml (both snapped to station sidings). "
-            "Shortest-path Dijkstra entered the 100 km/h track (way 1180153164) for "
+            "Under ADR 016 directed Right-Hand Running (RHT), CKP -> CBR exits the east siding on "
+            "way 1180153164 for "
             f"{sum(r['length_m'] for r in way_runs if r['way_id'] == 1180153164):.1f} m, then "
-            "crossed over via way 1272828855 onto the parallel 30 km/h track (way 350355790) for "
-            f"{sum(r['length_m'] for r in way_runs if r['way_id'] == 350355790):.1f} m because "
-            "the 30 km/h alignment is shorter in pure geometric distance"
-            + (
-                f" ({abs(alt_route_info['delta_length_m']):.1f} m shorter than staying on "
-                "the 100 km/h track)."
-                if alt_route_info
-                else "."
-            )
+            "takes forward crossover way 1272828855 onto its right-hand west track "
+            f"({way350_desc}) + way 1180153163 (80 km/h); CBR -> CKP stays on its right-hand east "
+            "track (way 1180153164, 100 km/h)."
         )
     else:
         selection_summary = (
@@ -416,7 +458,9 @@ def _diagnose_ckp_cbr(
     }
 
 
-def build_audit() -> dict:
+def build_audit(
+    prepared: tuple[dict, RailGraph, dict[str, object], dict, list[dict], list[dict]] | None = None,
+) -> dict:
     graph_payload = json.loads(GRAPH_JSON.read_text(encoding="utf-8"))
     segments_payload = json.loads(SEGMENTS_JSON.read_text(encoding="utf-8"))
     unparsed_payload = (
@@ -424,6 +468,9 @@ def build_audit() -> dict:
         if UNPARSED_JSON.exists()
         else {"unparsed_count": 0, "by_reason": {}, "by_tag": {}, "items": []}
     )
+    if prepared is None:
+        prepared = _prepare_routed_graph()
+    _cfg, _graph, _snaps, _pin_index, overrides_applied, overrides_missing = prepared
 
     conn = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
     try:
@@ -531,7 +578,7 @@ def build_audit() -> dict:
             for k, m in sorted(exact_speed_m.items(), key=lambda kv: float(kv[0]))
         ]
 
-        ckp_cbr = _diagnose_ckp_cbr(conn, graph_payload, segments_payload)
+        ckp_cbr = _diagnose_ckp_cbr(conn, graph_payload, segments_payload, prepared)
     finally:
         conn.close()
 
@@ -541,6 +588,8 @@ def build_audit() -> dict:
         "pbf_sha256": graph_payload.get("pbf_sha256"),
         "segments_content_hash": segments_payload.get("content_hash"),
         "config_hash": config_tracking.config_hash(),
+        "taspat_overrides_applied": overrides_applied,
+        "taspat_overrides_missing": overrides_missing,
         "osm_graph_ways": {
             "total_routable_ways": len(ways),
             "ways_with_numeric_maxspeed": ways_with_any_speed,
@@ -572,7 +621,11 @@ def build_audit() -> dict:
     }
 
 
-def render_markdown(report: dict, conflicts_report: dict | None = None) -> str:
+def render_markdown(
+    report: dict,
+    conflicts_report: dict | None = None,
+    anomalies_report: dict | None = None,
+) -> str:
     cov = report["routed_length_coverage"]
     seg = report["segments_overview"]
     osm = report["osm_graph_ways"]
@@ -831,6 +884,78 @@ def render_markdown(report: dict, conflicts_report: dict | None = None) -> str:
                 f"{row['max_excess_s']:.1f} | {min_osm} | {gap_max} | {cx} | {sd} | {trains} |"
             )
 
+        lines.extend(
+            [
+                "",
+                "### Applied `taspat_overrides.yaml` Decisions",
+                "",
+            ]
+        )
+        overrides_applied = report.get("taspat_overrides_applied") or []
+        if overrides_applied:
+            lines.extend(
+                [
+                    "| OSM Way ID | OSM raw | Override (km/h) "
+                    "| Edges updated | Decided by | Date |",
+                    "|---:|---|---:|---:|---|---|",
+                ]
+            )
+            for ov in overrides_applied:
+                lines.append(
+                    f"| `{ov['way_id']}` | `{ov['osm_raw_maxspeed']}` | "
+                    f"{ov['maxspeed_kmh']} | {ov['directed_edges_updated']} | "
+                    f"`{ov['decided_by']}` | {ov['date']} |"
+                )
+        else:
+            lines.append("None.")
+
+    if anomalies_report is not None:
+        asum = anomalies_report["summary"]
+        lines.extend(
+            [
+                "",
+                "## 6. Java-Wide Asymmetric Double-Track OSM Anomaly Scan (Report Only)",
+                "",
+                "Full candidate dump: `data/review/taspat_osm_anomalies.json` "
+                "(opposing right-hand double-track corridors where parallel track "
+                f"`maxspeed` differs by >= {asum['min_delta_kmh']:.0f} km/h AND triggers "
+                "`taspat_conflict = true`; **nothing is auto-overridden**).",
+                "",
+                "| Metric | Value |",
+                "|---|---:|",
+                "| Double-track conflict corridors scanned | "
+                f"{asum['double_track_conflict_corridors_scanned']} |",
+                "| Way-level asymmetric candidates (>= 40 km/h delta) | "
+                f"{asum['way_anomaly_candidates']} |",
+                f"| Unique candidate OSM ways | {asum['unique_candidate_way_ids']} |",
+                f"| Affected conflict legs across candidates | {asum['affected_conflict_legs']} |",
+                "",
+            ]
+        )
+        candidates = anomalies_report.get("candidates") or []
+        if candidates:
+            lines.extend(
+                [
+                    "| Corridor (`from -> to`) | OSM Way ID | Service | Way `maxspeed` "
+                    "| Parallel `maxspeed` | Delta | Used length (m) | Conflict legs "
+                    "| Sample trains |",
+                    "|---|---:|---|---:|---:|---:|---:|---:|---|",
+                ]
+            )
+            for row in candidates:
+                trains = ", ".join(row["sample_trains"])
+                lines.append(
+                    f"| `{row['segment_pair']}` | `{row['way_id']}` | `{row['service']}` | "
+                    f"{row['maxspeed_kmh']:.0f} | {row['parallel_maxspeed_kmh']:.0f} | "
+                    f"+{row['delta_kmh']:.0f} | {row['used_length_m']:,.1f} | "
+                    f"{row['conflict_legs_count']} | {trains} |"
+                )
+        else:
+            lines.append(
+                "No remaining unresolved double-track corridors meet the "
+                ">= 40 km/h parallel-track mismatch + `taspat_conflict = true` criteria."
+            )
+
     lines.append("")
     return "\n".join(lines)
 
@@ -845,9 +970,7 @@ def build_conflict_audit(segments_payload: dict) -> dict:
     )
     seg_meta: dict[tuple[str, str], dict] = {}
     for seg in segments_payload["segments"]:
-        pair = (seg["from_code"], seg["to_code"])
-        seg_meta[pair] = seg
-        seg_meta[(seg["to_code"], seg["from_code"])] = seg
+        seg_meta[(seg["from_code"], seg["to_code"])] = seg
 
     total_legs = 0
     feasible_legs = 0
@@ -885,7 +1008,7 @@ def build_conflict_audit(segments_payload: dict) -> dict:
             for s0, s1, fc, tc in seg_spans:
                 if s1 <= leg.s_i + 1e-6 or s0 >= leg.s_j - 1e-6:
                     continue
-                meta = seg_meta.get((fc, tc))
+                meta = seg_meta.get((fc, tc)) or seg_meta.get((tc, fc))
                 if meta:
                     canonical = f"{meta['from_code']}->{meta['to_code']}"
                     if canonical not in crossed:
@@ -1004,10 +1127,264 @@ def build_conflict_audit(segments_payload: dict) -> dict:
     }
 
 
+def build_asymmetric_anomalies(
+    graph_payload: dict,
+    segments_payload: dict,
+    conflicts_report: dict,
+    prepared: tuple[dict, RailGraph, dict[str, object], dict, list[dict], list[dict]],
+    min_delta_kmh: float = 40.0,
+) -> dict:
+    """Scan Java-wide double-track corridors for >=40 km/h opposing maxspeed mismatches.
+
+    Report only — never auto-overrides any OSM tag. Checks every double-track
+    corridor where opposing right-hand tracks have distinct physical geometry,
+    at least one leg triggers ``taspat_conflict = true``, and a traversed way
+    along the conflicting direction is >= ``min_delta_kmh`` slower than its
+    parallel opposing mainline track.
+    """
+    cfg, graph, snaps, _pin_index, _overrides_applied, _overrides_missing = prepared
+    ways_by_id = {w["id"]: w for w in graph_payload["ways"]}
+    seg_by_pair: dict[tuple[str, str], dict] = {
+        (s["from_code"], s["to_code"]): s for s in segments_payload["segments"]
+    }
+
+    # Group conflict legs by every directed segment crossed.
+    conflicts_by_seg: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for item in conflicts_report["conflicts"]:
+        for seg_str in item.get("segments_crossed") or []:
+            if "->" not in seg_str:
+                continue
+            fc, tc = seg_str.split("->", 1)
+            conflicts_by_seg[(fc, tc)].append(item)
+
+    # Spatial grid over all undirected mainline edges (way_id != 0) for parallel track lookup.
+    min_lat_m = float(cfg.get("rht_min_lateral_m", 2.5))
+    max_lat_m = float(cfg.get("rht_max_lateral_m", 20.0))
+    max_bearing_deg = float(cfg.get("rht_max_bearing_deg", 20.0))
+    cos_thresh = math.cos(math.radians(max_bearing_deg))
+    deg_lat_m = EARTH_RADIUS_M * math.pi / 180.0
+    cell = 0.0005
+    pad_deg = max(0.00025, (max_lat_m + 5.0) / deg_lat_m)
+
+    mainline_edges: list[tuple[float, float, float, float, int, int, int]] = []
+    seen_undir: set[tuple[int, int]] = set()
+    grid: dict[tuple[int, int], list[int]] = defaultdict(list)
+    for u in sorted(graph.adjacency):
+        for edge in graph.adjacency[u]:
+            if edge.way_id == 0:
+                continue
+            if graph.service_of_edge.get((u, edge.b)) != "mainline":
+                continue
+            key = (u, edge.b) if u < edge.b else (edge.b, u)
+            if key in seen_undir:
+                continue
+            seen_undir.add(key)
+            lat1, lon1 = graph.coords[key[0]]
+            lat2, lon2 = graph.coords[key[1]]
+            idx = len(mainline_edges)
+            mainline_edges.append((lat1, lon1, lat2, lon2, key[0], key[1], edge.way_id))
+            min_i = int(math.floor((min(lat1, lat2) - pad_deg) / cell))
+            max_i = int(math.floor((max(lat1, lat2) + pad_deg) / cell))
+            min_j = int(math.floor((min(lon1, lon2) - pad_deg) / cell))
+            max_j = int(math.floor((max(lon1, lon2) + pad_deg) / cell))
+            for gi in range(min_i, max_i + 1):
+                for gj in range(min_j, max_j + 1):
+                    grid[(gi, gj)].append(idx)
+
+    costs = routing_costs(cfg)
+    sb_pen = float(cfg.get("switchback_penalty_m", 300.0))
+    sb_ang = float(cfg.get("switchback_angle_deg", 120.0))
+
+    corridors_scanned = 0
+    candidates: list[dict] = []
+    affected_conflict_ids: set[tuple[str, int, int]] = set()
+
+    for (fc, tc), seg_conflicts in sorted(conflicts_by_seg.items()):
+        seg = seg_by_pair.get((fc, tc))
+        opp = seg_by_pair.get((tc, fc))
+        if not seg or not opp:
+            continue
+        if seg.get("quality") not in ROUTED_QUALITIES or opp.get("quality") not in ROUTED_QUALITIES:
+            continue
+        coords_fwd = (seg.get("geometry") or {}).get("coordinates") or []
+        coords_opp = (opp.get("geometry") or {}).get("coordinates") or []
+        if not coords_fwd or not coords_opp or coords_fwd == list(reversed(coords_opp)):
+            continue
+
+        snap_a, snap_b = snaps.get(fc), snaps.get(tc)
+        if not snap_a or not snap_b or snap_a.node_id is None or snap_b.node_id is None:
+            continue
+        route = shortest_path(
+            graph,
+            snap_a.node_id,
+            snap_b.node_id,
+            costs=costs,
+            switchback_penalty_m=sb_pen,
+            switchback_angle_deg=sb_ang,
+        )
+        if route is None:
+            continue
+        corridors_scanned += 1
+        _rlen, path = route
+        opp_way_ids = set(opp.get("source_way_ids") or [])
+
+        way_stats: dict[int, dict] = {}
+        for u, v in zip(path, path[1:], strict=False):
+            wid = graph.way_of_edge.get((u, v), 0)
+            if wid == 0:
+                continue
+            elen = graph.edge_length(u, v)
+            spd = graph.maxspeed_of_edge.get((u, v))
+            svc = graph.service_of_edge.get((u, v), "mainline")
+            st = way_stats.get(wid)
+            if st is None:
+                wmeta = ways_by_id.get(wid, {})
+                st = {
+                    "way_id": wid,
+                    "way_name": wmeta.get("name"),
+                    "service": svc,
+                    "osm_raw_maxspeed": wmeta.get("maxspeed"),
+                    "maxspeed_kmh": float(spd) if spd is not None else None,
+                    "used_length_m": 0.0,
+                    "matched_parallel_length_m": 0.0,
+                    "parallel_way_ids": set(),
+                    "parallel_speeds": set(),
+                    "on_opposing_routed_segment": False,
+                }
+                way_stats[wid] = st
+            st["used_length_m"] += elen
+            if spd is None:
+                continue
+            spd_f = float(spd)
+            if st["maxspeed_kmh"] is None or spd_f < st["maxspeed_kmh"]:
+                st["maxspeed_kmh"] = spd_f
+
+            lat1, lon1 = graph.coords[u]
+            lat2, lon2 = graph.coords[v]
+            mlat = 0.5 * (lat1 + lat2)
+            mlon = 0.5 * (lon1 + lon2)
+            deg_lon_m = deg_lat_m * math.cos(math.radians(mlat))
+            dx = (lon2 - lon1) * deg_lon_m
+            dy = (lat2 - lat1) * deg_lat_m
+            seg_len = math.hypot(dx, dy)
+            if seg_len < 1e-6:
+                continue
+            tx, ty = dx / seg_len, dy / seg_len
+
+            gi = int(math.floor(mlat / cell))
+            gj = int(math.floor(mlon / cell))
+            opp_matches: list[tuple[int, float, bool]] = []
+            for cidx in grid.get((gi, gj), ()):
+                clat1, clon1, clat2, clon2, cu, cv, cwid = mainline_edges[cidx]
+                if cwid == wid or cu in (u, v) or cv in (u, v):
+                    continue
+                cdx = (clon2 - clon1) * deg_lon_m
+                cdy = (clat2 - clat1) * deg_lat_m
+                clen = math.hypot(cdx, cdy)
+                if clen < 1e-6:
+                    continue
+                ctx, cty = cdx / clen, cdy / clen
+                dot = tx * ctx + ty * cty
+                if abs(dot) < cos_thresh:
+                    continue
+                ax = (clon1 - mlon) * deg_lon_m
+                ay = (clat1 - mlat) * deg_lat_m
+                proj_s = (-ax * ctx) + (-ay * cty)
+                if proj_s < -1e-6 or proj_s > clen + 1e-6:
+                    continue
+                proj_s = max(0.0, min(clen, proj_s))
+                px = ax + proj_s * ctx
+                py = ay + proj_s * cty
+                dist = math.hypot(px, py)
+                if dist < min_lat_m or dist > max_lat_m:
+                    continue
+                # Opposing direction along parallel edge (cu -> cv when dot < 0, else cv -> cu).
+                opp_edge = (cu, cv) if dot < 0 else (cv, cu)
+                opp_spd = graph.maxspeed_of_edge.get(opp_edge)
+                if opp_spd is None:
+                    continue
+                opp_matches.append((cwid, float(opp_spd), cwid in opp_way_ids))
+
+            # Prefer parallel ways actually traversed by the opposing routed segment (B -> A).
+            preferred = [m for m in opp_matches if m[2]] or opp_matches
+            qualifying = [m for m in preferred if m[1] - spd_f >= min_delta_kmh]
+            if qualifying:
+                st["matched_parallel_length_m"] += elen
+                for cwid, opp_spd, in_opp in qualifying:
+                    st["parallel_way_ids"].add(cwid)
+                    st["parallel_speeds"].add(opp_spd)
+                    if in_opp:
+                        st["on_opposing_routed_segment"] = True
+
+        res_counts = Counter(c["resolution"] for c in seg_conflicts)
+        gapeka_caps = [c["gapeka_max_kmh"] for c in seg_conflicts if c["gapeka_max_kmh"]]
+        sample_trains: list[str] = []
+        for c in seg_conflicts:
+            if c["train_no"] not in sample_trains and len(sample_trains) < 5:
+                sample_trains.append(c["train_no"])
+
+        for st in way_stats.values():
+            if st["matched_parallel_length_m"] <= 0 or st["maxspeed_kmh"] is None:
+                continue
+            par_max = max(st["parallel_speeds"])
+            for c in seg_conflicts:
+                affected_conflict_ids.add((c["trip_id"], c["seq_from"], c["seq_to"]))
+            candidates.append(
+                {
+                    "segment_pair": f"{fc}->{tc}",
+                    "opposing_pair": f"{tc}->{fc}",
+                    "way_id": st["way_id"],
+                    "way_name": st["way_name"],
+                    "service": st["service"],
+                    "osm_raw_maxspeed": st["osm_raw_maxspeed"],
+                    "maxspeed_kmh": st["maxspeed_kmh"],
+                    "parallel_way_ids": sorted(st["parallel_way_ids"]),
+                    "parallel_maxspeed_kmh": par_max,
+                    "parallel_speeds_kmh": sorted(st["parallel_speeds"]),
+                    "delta_kmh": round(par_max - st["maxspeed_kmh"], 1),
+                    "used_length_m": round(st["used_length_m"], 1),
+                    "matched_parallel_length_m": round(st["matched_parallel_length_m"], 1),
+                    "on_opposing_routed_segment": st["on_opposing_routed_segment"],
+                    "conflict_legs_count": len(seg_conflicts),
+                    "by_resolution": dict(sorted(res_counts.items())),
+                    "gapeka_max_kmh": max(gapeka_caps) if gapeka_caps else None,
+                    "sample_trains": sample_trains,
+                    "osm_history_url": f"https://www.openstreetmap.org/way/{st['way_id']}/history",
+                }
+            )
+
+    candidates.sort(
+        key=lambda r: (
+            -r["conflict_legs_count"],
+            -r["delta_kmh"],
+            -r["used_length_m"],
+            r["segment_pair"],
+            r["way_id"],
+        )
+    )
+    return {
+        "config_hash": config_tracking.config_hash(),
+        "segments_content_hash": segments_payload.get("content_hash"),
+        "summary": {
+            "min_delta_kmh": min_delta_kmh,
+            "double_track_conflict_corridors_scanned": corridors_scanned,
+            "way_anomaly_candidates": len(candidates),
+            "unique_candidate_way_ids": len({c["way_id"] for c in candidates}),
+            "affected_conflict_legs": len(affected_conflict_ids),
+        },
+        "candidates": candidates,
+    }
+
+
 def main() -> int:
-    report = build_audit()
+    prepared = _prepare_routed_graph()
+    graph_payload = json.loads(GRAPH_JSON.read_text(encoding="utf-8"))
     segments_payload = json.loads(SEGMENTS_JSON.read_text(encoding="utf-8"))
+    report = build_audit(prepared=prepared)
     conflicts_report = build_conflict_audit(segments_payload)
+    anomalies_report = build_asymmetric_anomalies(
+        graph_payload, segments_payload, conflicts_report, prepared=prepared
+    )
 
     REPORT_JSON.parent.mkdir(parents=True, exist_ok=True)
     REPORT_JSON.write_text(
@@ -1018,12 +1395,19 @@ def main() -> int:
         json.dumps(conflicts_report, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
+    ANOMALIES_JSON.write_text(
+        json.dumps(anomalies_report, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
     REPORT_MD.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_MD.write_text(render_markdown(report, conflicts_report), encoding="utf-8")
+    REPORT_MD.write_text(
+        render_markdown(report, conflicts_report, anomalies_report), encoding="utf-8"
+    )
 
     cov = report["routed_length_coverage"]
     csum = conflicts_report["summary"]
-    print(f"wrote {REPORT_JSON}, {CONFLICTS_JSON}, and {REPORT_MD}")
+    asum = anomalies_report["summary"]
+    print(f"wrote {REPORT_JSON}, {CONFLICTS_JSON}, {ANOMALIES_JSON}, and {REPORT_MD}")
     print(
         f"routed: {cov['total_routed_km']:.2f} km | "
         f"with maxspeed: {cov['with_maxspeed_km']:.2f} km ({cov['with_maxspeed_pct']:.2f}%) | "
@@ -1033,6 +1417,11 @@ def main() -> int:
         f"conflicts: {csum['conflict_legs']}/{csum['total_legs_evaluated']} legs "
         f"({csum['conflict_pct']:.2f}%), {csum['unique_conflict_leg_pairs']} unique pairs, "
         f"crossover/siding: {csum['conflicts_with_crossover_or_siding']}"
+    )
+    print(
+        f"asymmetric_osm_anomalies: {asum['way_anomaly_candidates']} candidate(s) "
+        f"across {asum['unique_candidate_way_ids']} unique way(s), "
+        f"affecting {asum['affected_conflict_legs']} conflict leg(s)"
     )
     return 0
 
