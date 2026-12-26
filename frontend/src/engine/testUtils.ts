@@ -9,6 +9,7 @@ import {
   DEFAULT_POLICY,
   type Policy,
   type SegmentGeom,
+  type SpeedProfileEntry,
   type Station,
   type StopType,
   type Trip,
@@ -22,6 +23,8 @@ export function segmentGeom(input: {
   lengthM: number;
   coordinates: readonly Coordinate[];
   quality?: string;
+  speedProfile?: readonly SpeedProfileEntry[] | null;
+  speedProfileRev?: readonly SpeedProfileEntry[] | null;
 }): SegmentGeom {
   return {
     fromCode: input.fromCode,
@@ -30,6 +33,8 @@ export function segmentGeom(input: {
     quality: input.quality ?? "osm_routed",
     coordinates: input.coordinates,
     cumulativeM: cumulativeDistances(input.coordinates),
+    speedProfile: input.speedProfile ?? null,
+    speedProfileRev: input.speedProfileRev ?? null,
   };
 }
 
@@ -43,6 +48,7 @@ export function waypoint(input: {
   departDayOffset?: number;
   sM: number;
   bypassed?: boolean;
+  maxSpeedKmh?: number | null;
 }): Waypoint {
   return {
     seq: input.seq ?? 0,
@@ -54,6 +60,7 @@ export function waypoint(input: {
     departDayOffset: input.departDayOffset ?? 0,
     sM: input.sM,
     bypassed: input.bypassed ?? false,
+    maxSpeedKmh: input.maxSpeedKmh ?? null,
   };
 }
 
@@ -166,6 +173,10 @@ export interface ParityFrame {
   readonly current_leg_index?: number | null;
   readonly eta_s?: number | null;
   readonly progress?: number | null;
+  /** ADR 014 v2 fields. */
+  readonly motion_model?: string | null;
+  readonly track_speed_limit_kmh?: number | null;
+  readonly taspat_conflict?: boolean | null;
 }
 
 export interface ParityFixture {
@@ -178,11 +189,11 @@ export interface ParityFixture {
   readonly frames: readonly ParityFrame[];
 }
 
-/** Read `engine/parity_frames.json` (repo root, gitignored, `make parity`). */
+/** Read `engine/parity_frames_v2.json` (ADR 014 v2 fixture from `make parity`). */
 export async function readParityFixture(): Promise<ParityFixture> {
   const { readFile } = await import("node:fs/promises");
   const { join } = await import("node:path");
-  const path = join(process.cwd(), "..", "engine", "parity_frames.json");
+  const path = join(process.cwd(), "..", "engine", "parity_frames_v2.json");
   try {
     return JSON.parse(await readFile(path, "utf8")) as ParityFixture;
   } catch (error) {

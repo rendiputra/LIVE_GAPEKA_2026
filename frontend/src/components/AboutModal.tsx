@@ -204,9 +204,10 @@ export function AboutModal(props: AboutModalProps): React.ReactElement | null {
           </section>
 
           <p className="rounded-xl bg-neutral-50 px-3 py-2 text-[13px] text-neutral-600">
-            Model gerak <code className="font-mono text-[12px]">trapezoid_v1</code> adalah asumsi
-            rekayasa, bukan data Gapeka: fase percepatan hanya di stasiun berhenti,
-            dan kereta mencapai tepat Waktu Datang yang tercetak.
+            Model gerak <code className="font-mono text-[12px]">trapezoid_taspat_v2</code> adalah
+            asumsi rekayasa yang memadukan batas kecepatan jadwal Gapeka dan metadata trek OSM,
+            bukan telemetri aktual: fase berhenti hanya di stasiun berhenti, dan kereta mencapai
+            tepat Waktu Datang yang tercetak.
           </p>
         </div>
       </div>

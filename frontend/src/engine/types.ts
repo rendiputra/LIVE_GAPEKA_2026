@@ -6,7 +6,13 @@
  * these and nothing else.
  */
 
-export const MOTION_MODEL = "trapezoid_v1" as const;
+export const MOTION_MODEL_V1 = "trapezoid_v1" as const;
+export const MOTION_MODEL_V2 = "trapezoid_taspat_v2" as const;
+export const MOTION_MODEL = MOTION_MODEL_V2;
+export type MotionModel = typeof MOTION_MODEL_V1 | typeof MOTION_MODEL_V2;
+
+export const DEFAULT_ACCEL_MPS2 = 0.5;
+export const DEFAULT_DECEL_MPS2 = 0.6;
 
 /** Every Java station is WIB; the engine never reads a system time zone. */
 export const WIB_OFFSET_S = 7 * 3600;
@@ -34,7 +40,10 @@ export interface Policy {
   readonly show_fakultatif: boolean;
   readonly enforce_effective_from: boolean;
   readonly geometry_policy: GeometryPolicy;
+  readonly motion_model?: MotionModel;
   readonly accel_time_s: number;
+  readonly accel_mps2?: number;
+  readonly decel_mps2?: number;
   readonly origin_lead_s: number;
   readonly terminal_linger_s: number;
   readonly max_day_offset: number;
@@ -46,7 +55,10 @@ export const DEFAULT_POLICY: Policy = {
   show_fakultatif: false,
   enforce_effective_from: false,
   geometry_policy: "complete_and_estimated",
+  motion_model: MOTION_MODEL_V2,
   accel_time_s: 60,
+  accel_mps2: DEFAULT_ACCEL_MPS2,
+  decel_mps2: DEFAULT_DECEL_MPS2,
   origin_lead_s: 0,
   terminal_linger_s: 0,
   max_day_offset: 2,
@@ -65,12 +77,17 @@ export interface Waypoint {
   /** cumulative distance along the trip polyline */
   readonly sM: number;
   readonly bypassed: boolean;
+  /** Printed Gapeka Kecepatan Maksimum (km/h) departing this row, or null when unconstrained. */
+  readonly maxSpeedKmh?: number | null;
 }
 
 export interface Coordinate {
   readonly lat: number;
   readonly lon: number;
 }
+
+/** Compressed speed-profile interval: `[end_s_m, maxspeed_kmh_or_null]`. */
+export type SpeedProfileEntry = readonly [number, number | null];
 
 /** A routed segment with cumulative distances for fast point lookup. */
 export interface SegmentGeom {
@@ -81,6 +98,10 @@ export interface SegmentGeom {
   /** oriented from -> to */
   readonly coordinates: readonly Coordinate[];
   readonly cumulativeM: readonly number[];
+  /** Oriented speed profile along fromCode -> toCode, or null when unavailable. */
+  readonly speedProfile?: readonly SpeedProfileEntry[] | null;
+  /** Optional explicit reverse profile (present on canonical segment only when asymmetric). */
+  readonly speedProfileRev?: readonly SpeedProfileEntry[] | null;
 }
 
 /** A trip ready for position estimation. */
@@ -160,7 +181,11 @@ export interface TrainPosition {
   readonly hasBypassedWaypoints: boolean;
   readonly hasStraightLineSegment: boolean;
   readonly serviceClass: ServiceClass;
-  readonly motionModel: typeof MOTION_MODEL;
+  readonly motionModel: MotionModel;
+  /** Active raw effective speed cap (min(Gapeka, OSM)) at current sM, or null. */
+  readonly trackSpeedLimitKmh: number | null;
+  /** True when the active running leg required floor relaxation or v1 fallback. */
+  readonly taspatConflict: boolean;
   /** Bug A: service-date-relative fields the panel must use. */
   readonly serviceDate: string;
   readonly elapsedS: number;

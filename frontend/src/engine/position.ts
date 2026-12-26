@@ -15,14 +15,28 @@
  * (see `queries.ts`) and is applied by the UI.
  */
 import { bearing, pointAt } from "./geometry";
-import { buildLeg, distanceAt, type Leg, speedAt } from "./profile";
+import {
+  buildLeg,
+  buildTaspatLeg,
+  capAtS,
+  distanceAt,
+  isTaspatLeg,
+  type Leg,
+  speedAt,
+  type SpeedZone,
+  type TaspatLeg,
+} from "./profile";
 import { addDays, formatSod, wibFromEpochMs } from "./time";
 import {
   arriveAbs,
+  DEFAULT_ACCEL_MPS2,
+  DEFAULT_DECEL_MPS2,
   departAbs,
   isShownByClass,
   isVisible,
-  MOTION_MODEL,
+  MOTION_MODEL_V1,
+  MOTION_MODEL_V2,
+  type MotionModel,
   type Policy,
   SECONDS_PER_DAY,
   type ScheduleSnapshot,
@@ -35,10 +49,21 @@ import {
   type Waypoint,
 } from "./types";
 
-interface TimedLeg {
-  readonly leg: Leg;
+export interface TimedLeg {
+  readonly leg: Leg | TaspatLeg;
   readonly from: Waypoint;
   readonly to: Waypoint;
+}
+
+/**
+ * Pure O(1) memoization cache keyed by Trip object identity (WeakMap) ->
+ * kinematic policy key. Eliminates binary search on repeated animation ticks
+ * without leaking memory or mutating Trip.
+ */
+const LEG_CACHE = new WeakMap<Trip, Map<string, readonly TimedLeg[]>>();
+
+function resolveMotionModel(policy: Policy): MotionModel {
+  return policy.motion_model === MOTION_MODEL_V1 ? MOTION_MODEL_V1 : MOTION_MODEL_V2;
 }
 
 /** Waypoints with both a usable arrival and departure, in order. */
@@ -48,27 +73,108 @@ function timedWaypoints(trip: Trip): Waypoint[] {
   );
 }
 
+/** Assemble `SpeedZone` spans covering `[sI, sJ]` from trip segments and waypoints. */
+function legZones(trip: Trip, sI: number, sJ: number): SpeedZone[] {
+  const zones: SpeedZone[] = [];
+  let offset = 0;
+
+  for (let idx = 0; idx < trip.segments.length; idx += 1) {
+    const segment = trip.segments[idx]!;
+    const segStart = offset;
+    const segEnd = offset + segment.lengthM;
+    offset = segEnd;
+
+    if (segEnd <= sI + 1e-6) continue;
+    if (segStart >= sJ - 1e-6) break;
+
+    const gapekaKmh =
+      idx < trip.waypoints.length ? (trip.waypoints[idx]!.maxSpeedKmh ?? null) : null;
+    const clipLo = Math.max(0, sI - segStart);
+    const clipHi = Math.min(segment.lengthM, sJ - segStart);
+    if (clipHi <= clipLo) continue;
+
+    const profile = segment.speedProfile;
+    if (!profile || profile.length === 0) {
+      zones.push({ lengthM: clipHi - clipLo, osmKmh: null, gapekaKmh });
+      continue;
+    }
+
+    let prevS = 0;
+    const lastP = profile.length - 1;
+    for (let pIdx = 0; pIdx < profile.length; pIdx += 1) {
+      const [endS, osmKmh] = profile[pIdx]!;
+      const spanEnd = pIdx === lastP ? segment.lengthM : endS;
+      const lo = Math.max(prevS, clipLo);
+      const hi = Math.min(spanEnd, clipHi);
+      if (hi > lo) {
+        zones.push({ lengthM: hi - lo, osmKmh, gapekaKmh });
+      }
+      prevS = spanEnd;
+    }
+  }
+
+  if (zones.length === 0) {
+    zones.push({ lengthM: Math.max(0, sJ - sI), osmKmh: null, gapekaKmh: null });
+  }
+  return zones;
+}
+
 /**
- * All timed legs for a trip. A `stop` end gets an ease phase, a `pass` end does
- * not (ADR 004).
+ * All timed legs for a trip, cached per `(trip, kinematic policy)`.
+ * A `stop` end gets an ease phase (`v = 0`); a `pass` end stays continuous.
  */
-export function buildLegs(trip: Trip, policy: Policy): TimedLeg[] {
+export function buildLegs(trip: Trip, policy: Policy): readonly TimedLeg[] {
+  const model = resolveMotionModel(policy);
+  const accelMps2 = policy.accel_mps2 ?? DEFAULT_ACCEL_MPS2;
+  const decelMps2 = policy.decel_mps2 ?? DEFAULT_DECEL_MPS2;
+  const cacheKey = `${model}|${policy.accel_time_s}|${accelMps2}|${decelMps2}`;
+
+  let byPolicy = LEG_CACHE.get(trip);
+  const cached = byPolicy?.get(cacheKey);
+  if (cached !== undefined) return cached;
+
   const timed = timedWaypoints(trip);
   const legs: TimedLeg[] = [];
+  const useV1 = model === MOTION_MODEL_V1;
+
   for (let index = 0; index < timed.length - 1; index += 1) {
     const from = timed[index]!;
     const to = timed[index + 1]!;
-    const leg = buildLeg({
-      tI: departAbs(from)!,
-      tJ: arriveAbs(to)!,
-      sI: from.sM,
-      sJ: to.sM,
-      easeStart: from.stopType === "stop",
-      easeEnd: to.stopType === "stop",
-      accelTimeS: policy.accel_time_s,
-    });
+    const tI = departAbs(from)!;
+    const tJ = arriveAbs(to)!;
+    const easeStart = from.stopType === "stop";
+    const easeEnd = to.stopType === "stop";
+
+    const leg: Leg | TaspatLeg | null = useV1
+      ? buildLeg({
+          tI,
+          tJ,
+          sI: from.sM,
+          sJ: to.sM,
+          easeStart,
+          easeEnd,
+          accelTimeS: policy.accel_time_s,
+        })
+      : buildTaspatLeg({
+          tI,
+          tJ,
+          sI: from.sM,
+          sJ: to.sM,
+          easeStart,
+          easeEnd,
+          zones: legZones(trip, from.sM, to.sM),
+          accelMps2,
+          decelMps2,
+          accelTimeS: policy.accel_time_s,
+        });
     if (leg !== null) legs.push({ leg, from, to });
   }
+
+  if (byPolicy === undefined) {
+    byPolicy = new Map();
+    LEG_CACHE.set(trip, byPolicy);
+  }
+  byPolicy.set(cacheKey, legs);
   return legs;
 }
 
@@ -136,6 +242,9 @@ function make(
   legIndex = 0,
   serviceDate = "",
   elapsedS = 0,
+  motionModel: MotionModel = MOTION_MODEL_V2,
+  trackSpeedLimitKmh: number | null = null,
+  taspatConflict = false,
 ): TrainPosition {
   const point = pointOnTrip(trip, sM);
   const stop = nextStop(trip, sM);
@@ -162,7 +271,9 @@ function make(
     hasBypassedWaypoints: trip.hasBypassedWaypoints,
     hasStraightLineSegment: trip.hasStraightLineSegment,
     serviceClass: trip.serviceClass,
-    motionModel: MOTION_MODEL,
+    motionModel,
+    trackSpeedLimitKmh,
+    taspatConflict,
     serviceDate,
     elapsedS,
     currentLegIndex: legIndex,
@@ -190,24 +301,90 @@ function positionFor(
   policy: Policy,
   serviceDate = "",
 ): TrainPosition | null {
+  const model = resolveMotionModel(policy);
   // Dwell at a station, or running along a leg.
   for (let index = 0; index < legs.length; index += 1) {
     const { leg, from, to } = legs[index]!;
     const arriveA = arriveAbs(from);
     const departA = departAbs(from);
     if (arriveA !== null && departA !== null && arriveA <= elapsed && elapsed < departA) {
-      return make(trip, from.sM, STATUS_AT_STATION, 0, from, to, index, serviceDate, elapsed);
+      return make(
+        trip,
+        from.sM,
+        STATUS_AT_STATION,
+        0,
+        from,
+        to,
+        index,
+        serviceDate,
+        elapsed,
+        model,
+      );
     }
     if (leg.tI <= elapsed && elapsed <= leg.tJ) {
-      if (elapsed <= leg.tI) return make(trip, leg.sI, STATUS_AT_STATION, 0, from, to, index, serviceDate, elapsed);
-      if (elapsed >= leg.tJ) return make(trip, leg.sJ, STATUS_AT_STATION, 0, from, to, index, serviceDate, elapsed);
-      return make(trip, distanceAt(leg, elapsed), STATUS_RUNNING, speedAt(leg, elapsed), from, to, index, serviceDate, elapsed);
+      if (elapsed <= leg.tI) {
+        return make(
+          trip,
+          leg.sI,
+          STATUS_AT_STATION,
+          0,
+          from,
+          to,
+          index,
+          serviceDate,
+          elapsed,
+          model,
+        );
+      }
+      if (elapsed >= leg.tJ) {
+        return make(
+          trip,
+          leg.sJ,
+          STATUS_AT_STATION,
+          0,
+          from,
+          to,
+          index,
+          serviceDate,
+          elapsed,
+          model,
+        );
+      }
+      const s = distanceAt(leg, elapsed);
+      const v = speedAt(leg, elapsed);
+      const trackCap = capAtS(leg, s);
+      const conflict = isTaspatLeg(leg) && leg.taspatConflict;
+      return make(
+        trip,
+        s,
+        STATUS_RUNNING,
+        v,
+        from,
+        to,
+        index,
+        serviceDate,
+        elapsed,
+        model,
+        trackCap,
+        conflict,
+      );
     }
   }
 
   const last = legs[legs.length - 1];
   if (last && last.leg.tJ <= elapsed && elapsed <= last.leg.tJ + policy.terminal_linger_s) {
-    return make(trip, last.leg.sJ, STATUS_AT_STATION, 0, last.from, last.to, legs.length - 1, serviceDate, elapsed);
+    return make(
+      trip,
+      last.leg.sJ,
+      STATUS_AT_STATION,
+      0,
+      last.from,
+      last.to,
+      legs.length - 1,
+      serviceDate,
+      elapsed,
+      model,
+    );
   }
   return null;
 }
@@ -225,10 +402,9 @@ export function positionsAt(
 ): TrainPosition[] {
   const local = wibFromEpochMs(instant);
   const positions: TrainPosition[] = [];
-  const legCache = new Map<string, TimedLeg[]>();
 
   for (let k = 0; k <= snapshot.maxDayOffset; k += 1) {
-    // elapsed = (instant - midnight(date(t) - k)).  Because the instant's own
+    // elapsed = (instant - midnight(date(t) - k)). Because the instant's own
     // seconds-of-day are `local.secondsOfDay`, that is exactly k days + sod.
     const elapsed = k * SECONDS_PER_DAY + local.secondsOfDay;
     const serviceDateObj = addDays(local.date, -k);
@@ -239,11 +415,7 @@ export function positionsAt(
       if (!isShownByClass(trip, policy)) continue;
       if (!(trip.firstAbs <= elapsed && elapsed <= trip.lastAbs)) continue;
 
-      let legs = legCache.get(trip.tripId);
-      if (legs === undefined) {
-        legs = buildLegs(trip, policy);
-        legCache.set(trip.tripId, legs);
-      }
+      const legs = buildLegs(trip, policy);
       if (legs.length === 0) continue;
 
       const position = positionFor(trip, legs, elapsed, policy, serviceDate);

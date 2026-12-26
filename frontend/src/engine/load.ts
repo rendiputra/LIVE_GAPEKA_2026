@@ -15,11 +15,17 @@ import { cumulativeDistances } from "./geometry";
 import { decodePolyline } from "./polyline";
 import {
   type Attribution,
+  DEFAULT_ACCEL_MPS2,
+  DEFAULT_DECEL_MPS2,
+  MOTION_MODEL_V1,
+  MOTION_MODEL_V2,
+  type MotionModel,
   type Policy,
   SECONDS_PER_DAY,
   type ScheduleSnapshot,
   type SegmentGeom,
   type ServiceClass,
+  type SpeedProfileEntry,
   type Station,
   type StopType,
   type Trip,
@@ -66,6 +72,8 @@ export interface RawSegment {
   readonly quality: string;
   readonly polyline: string;
   readonly points: number;
+  readonly speed_profile?: readonly SpeedProfileEntry[] | null;
+  readonly speed_profile_rev?: readonly SpeedProfileEntry[] | null;
 }
 
 export interface RawSegments {
@@ -81,6 +89,7 @@ export interface RawWaypointColumns {
   readonly depart: readonly number[];
   readonly stop_type: readonly number[];
   readonly bypassed: readonly number[];
+  readonly max_speed?: readonly number[];
 }
 
 export interface RawTrip {
@@ -155,6 +164,79 @@ function dayOffsetOf(abs: number | null): number {
   return Math.floor(abs / SECONDS_PER_DAY);
 }
 
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+/**
+ * Compress `(lengthM, limit)` spans into `[[end_s_m, limit], ...]`, matching
+ * `pipeline/taspat.py:compress_speed_profile`.
+ */
+export function compressSpeedProfile(
+  spans: readonly (readonly [number, number | null])[],
+  totalLengthM?: number,
+): SpeedProfileEntry[] {
+  const merged: Array<[number, number | null]> = [];
+  let cum = 0;
+  for (const [lengthM, limit] of spans) {
+    if (lengthM <= 0) continue;
+    cum += lengthM;
+    const prev = merged[merged.length - 1];
+    if (prev !== undefined && prev[1] === limit) {
+      prev[0] = cum;
+    } else {
+      merged.push([cum, limit]);
+    }
+  }
+  if (merged.length === 0) return [];
+
+  const finalEnd = totalLengthM !== undefined ? round1(totalLengthM) : round1(cum);
+  const rounded: Array<[number, number | null]> = [];
+  let prevEnd = 0;
+  const lastIdx = merged.length - 1;
+  for (let idx = 0; idx < merged.length; idx += 1) {
+    const [rawEnd, limit] = merged[idx]!;
+    let endS = idx === lastIdx ? finalEnd : round1(rawEnd);
+    if (endS <= prevEnd && idx < lastIdx) continue;
+    if (endS < prevEnd) endS = prevEnd;
+    const prev = rounded[rounded.length - 1];
+    if (prev !== undefined && prev[1] === limit) {
+      prev[0] = endS;
+    } else {
+      rounded.push([endS, limit]);
+    }
+    prevEnd = endS;
+  }
+  if (rounded.length > 0) {
+    rounded[rounded.length - 1]![0] = finalEnd;
+  }
+  return rounded;
+}
+
+/**
+ * Mirror a canonical `from -> to` speed profile to `to -> from` across
+ * `totalLengthM`. Mirrors `pipeline/taspat.py:reverse_speed_profile`.
+ */
+export function reverseSpeedProfile(
+  profile: readonly SpeedProfileEntry[],
+  totalLengthM: number,
+): SpeedProfileEntry[] {
+  if (profile.length === 0) return [];
+  const length = round1(totalLengthM);
+  const intervals: Array<[number, number | null]> = [];
+  let prevEnd = 0;
+  const lastIdx = profile.length - 1;
+  for (let idx = 0; idx < profile.length; idx += 1) {
+    const entry = profile[idx]!;
+    const endS = idx === lastIdx ? length : entry[0];
+    const spanLen = Math.max(0, endS - prevEnd);
+    intervals.push([spanLen, entry[1]]);
+    prevEnd = endS;
+  }
+  intervals.reverse();
+  return compressSpeedProfile(intervals, length);
+}
+
 /** Decode every segment once, in its canonical direction. */
 export function decodeSegments(raw: RawSegments): SegmentGeom[] {
   return raw.segments.map((segment) => {
@@ -166,6 +248,8 @@ export function decodeSegments(raw: RawSegments): SegmentGeom[] {
       quality: segment.quality,
       coordinates,
       cumulativeM: cumulativeDistances(coordinates),
+      speedProfile: segment.speed_profile ?? null,
+      speedProfileRev: segment.speed_profile_rev ?? null,
     };
   });
 }
@@ -177,6 +261,12 @@ export function decodeSegments(raw: RawSegments): SegmentGeom[] {
 export function orientSegment(segment: SegmentGeom, reversed: boolean): SegmentGeom {
   if (!reversed) return segment;
   const coordinates = [...segment.coordinates].reverse();
+  let speedProfile: readonly SpeedProfileEntry[] | null = null;
+  if (segment.speedProfileRev != null) {
+    speedProfile = segment.speedProfileRev;
+  } else if (segment.speedProfile != null) {
+    speedProfile = reverseSpeedProfile(segment.speedProfile, segment.lengthM);
+  }
   return {
     fromCode: segment.toCode,
     toCode: segment.fromCode,
@@ -184,6 +274,8 @@ export function orientSegment(segment: SegmentGeom, reversed: boolean): SegmentG
     quality: segment.quality,
     coordinates,
     cumulativeM: cumulativeDistances(coordinates),
+    speedProfile,
+    speedProfileRev: segment.speedProfile ?? null,
   };
 }
 
@@ -206,6 +298,9 @@ function buildRows(
 
     const arrive = absOrNull(columns.arrive[index]!);
     const depart = absOrNull(columns.depart[index]!);
+    const rawMaxSpeed = columns.max_speed?.[index];
+    const maxSpeedKmh =
+      rawMaxSpeed !== undefined && rawMaxSpeed > 0 ? rawMaxSpeed : null;
 
     rows.push({
       seq: index,
@@ -217,6 +312,7 @@ function buildRows(
       departDayOffset: dayOffsetOf(depart),
       sM: columns.s_m[index]!,
       bypassed: columns.bypassed[index] === 1,
+      maxSpeedKmh,
     });
   }
 
@@ -280,13 +376,23 @@ export function buildSnapshot(raw: RawExport): ScheduleSnapshot {
 
   const canonical = decodeSegments(raw.segments);
 
+  const rawPolicy = raw.manifest.policy;
+  const motionModel: MotionModel =
+    rawPolicy.motion_model === MOTION_MODEL_V1 ? MOTION_MODEL_V1 : MOTION_MODEL_V2;
+  const normalizedPolicy: Policy = {
+    ...rawPolicy,
+    motion_model: motionModel,
+    accel_mps2: rawPolicy.accel_mps2 ?? DEFAULT_ACCEL_MPS2,
+    decel_mps2: rawPolicy.decel_mps2 ?? DEFAULT_DECEL_MPS2,
+  };
+
   return {
     versionName: raw.manifest.version_name,
     effectiveFrom: raw.manifest.effective_from,
     effectiveTo: raw.manifest.effective_to,
     contentHash: raw.manifest.content_hash,
     maxDayOffset: raw.manifest.max_day_offset,
-    policy: raw.manifest.policy,
+    policy: normalizedPolicy,
     trips: raw.trips.trips.map((trip) =>
       buildTrip(trip, stationCodes, raw.trips.stop_types, canonical),
     ),

@@ -6,10 +6,12 @@ import {
   currentIndex,
   formatEta,
   formatSpeed,
+  formatSpeedLimit,
   formatStopTime,
   progressPercent,
   statusLabel,
   stopBadge,
+  TASPAT_CONFLICT_NOTE,
 } from "./TrainInspector";
 import { segmentGeom, trip, waypoint } from "../engine/testUtils";
 import { midnightEpochMs } from "../engine/time";
@@ -82,6 +84,16 @@ describe("formatSpeed", () => {
   it("rounds to whole kilometres per hour", () => {
     expect(formatSpeed(84.4)).toBe("84 km/jam");
     expect(formatSpeed(0)).toBe("0 km/jam");
+  });
+});
+
+describe("formatSpeedLimit", () => {
+  it("formats numeric track/Gapeka caps and returns null when absent", () => {
+    expect(formatSpeedLimit(90)).toBe("Batas 90 km/j");
+    expect(formatSpeedLimit(30.4)).toBe("Batas 30 km/j");
+    expect(formatSpeedLimit(null)).toBeNull();
+    expect(formatSpeedLimit(undefined)).toBeNull();
+    expect(TASPAT_CONFLICT_NOTE).toContain("OSM");
   });
 });
 

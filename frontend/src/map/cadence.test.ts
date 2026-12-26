@@ -22,7 +22,7 @@ describe("Bug B — tween along route, not chords", () => {
           type: "Feature" as const,
           id: "t1",
           geometry: { type: "Point" as const, coordinates: [106.8, -6.2] as const },
-          properties: { tripId: "t1", trainNo: "1", name: "", relation: "", book: 1, status: "running", bearing: 90, speedKmh: 36, sM: 0, fromCode: "A", toCode: "B", nextStopCode: "B", nextStopTime: "08:00:00", estimated: true as const, coarse: false, hasBypassedWaypoints: false, hasStraightLineSegment: false, serviceClass: "reguler", motionModel: "trapezoid_v1", serviceDate: "2026-12-01", elapsedS: 0, currentLegIndex: 0, etaS: 100, progress: 0, colour: "", label: "" },
+          properties: { tripId: "t1", trainNo: "1", name: "", relation: "", book: 1, status: "running", bearing: 90, speedKmh: 36, sM: 0, fromCode: "A", toCode: "B", nextStopCode: "B", nextStopTime: "08:00:00", estimated: true as const, coarse: false, hasBypassedWaypoints: false, hasStraightLineSegment: false, serviceClass: "reguler", motionModel: "trapezoid_taspat_v2", trackSpeedLimitKmh: 90, taspatConflict: false, serviceDate: "2026-12-01", elapsedS: 0, currentLegIndex: 0, etaS: 100, progress: 0, colour: "", label: "" },
         },
       ],
     };
@@ -33,7 +33,7 @@ describe("Bug B — tween along route, not chords", () => {
           type: "Feature" as const,
           id: "t1",
           geometry: { type: "Point" as const, coordinates: [106.801, -6.2] as const },
-          properties: { tripId: "t1", trainNo: "1", name: "", relation: "", book: 1, status: "running", bearing: 90, speedKmh: 36, sM: 1, fromCode: "A", toCode: "B", nextStopCode: "B", nextStopTime: "08:00:00", estimated: true as const, coarse: false, hasBypassedWaypoints: false, hasStraightLineSegment: false, serviceClass: "reguler", motionModel: "trapezoid_v1", serviceDate: "2026-12-01", elapsedS: 0.1, currentLegIndex: 0, etaS: 99.9, progress: 0.001, colour: "", label: "" },
+          properties: { tripId: "t1", trainNo: "1", name: "", relation: "", book: 1, status: "running", bearing: 90, speedKmh: 36, sM: 1, fromCode: "A", toCode: "B", nextStopCode: "B", nextStopTime: "08:00:00", estimated: true as const, coarse: false, hasBypassedWaypoints: false, hasStraightLineSegment: false, serviceClass: "reguler", motionModel: "trapezoid_taspat_v2", trackSpeedLimitKmh: 90, taspatConflict: false, serviceDate: "2026-12-01", elapsedS: 0.1, currentLegIndex: 0, etaS: 99.9, progress: 0.001, colour: "", label: "" },
         },
       ],
     };

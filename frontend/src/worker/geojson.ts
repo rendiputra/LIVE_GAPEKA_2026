@@ -27,6 +27,8 @@ export interface PositionsFeatureProperties {
   readonly hasStraightLineSegment: boolean;
   readonly serviceClass: string;
   readonly motionModel: string;
+  readonly trackSpeedLimitKmh: number | null;
+  readonly taspatConflict: boolean;
   /** Bug A: engine service-date fields, for the inspector. */
   readonly serviceDate: string;
   readonly elapsedS: number;
@@ -86,6 +88,8 @@ export function toPositionsGeoJSON(
         hasStraightLineSegment: position.hasStraightLineSegment,
         serviceClass: position.serviceClass,
         motionModel: position.motionModel,
+        trackSpeedLimitKmh: position.trackSpeedLimitKmh,
+        taspatConflict: position.taspatConflict,
         serviceDate: position.serviceDate,
         elapsedS: position.elapsedS,
         currentLegIndex: position.currentLegIndex,

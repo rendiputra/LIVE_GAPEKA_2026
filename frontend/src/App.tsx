@@ -12,7 +12,16 @@ import type { WorkerResponse } from "./worker/host";
 import { positionsAt } from "./engine/position";
 import { stationBoard } from "./engine/queries";
 import { wibFromEpochMs } from "./engine/time";
-import type { Policy, ScheduleSnapshot, Station, TrainPosition, Trip } from "./engine/types";
+import {
+  DEFAULT_ACCEL_MPS2,
+  DEFAULT_DECEL_MPS2,
+  MOTION_MODEL_V2,
+  type Policy,
+  type ScheduleSnapshot,
+  type Station,
+  type TrainPosition,
+  type Trip,
+} from "./engine/types";
 import { LiveMap, cameraPadding, type MapStatus } from "./map/LiveMap";
 import { BASEMAPS, OVERLAYS, type BasemapId, type OverlayId } from "./map/sources";
 import {
@@ -137,7 +146,10 @@ function policyFor(snapshot: ScheduleSnapshot | null, showFakultatif: boolean): 
     show_fakultatif: showFakultatif,
     enforce_effective_from: false,
     geometry_policy: base?.geometry_policy ?? "complete_and_estimated",
+    motion_model: base?.motion_model ?? MOTION_MODEL_V2,
     accel_time_s: base?.accel_time_s ?? 60,
+    accel_mps2: base?.accel_mps2 ?? DEFAULT_ACCEL_MPS2,
+    decel_mps2: base?.decel_mps2 ?? DEFAULT_DECEL_MPS2,
     origin_lead_s: base?.origin_lead_s ?? 0,
     terminal_linger_s: base?.terminal_linger_s ?? 0,
     max_day_offset: base?.max_day_offset ?? 2,
@@ -168,6 +180,8 @@ function featureToPosition(feature: PositionsFeature): TrainPosition {
     hasStraightLineSegment: p.hasStraightLineSegment,
     serviceClass: p.serviceClass as TrainPosition["serviceClass"],
     motionModel: p.motionModel as TrainPosition["motionModel"],
+    trackSpeedLimitKmh: p.trackSpeedLimitKmh ?? null,
+    taspatConflict: Boolean(p.taspatConflict),
     serviceDate: (p as { serviceDate?: string }).serviceDate ?? "",
     elapsedS: (p as { elapsedS?: number }).elapsedS ?? 0,
     currentLegIndex: (p as { currentLegIndex?: number }).currentLegIndex ?? 0,

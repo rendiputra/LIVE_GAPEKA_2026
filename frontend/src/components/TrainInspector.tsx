@@ -68,8 +68,17 @@ export function formatEta(minutes: number): string {
   return rest === 0 ? `${hours} jam` : `${hours} jam ${rest} mnt`;
 }
 
+export const SPEED_LIMIT_TOOLTIP =
+  "Batas kecepatan efektif dari jadwal Gapeka & metadata OSM (bukan telemetri langsung KAI)";
+export const TASPAT_CONFLICT_NOTE = "Jadwal lebih ketat dari batas trek OSM";
+
 export function formatSpeed(speedKmh: number): string {
   return `${Math.round(speedKmh)} km/jam`;
+}
+
+export function formatSpeedLimit(limitKmh: number | null | undefined): string | null {
+  if (limitKmh === null || limitKmh === undefined || !Number.isFinite(limitKmh)) return null;
+  return `Batas ${Math.round(limitKmh)} km/j`;
 }
 
 export function progressPercent(sM: number, totalLengthM: number): number {
@@ -177,6 +186,10 @@ export function TrainInspector(props: TrainInspectorProps): React.ReactElement {
 
   const colour = trainColour(trip.book, trip.serviceClass);
   const speed = position ? position.speedKmh : 0;
+  const speedLimitLabel =
+    hasTelemetry && position?.status === "running"
+      ? formatSpeedLimit(position.trackSpeedLimitKmh)
+      : null;
 
   // h-auto + max-h: the compact card wraps its own content (~200px), and an
   // expanded card grows only to the safe area before the list scrolls. It must
@@ -277,6 +290,25 @@ export function TrainInspector(props: TrainInspectorProps): React.ReactElement {
           <span className="block text-[15px] leading-tight font-bold text-neutral-900 tabular-nums">
             {hasTelemetry ? formatSpeed(speed) : "—"}
           </span>
+          {speedLimitLabel ? (
+            <span
+              className="mt-0.5 inline-flex items-center justify-end gap-1 text-[10.5px] leading-tight font-medium text-neutral-500 tabular-nums"
+              title={
+                position?.taspatConflict
+                  ? `${SPEED_LIMIT_TOOLTIP} — ${TASPAT_CONFLICT_NOTE}`
+                  : SPEED_LIMIT_TOOLTIP
+              }
+            >
+              <span>{speedLimitLabel}</span>
+              {position?.taspatConflict ? (
+                <span
+                  aria-label={TASPAT_CONFLICT_NOTE}
+                  title={TASPAT_CONFLICT_NOTE}
+                  className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"
+                />
+              ) : null}
+            </span>
+          ) : null}
         </span>
       </div>
 
