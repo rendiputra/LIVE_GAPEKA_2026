@@ -45,6 +45,7 @@ make day-offsets     # midnight-straddling rows
 make suspects        # suspect-segment review page + draft bridges
 make coverage        # why trips are hidden, top blockers
 make v15             # endpoint cross-check vs index + summary tables
+make taspat-audit    # OSM speed-limit coverage + conflict audit (ADR 014/015)
 
 # 6. verify reproducibility before trusting the numbers
 make reproduce       # must print REPRODUCIBLE
@@ -61,6 +62,7 @@ tracked; find it before continuing (see §5).
 | `data/config/station_aliases.yaml` | official names, `conflict_resolutions` |
 | `data/config/segment_reviews.yaml` | `accept_route` / `needs_bridge` per suspect segment |
 | `data/config/geometry_bridges.yaml` | join two OSM nodes (a digitising seam) |
+| `data/config/geometry.yaml` | snapping thresholds & ADR 015 structural routing costs (`cost_mainline: 1.0`, `cost_siding/crossover/spur: 1.15`) |
 | `data/config/snap_pins.yaml` | which track a station is on |
 | `data/config/rejected_stations.yaml` | coordinates that must not be routed |
 
@@ -87,15 +89,27 @@ fixed automatically.
 
 ## 4. Releasing the static site
 
+Production (`frontend/`, Cloudflare Workers Static Assets, `trapezoid_taspat_v2`):
+
+```bash
+make export-frontend                            # frontend/public/data/ (no preview banner)
+make parity                                     # engine/parity_frames.json (v1) + parity_frames_v2.json (v2)
+make frontend-test                              # Vitest + 6,000-frame v2 parity gate
+make frontend-e2e                               # Playwright E2E
+cd frontend && pnpm build                       # frontend/dist/ (tsc + Vite)
+make reports                                    # all generated docs
+```
+
+Frozen Phase 6 baseline (`web/`, `trapezoid_v1`):
+
 ```bash
 make export-web                                 # web/public/data/
-make parity                                     # engine/parity_frames.json
-make web-test                                   # Vitest + parity
+make parity                                     # engine/parity_frames.json (v1) + parity_frames_v2.json (v2)
+make web-test                                   # Vitest + v1 parity
 make web-e2e                                    # Playwright
 make basemap                                    # tiles + glyphs (network)
 make web-build                                  # web/dist/ (tiles pruned)
 make web-lighthouse                             # data/review/lighthouse.json
-make reports                                    # all generated docs
 ```
 
 Then follow `docs/DEPLOY.md`: upload the site and the tiles to **separate** R2

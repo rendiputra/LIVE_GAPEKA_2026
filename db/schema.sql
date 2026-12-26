@@ -157,6 +157,8 @@ CREATE TABLE segments (
                             'straight_line', 'unmeasured')),
     reason          TEXT    NOT NULL DEFAULT '',
     source_way_ids  TEXT    NOT NULL DEFAULT '[]',
+    speed_profile_json TEXT,                    -- JSON: [[end_s_m, kmh|null], ...] for from->to (ADR 014)
+    speed_profile_rev_json TEXT,                -- JSON: to->from ONLY when asymmetric, else NULL
     PRIMARY KEY (from_station, to_station)
 );
 

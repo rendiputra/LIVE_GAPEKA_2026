@@ -1,4 +1,4 @@
-.PHONY: launch-checklist smoke-prod setup doctor inventory extract parse parse-intercity conflicts validity summary-tables stations build-db phase3a verify-status validate geometry geometry-baseline triple engine-sweep engine-replay suspects coverage h5h6 day-offsets bridge-probe snap-experiment verify-sheet import-verifications v15 snap-audit station-spacing basemap web-assets export-web export-frontend parity web-dev web-build web-test web-e2e web-lighthouse frontend-dev frontend-build frontend-verify-dist frontend-test frontend-e2e frontend-lighthouse deploy-plan reports test lint fmt serve clean
+.PHONY: launch-checklist smoke-prod setup doctor inventory extract parse parse-intercity conflicts validity summary-tables stations build-db phase3a verify-status validate geometry geometry-baseline taspat-audit triple engine-sweep engine-replay suspects coverage h5h6 day-offsets bridge-probe snap-experiment verify-sheet import-verifications v15 snap-audit station-spacing basemap web-assets export-web export-frontend parity web-dev web-build web-test web-e2e web-lighthouse frontend-dev frontend-build frontend-verify-dist frontend-test frontend-e2e frontend-lighthouse deploy-plan reports test lint fmt serve clean
 
 PDF ?= data/input/GAPEKA_2026.pdf
 
@@ -50,6 +50,9 @@ geometry: ## OSM -> segments + trip geometry status (Phase 4)
 
 geometry-baseline: ## reproduce the pre-Q1/Q4 state into data/review/t1_before.json
 	uv run python -m pipeline.build_geometry --baseline
+
+taspat-audit: ## audit OSM maxspeed (taspat) coverage and CKP -> CBR double-track diagnostic
+	uv run python -m pipeline.taspat_audit
 
 triple: ## rail-path neighbour-consistency triples (Q3)
 	uv run python -m pipeline.triple_rail

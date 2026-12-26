@@ -21,7 +21,7 @@ Schema changes require an ADR (`docs/decisions/`).
 | `trips` | one row per train per direction: `book`, `service_class`, `completeness`, `has_untimed_markers` |
 | `stop_times` | the timetable: `arrive`, `depart`, `arrive_day_offset`, `depart_day_offset`, `day_offset_source`, `stop_type`, `time_source`, raw cells, `source_page` |
 | `calendar` | `service_pattern` + `pattern_source` (ADR 002; the PDF states no weekday pattern) |
-| `segments` | routed geometry per station pair: `geometry_quality`, `length_m`, `straight_m`, `detour_ratio` |
+| `segments` | routed geometry per station pair: `geometry_quality`, `length_m`, `straight_m`, `detour_ratio`, `source_way_ids`, `speed_profile_json`, `speed_profile_rev_json` (ADR 014) |
 | `trip_geometry_status` | per trip: `status`, `has_bypassed_waypoints`, quality counts |
 | `trip_waypoint_estimates` | one row per bypassed waypoint (`bypass_between_neighbours`) |
 | `overrides` | generic patch table (documented, unused by the MVP build) |
@@ -56,8 +56,8 @@ Deterministic, content-hashed, no timestamps. Files: `manifest.json`,
 |---|---|
 | `manifest.json` | `schema`, `version_name`, `effective_from`, `policy` defaults, `max_day_offset`, `content_hash`, `counts`, `attribution` |
 | `stations.json` | `code`, `official_name`, `disambiguator`, `lat`, `lon` (null when there is no coordinate) |
-| `segments.json` | one record per **unique** pair, polyline-encoded at precision 6, `length_m`, `quality` |
-| `trips.json` | columnar per trip: `service_class`, `status`, `flags`, `hidden_by_default`, `first_s`, `last_s`, `segment_ids`, `reversed`, and `waypoints` columns (`code`, `s_m`, `arrive`, `depart`, `stop_type`, `bypassed`) |
+| `segments.json` | one record per **unique** pair, polyline-encoded at precision 6, `length_m`, `quality`, `speed_profile` (and `speed_profile_rev` only when asymmetric, ADR 014) |
+| `trips.json` | columnar per trip: `service_class`, `status`, `flags`, `hidden_by_default`, `first_s`, `last_s`, `segment_ids`, `reversed`, and `waypoints` columns (`code`, `s_m`, `arrive`, `depart`, `stop_type`, `bypassed`, `max_speed`) |
 
 Rules:
 
@@ -68,25 +68,27 @@ Rules:
   is the `reversed` flag, applied at runtime.
 - Bypassed rows are exported with `bypassed: 1` and inherit the previous known
   distance. They are display-only: the engine never builds a leg from them.
-- `-1` means "no time" in the `arrive` / `depart` columns.
+- `-1` means "no time" in the `arrive` / `depart` columns, and "no limit / unconstrained" (NULL, `-`, or `0`) in `max_speed`.
 
 ## 3. Engine model
 
-Python (`engine/model.py`) and TypeScript (`web/src/engine/types.ts`) mirror each
+Python (`engine/model.py`) and TypeScript (`web/src/engine/types.ts`, `frontend/src/engine/types.ts`) mirror each
 other:
 
 | Concept | Notes |
 |---|---|
-| `Policy` | `calendar_policy`, `show_fakultatif`, `enforce_effective_from`, `geometry_policy`, `accel_time_s`, `origin_lead_s`, `terminal_linger_s` |
-| `Waypoint` | `station_code`, `arrive_sod` / `depart_sod`, both day offsets, cumulative `s_m`, `timed`, `bypassed` |
-| `SegmentGeom` | oriented coordinates + cumulative distances; point lookup by bisect |
+| `Policy` | `calendar_policy`, `show_fakultatif`, `enforce_effective_from`, `geometry_policy`, `motion_model`, `accel_time_s`, `accel_mps2`, `decel_mps2`, `origin_lead_s`, `terminal_linger_s` |
+| `Waypoint` | `station_code`, `arrive_sod` / `depart_sod`, both day offsets, cumulative `s_m`, `timed`, `bypassed`, `max_speed_kmh`, `speed_raw` |
+| `SegmentGeom` | oriented coordinates + cumulative distances + oriented `speed_profile`; point lookup by bisect |
 | `Trip` | waypoints, segments, `first_abs`, `last_abs`, flags (`coarse`, `has_bypassed_waypoints`, `has_straight_line_segment`) |
-| `TrainPosition` | `lat`, `lon`, `bearing`, `status`, `s_m`, `from_code`, `to_code`, `next_stop_code/time`, `speed_kmh`, `estimated: true` |
+| `TrainPosition` | `lat`, `lon`, `bearing`, `status`, `s_m`, `from_code`, `to_code`, `next_stop_code/time`, `speed_kmh`, `motion_model`, `track_speed_limit_kmh`, `taspat_conflict`, `estimated: true` |
 
-Motion is `trapezoid_v1` (ADR 004): an ease phase only at `stop` ends, cruise
-`v = L / (D - a_s/2 - a_e/2)`. This is an assumption, not Gapeka data, so every
-position carries `estimated: true`.
+Motion defaults to `trapezoid_taspat_v2` (ADR 014), with `trapezoid_v1` (ADR 004)
+retained via `Policy.motion_model` for the frozen `web/` baseline. Both models
+are assumptions, not Gapeka data, so every position carries `estimated: true`.
 
-Parity: `python -m pipeline.parity_frames` writes `engine/parity_frames.json`; the
-TypeScript port must reproduce every frame within 1 m and 0.2 km/h. A mismatch is
-a port bug, never a tolerance to widen.
+Parity: `python -m pipeline.parity_frames` writes `engine/parity_frames.json`
+(`trapezoid_v1`, frozen `web/` gate) and `engine/parity_frames_v2.json`
+(`trapezoid_taspat_v2`, `frontend/` v2 gate); the TypeScript port must reproduce
+every frame within 1 m and 0.2 km/h. A mismatch is a port bug, never a tolerance
+to widen.
