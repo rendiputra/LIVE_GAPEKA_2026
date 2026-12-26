@@ -1,0 +1,396 @@
+{
+  "config_hash": "33658f1f10799a67d56b8d20dd539a88509960dea745d8f3e6bde25c8d6d3332",
+  "segments_content_hash": "7ac0e6c57220df9e4262e881ca9ab510abd366f155c2611bd190bd95aea88d02",
+  "summary": {
+    "min_delta_kmh": 40.0,
+    "double_track_conflict_corridors_scanned": 53,
+    "way_anomaly_candidates": 12,
+    "unique_candidate_way_ids": 8,
+    "affected_conflict_legs": 68
+  },
+  "candidates": [
+    {
+      "segment_pair": "BD->AND",
+      "opposing_pair": "AND->BD",
+      "way_id": 1149566322,
+      "way_name": "Jalur Kereta Api Bandung–Ciroyom–Andir",
+      "service": "mainline",
+      "osm_raw_maxspeed": "30",
+      "maxspeed_kmh": 30.0,
+      "parallel_way_ids": [
+        257229250,
+        561410148
+      ],
+      "parallel_maxspeed_kmh": 110.0,
+      "parallel_speeds_kmh": [
+        110.0
+      ],
+      "delta_kmh": 80.0,
+      "used_length_m": 778.5,
+      "matched_parallel_length_m": 778.5,
+      "on_opposing_routed_segment": true,
+      "conflict_legs_count": 50,
+      "by_resolution": {
+        "floor_relaxation": 50
+      },
+      "gapeka_max_kmh": 110.0,
+      "sample_trains": [
+        "103",
+        "127",
+        "129",
+        "131",
+        "133"
+      ],
+      "osm_history_url": "https://www.openstreetmap.org/way/1149566322/history"
+    },
+    {
+      "segment_pair": "BD->AND",
+      "opposing_pair": "AND->BD",
+      "way_id": 1187069947,
+      "way_name": "Jalur Kereta Api Bandung–Ciroyom–Andir",
+      "service": "mainline",
+      "osm_raw_maxspeed": "30",
+      "maxspeed_kmh": 30.0,
+      "parallel_way_ids": [
+        257229250
+      ],
+      "parallel_maxspeed_kmh": 110.0,
+      "parallel_speeds_kmh": [
+        110.0
+      ],
+      "delta_kmh": 80.0,
+      "used_length_m": 447.6,
+      "matched_parallel_length_m": 447.6,
+      "on_opposing_routed_segment": true,
+      "conflict_legs_count": 50,
+      "by_resolution": {
+        "floor_relaxation": 50
+      },
+      "gapeka_max_kmh": 110.0,
+      "sample_trains": [
+        "103",
+        "127",
+        "129",
+        "131",
+        "133"
+      ],
+      "osm_history_url": "https://www.openstreetmap.org/way/1187069947/history"
+    },
+    {
+      "segment_pair": "BD->AND",
+      "opposing_pair": "AND->BD",
+      "way_id": 1149566323,
+      "way_name": "Jalur Kereta Api Bandung–Ciroyom–Andir",
+      "service": "mainline",
+      "osm_raw_maxspeed": "30",
+      "maxspeed_kmh": 30.0,
+      "parallel_way_ids": [
+        257229250
+      ],
+      "parallel_maxspeed_kmh": 110.0,
+      "parallel_speeds_kmh": [
+        110.0
+      ],
+      "delta_kmh": 80.0,
+      "used_length_m": 444.4,
+      "matched_parallel_length_m": 444.4,
+      "on_opposing_routed_segment": true,
+      "conflict_legs_count": 50,
+      "by_resolution": {
+        "floor_relaxation": 50
+      },
+      "gapeka_max_kmh": 110.0,
+      "sample_trains": [
+        "103",
+        "127",
+        "129",
+        "131",
+        "133"
+      ],
+      "osm_history_url": "https://www.openstreetmap.org/way/1149566323/history"
+    },
+    {
+      "segment_pair": "GBN->NBO",
+      "opposing_pair": "NBO->GBN",
+      "way_id": 120075063,
+      "way_name": "Jalur Kereta Api Gundih–Gambringan",
+      "service": "mainline",
+      "osm_raw_maxspeed": "40",
+      "maxspeed_kmh": 40.0,
+      "parallel_way_ids": [
+        807252557,
+        807252558
+      ],
+      "parallel_maxspeed_kmh": 90.0,
+      "parallel_speeds_kmh": [
+        90.0
+      ],
+      "delta_kmh": 50.0,
+      "used_length_m": 11.8,
+      "matched_parallel_length_m": 11.8,
+      "on_opposing_routed_segment": false,
+      "conflict_legs_count": 5,
+      "by_resolution": {
+        "floor_relaxation": 5
+      },
+      "gapeka_max_kmh": 115.0,
+      "sample_trains": [
+        "1",
+        "3",
+        "35",
+        "55",
+        "57"
+      ],
+      "osm_history_url": "https://www.openstreetmap.org/way/120075063/history"
+    },
+    {
+      "segment_pair": "NBO->GBN",
+      "opposing_pair": "GBN->NBO",
+      "way_id": 120075063,
+      "way_name": "Jalur Kereta Api Gundih–Gambringan",
+      "service": "mainline",
+      "osm_raw_maxspeed": "40",
+      "maxspeed_kmh": 40.0,
+      "parallel_way_ids": [
+        807252557,
+        807252558
+      ],
+      "parallel_maxspeed_kmh": 90.0,
+      "parallel_speeds_kmh": [
+        90.0
+      ],
+      "delta_kmh": 50.0,
+      "used_length_m": 11.8,
+      "matched_parallel_length_m": 11.8,
+      "on_opposing_routed_segment": false,
+      "conflict_legs_count": 5,
+      "by_resolution": {
+        "floor_relaxation": 5
+      },
+      "gapeka_max_kmh": 115.0,
+      "sample_trains": [
+        "2",
+        "36",
+        "4",
+        "56",
+        "58"
+      ],
+      "osm_history_url": "https://www.openstreetmap.org/way/120075063/history"
+    },
+    {
+      "segment_pair": "TG->BB",
+      "opposing_pair": "BB->TG",
+      "way_id": 1312394080,
+      "way_name": "Jalur Kereta Api Semarang–Cirebon",
+      "service": "mainline",
+      "osm_raw_maxspeed": "60",
+      "maxspeed_kmh": 60.0,
+      "parallel_way_ids": [
+        1311737031,
+        1312394081
+      ],
+      "parallel_maxspeed_kmh": 100.0,
+      "parallel_speeds_kmh": [
+        100.0
+      ],
+      "delta_kmh": 40.0,
+      "used_length_m": 380.6,
+      "matched_parallel_length_m": 290.7,
+      "on_opposing_routed_segment": false,
+      "conflict_legs_count": 3,
+      "by_resolution": {
+        "floor_relaxation": 3
+      },
+      "gapeka_max_kmh": 115.0,
+      "sample_trains": [
+        "1",
+        "3",
+        "57"
+      ],
+      "osm_history_url": "https://www.openstreetmap.org/way/1312394080/history"
+    },
+    {
+      "segment_pair": "GBN->JBN",
+      "opposing_pair": "JBN->GBN",
+      "way_id": 1193664673,
+      "way_name": "Jalur Kereta Api Gundih–Gambringan",
+      "service": "mainline",
+      "osm_raw_maxspeed": "40",
+      "maxspeed_kmh": 40.0,
+      "parallel_way_ids": [
+        1314583257,
+        1314583258
+      ],
+      "parallel_maxspeed_kmh": 90.0,
+      "parallel_speeds_kmh": [
+        90.0
+      ],
+      "delta_kmh": 50.0,
+      "used_length_m": 276.1,
+      "matched_parallel_length_m": 276.1,
+      "on_opposing_routed_segment": false,
+      "conflict_legs_count": 2,
+      "by_resolution": {
+        "floor_relaxation": 2
+      },
+      "gapeka_max_kmh": 115.0,
+      "sample_trains": [
+        "102",
+        "56"
+      ],
+      "osm_history_url": "https://www.openstreetmap.org/way/1193664673/history"
+    },
+    {
+      "segment_pair": "JBN->GBN",
+      "opposing_pair": "GBN->JBN",
+      "way_id": 1193664673,
+      "way_name": "Jalur Kereta Api Gundih–Gambringan",
+      "service": "mainline",
+      "osm_raw_maxspeed": "40",
+      "maxspeed_kmh": 40.0,
+      "parallel_way_ids": [
+        1314583257,
+        1314583258
+      ],
+      "parallel_maxspeed_kmh": 90.0,
+      "parallel_speeds_kmh": [
+        90.0
+      ],
+      "delta_kmh": 50.0,
+      "used_length_m": 276.1,
+      "matched_parallel_length_m": 276.1,
+      "on_opposing_routed_segment": false,
+      "conflict_legs_count": 2,
+      "by_resolution": {
+        "floor_relaxation": 2
+      },
+      "gapeka_max_kmh": 115.0,
+      "sample_trains": [
+        "1",
+        "55"
+      ],
+      "osm_history_url": "https://www.openstreetmap.org/way/1193664673/history"
+    },
+    {
+      "segment_pair": "GBN->JBN",
+      "opposing_pair": "JBN->GBN",
+      "way_id": 828913468,
+      "way_name": "Jalur Kereta Api Gundih–Gambringan",
+      "service": "mainline",
+      "osm_raw_maxspeed": "40",
+      "maxspeed_kmh": 40.0,
+      "parallel_way_ids": [
+        807252557,
+        1314583257
+      ],
+      "parallel_maxspeed_kmh": 90.0,
+      "parallel_speeds_kmh": [
+        90.0
+      ],
+      "delta_kmh": 50.0,
+      "used_length_m": 73.5,
+      "matched_parallel_length_m": 73.5,
+      "on_opposing_routed_segment": false,
+      "conflict_legs_count": 2,
+      "by_resolution": {
+        "floor_relaxation": 2
+      },
+      "gapeka_max_kmh": 115.0,
+      "sample_trains": [
+        "102",
+        "56"
+      ],
+      "osm_history_url": "https://www.openstreetmap.org/way/828913468/history"
+    },
+    {
+      "segment_pair": "JBN->GBN",
+      "opposing_pair": "GBN->JBN",
+      "way_id": 828913468,
+      "way_name": "Jalur Kereta Api Gundih–Gambringan",
+      "service": "mainline",
+      "osm_raw_maxspeed": "40",
+      "maxspeed_kmh": 40.0,
+      "parallel_way_ids": [
+        807252557,
+        1314583257
+      ],
+      "parallel_maxspeed_kmh": 90.0,
+      "parallel_speeds_kmh": [
+        90.0
+      ],
+      "delta_kmh": 50.0,
+      "used_length_m": 73.5,
+      "matched_parallel_length_m": 73.5,
+      "on_opposing_routed_segment": false,
+      "conflict_legs_count": 2,
+      "by_resolution": {
+        "floor_relaxation": 2
+      },
+      "gapeka_max_kmh": 115.0,
+      "sample_trains": [
+        "1",
+        "55"
+      ],
+      "osm_history_url": "https://www.openstreetmap.org/way/828913468/history"
+    },
+    {
+      "segment_pair": "BB->TG",
+      "opposing_pair": "TG->BB",
+      "way_id": 1312394080,
+      "way_name": "Jalur Kereta Api Semarang–Cirebon",
+      "service": "mainline",
+      "osm_raw_maxspeed": "60",
+      "maxspeed_kmh": 60.0,
+      "parallel_way_ids": [
+        1311737031,
+        1312394081
+      ],
+      "parallel_maxspeed_kmh": 100.0,
+      "parallel_speeds_kmh": [
+        100.0
+      ],
+      "delta_kmh": 40.0,
+      "used_length_m": 380.6,
+      "matched_parallel_length_m": 380.6,
+      "on_opposing_routed_segment": false,
+      "conflict_legs_count": 1,
+      "by_resolution": {
+        "floor_relaxation": 1
+      },
+      "gapeka_max_kmh": 115.0,
+      "sample_trains": [
+        "2"
+      ],
+      "osm_history_url": "https://www.openstreetmap.org/way/1312394080/history"
+    },
+    {
+      "segment_pair": "BB->TG",
+      "opposing_pair": "TG->BB",
+      "way_id": 1180596848,
+      "way_name": "Jalur Kereta Api Semarang–Cirebon",
+      "service": "mainline",
+      "osm_raw_maxspeed": "60",
+      "maxspeed_kmh": 60.0,
+      "parallel_way_ids": [
+        1311737031
+      ],
+      "parallel_maxspeed_kmh": 100.0,
+      "parallel_speeds_kmh": [
+        100.0
+      ],
+      "delta_kmh": 40.0,
+      "used_length_m": 86.0,
+      "matched_parallel_length_m": 86.0,
+      "on_opposing_routed_segment": false,
+      "conflict_legs_count": 1,
+      "by_resolution": {
+        "floor_relaxation": 1
+      },
+      "gapeka_max_kmh": 115.0,
+      "sample_trains": [
+        "2"
+      ],
+      "osm_history_url": "https://www.openstreetmap.org/way/1180596848/history"
+    }
+  ]
+}

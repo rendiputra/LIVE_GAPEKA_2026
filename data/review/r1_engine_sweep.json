@@ -6,7 +6,10 @@
     "show_fakultatif": false,
     "enforce_effective_from": false,
     "geometry_policy": "complete_and_estimated",
+    "motion_model": "trapezoid_taspat_v2",
     "accel_time_s": 60.0,
+    "accel_mps2": 0.5,
+    "decel_mps2": 0.6,
     "origin_lead_s": 0.0,
     "terminal_linger_s": 0.0,
     "max_day_offset": 2
@@ -16,7 +19,7 @@
     "version_name": "Gapeka 2026",
     "effective_from": "2026-12-01",
     "effective_to": null,
-    "content_hash": "fa367ec699df1c885f027f2d7e4189e359b3c2ae2d0b94fd4670071ad27deabf",
+    "content_hash": "7ac0e6c57220df9e4262e881ca9ab510abd366f155c2611bd190bd95aea88d02",
     "trips": 625,
     "max_day_offset": 1,
     "station_tz": "Asia/Jakarta"
@@ -164,9 +167,14 @@
     "with_printed_max": 19862,
     "over_printed_max_10pct": 11,
     "cruise_to_printed_ratio_buckets": {
-      "1.00-1.10": 157,
+      "1.00-1.10": 172,
       "1.10-1.25": 11,
-      "<=1.00": 19694
+      "<=1.00": 19679
+    },
+    "taspat_resolutions": {
+      "fallback_trapezoid_v1": 183,
+      "feasible": 19375,
+      "floor_relaxation": 304
     }
   },
   "fast_leg_examples": [
@@ -266,10 +274,10 @@
   "trips_total": 625,
   "trips_shown_by_default": 577,
   "benchmark_ms": {
-    "median": 7.68,
-    "p95": 8.23,
-    "max": 8.34,
+    "median": 1.65,
+    "p95": 1.72,
+    "max": 2.36,
     "runs": 20
   },
-  "runtime_s": 16.0
+  "runtime_s": 6.9
 }

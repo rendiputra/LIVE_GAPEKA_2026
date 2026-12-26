@@ -2,14 +2,14 @@
   "db": "data/gapeka.db",
   "geometry": {
     "quality_counts": {
-      "osm_routed": 383,
-      "osm_routed_reviewed": 8
+      "osm_routed": 766,
+      "osm_routed_reviewed": 16
     },
     "trip_status_counts": {
       "complete": 594,
       "complete_estimated": 31
     },
-    "content_hash": "fa367ec699df1c885f027f2d7e4189e359b3c2ae2d0b94fd4670071ad27deabf"
+    "content_hash": "7ac0e6c57220df9e4262e881ca9ab510abd366f155c2611bd190bd95aea88d02"
   },
   "counts": {
     "gapeka_versions": 1,
@@ -19,12 +19,12 @@
     "stop_times": 22808,
     "calendar": 625,
     "station_coord_candidates": 394,
-    "segments": 391,
+    "segments": 782,
     "trip_geometry_status": 625,
     "trip_waypoint_estimates": 37
   },
   "stations_with_coordinates": 386,
-  "content_hash": "fabc39da91ec85e484d92bece273490e3b4daaa636a18b79f7a35e440a6edacf",
+  "content_hash": "93d2546140d87ad9b75e81f656b187607c3f690c9f4a689327dbd51cfbd06218",
   "skipped": 0,
   "service_class": {
     "reguler": 577,
@@ -32,16 +32,17 @@
   },
   "trips_with_untimed_markers": 68,
   "config": {
-    "config_hash": "82eb06dab21f9216c094c7a4ca4ff5e60a747f0e8503c8ccb5bdacb777b92a79",
+    "config_hash": "33658f1f10799a67d56b8d20dd539a88509960dea745d8f3e6bde25c8d6d3332",
     "files": {
       "station_overrides.yaml": "54e202de5396eae2c8530ef8c86d3b6dc8fe6b8120f60c58a845d2479eef7427",
       "station_aliases.yaml": "803f77df0a9f0f0f20e53cf3b9ecc4e709777f018162357de9774566528c3d1d",
-      "segment_reviews.yaml": "4141d21aa5e2276045a77b26a10273ab32bff0d727b5fe6f246bb74bda446044",
+      "segment_reviews.yaml": "63dcc8058931c3b64663a6018230eaaa9636e45f9636a18f4117932e711d4797",
       "geometry_bridges.yaml": "aa3fe832323754d17d8f3f470ac919bf06320b209def9d11175d2636a9b0e087",
       "snap_pins.yaml": "3ef51725ec7b55db89aac33602afb06efa8d72e851d6adf5378a8195a1b4197d",
       "cell_markers.yaml": "1918feb255938f06c2b5a5de6aa5b2ec22099420c00f78a1d377df7d42b32755",
-      "geometry.yaml": "9c8191e8e9f72841585a8b2fa214a96962567e3154c3126d3157664765f3d0fa",
-      "rejected_stations.yaml": "88cf4eb255f6aaf5e382441b4e0a7fcb92bb063e31eac241b29aabac2e0e519c"
+      "geometry.yaml": "80443b0afec65aa510839e3cb8c615b07b6346add6d60d495ec056784db9b500",
+      "rejected_stations.yaml": "88cf4eb255f6aaf5e382441b4e0a7fcb92bb063e31eac241b29aabac2e0e519c",
+      "taspat_overrides.yaml": "52fe7654878f217fc9687574a3b11f7de9582f8ca4fbb81ad4f5d240ae305d23"
     }
   }
 }

@@ -1,0 +1,881 @@
+{
+  "pbf_sha256": "79b8f0630867b7ef7f61eddd11b06cffb1ecbce8f32b4d9454490dafb0963f95",
+  "segments_content_hash": "7ac0e6c57220df9e4262e881ca9ab510abd366f155c2611bd190bd95aea88d02",
+  "config_hash": "33658f1f10799a67d56b8d20dd539a88509960dea745d8f3e6bde25c8d6d3332",
+  "taspat_overrides_applied": [
+    {
+      "way_id": 350355790,
+      "maxspeed_kmh": 100,
+      "osm_raw_maxspeed": "30",
+      "directed_edges_updated": 142,
+      "decided_by": "human",
+      "date": "2026-12-26",
+      "reason": "OSM Changeset #192060284 ('Added speed in CKP') forgot to split way at CKP throat (W53D/J54), overwriting v32 (#191125169) maxspeed=100 across 4.6 km mainline; contradicts Gapeka 2026 p.291 (100 km/h, 8 min CKP->CBR) and parallel east track way 1180153164 (100 km/h)."
+    }
+  ],
+  "taspat_overrides_missing": [],
+  "osm_graph_ways": {
+    "total_routable_ways": 10136,
+    "ways_with_numeric_maxspeed": 7900,
+    "ways_without_numeric_maxspeed": 2236,
+    "ways_with_asymmetric_directional_speed": 0,
+    "unparsed_speed_tags_count": 0
+  },
+  "segments_overview": {
+    "total_segments_in_db": 782,
+    "routed_segments": 782,
+    "by_quality": {
+      "osm_routed": 766,
+      "osm_routed_reviewed": 16
+    },
+    "routed_segment_coverage_counts": {
+      "fully_tagged_100pct": 148,
+      "partially_tagged": 634
+    },
+    "asymmetric_routed_segments": 0
+  },
+  "routed_length_coverage": {
+    "total_routed_m": 5343996.9,
+    "total_routed_km": 5344.0,
+    "with_maxspeed_m": 5091541.2,
+    "with_maxspeed_km": 5091.54,
+    "with_maxspeed_pct": 95.28,
+    "without_maxspeed_m": 252455.7,
+    "without_maxspeed_km": 252.46,
+    "without_maxspeed_pct": 4.72
+  },
+  "speed_distribution_buckets": {
+    "<=30": {
+      "length_m": 36718.8,
+      "length_km": 36.72,
+      "pct_of_routed": 0.69,
+      "pct_of_tagged": 0.72
+    },
+    "31-60": {
+      "length_m": 607576.5,
+      "length_km": 607.58,
+      "pct_of_routed": 11.37,
+      "pct_of_tagged": 11.93
+    },
+    "61-100": {
+      "length_m": 1675787.4,
+      "length_km": 1675.79,
+      "pct_of_routed": 31.36,
+      "pct_of_tagged": 32.91
+    },
+    ">100": {
+      "length_m": 2771458.5,
+      "length_km": 2771.46,
+      "pct_of_routed": 51.86,
+      "pct_of_tagged": 54.43
+    },
+    "untagged": {
+      "length_m": 252455.7,
+      "length_km": 252.46,
+      "pct_of_routed": 4.72,
+      "pct_of_tagged": null
+    }
+  },
+  "speed_distribution_exact_kmh": [
+    {
+      "maxspeed_kmh": 20,
+      "length_m": 20053.5,
+      "length_km": 20.05,
+      "pct_of_routed": 0.38,
+      "segments_count": 24
+    },
+    {
+      "maxspeed_kmh": 30,
+      "length_m": 16665.3,
+      "length_km": 16.67,
+      "pct_of_routed": 0.31,
+      "segments_count": 50
+    },
+    {
+      "maxspeed_kmh": 40,
+      "length_m": 45471.5,
+      "length_km": 45.47,
+      "pct_of_routed": 0.85,
+      "segments_count": 24
+    },
+    {
+      "maxspeed_kmh": 45,
+      "length_m": 25770.6,
+      "length_km": 25.77,
+      "pct_of_routed": 0.48,
+      "segments_count": 2
+    },
+    {
+      "maxspeed_kmh": 50,
+      "length_m": 228136.8,
+      "length_km": 228.14,
+      "pct_of_routed": 4.27,
+      "segments_count": 74
+    },
+    {
+      "maxspeed_kmh": 55,
+      "length_m": 23224.7,
+      "length_km": 23.22,
+      "pct_of_routed": 0.43,
+      "segments_count": 7
+    },
+    {
+      "maxspeed_kmh": 60,
+      "length_m": 284972.9,
+      "length_km": 284.97,
+      "pct_of_routed": 5.33,
+      "segments_count": 95
+    },
+    {
+      "maxspeed_kmh": 65,
+      "length_m": 2473.7,
+      "length_km": 2.47,
+      "pct_of_routed": 0.05,
+      "segments_count": 4
+    },
+    {
+      "maxspeed_kmh": 70,
+      "length_m": 375288.8,
+      "length_km": 375.29,
+      "pct_of_routed": 7.02,
+      "segments_count": 132
+    },
+    {
+      "maxspeed_kmh": 80,
+      "length_m": 569667.8,
+      "length_km": 569.67,
+      "pct_of_routed": 10.66,
+      "segments_count": 144
+    },
+    {
+      "maxspeed_kmh": 85,
+      "length_m": 15653.6,
+      "length_km": 15.65,
+      "pct_of_routed": 0.29,
+      "segments_count": 2
+    },
+    {
+      "maxspeed_kmh": 90,
+      "length_m": 217403.9,
+      "length_km": 217.4,
+      "pct_of_routed": 4.07,
+      "segments_count": 91
+    },
+    {
+      "maxspeed_kmh": 95,
+      "length_m": 12194.8,
+      "length_km": 12.19,
+      "pct_of_routed": 0.23,
+      "segments_count": 13
+    },
+    {
+      "maxspeed_kmh": 100,
+      "length_m": 483104.8,
+      "length_km": 483.1,
+      "pct_of_routed": 9.04,
+      "segments_count": 131
+    },
+    {
+      "maxspeed_kmh": 105,
+      "length_m": 183373.2,
+      "length_km": 183.37,
+      "pct_of_routed": 3.43,
+      "segments_count": 47
+    },
+    {
+      "maxspeed_kmh": 110,
+      "length_m": 183647.6,
+      "length_km": 183.65,
+      "pct_of_routed": 3.44,
+      "segments_count": 67
+    },
+    {
+      "maxspeed_kmh": 115,
+      "length_m": 44149.8,
+      "length_km": 44.15,
+      "pct_of_routed": 0.83,
+      "segments_count": 15
+    },
+    {
+      "maxspeed_kmh": 120,
+      "length_m": 2360287.9,
+      "length_km": 2360.29,
+      "pct_of_routed": 44.17,
+      "segments_count": 384
+    }
+  ],
+  "lowest_coverage_segments_top15": [
+    {
+      "pair": "CN->CNP",
+      "length_m": 1621.3,
+      "tagged_m": 763.9,
+      "untagged_m": 857.4,
+      "coverage_pct": 47.12
+    },
+    {
+      "pair": "SMT->SMC",
+      "length_m": 1740.8,
+      "tagged_m": 949.8,
+      "untagged_m": 791.0,
+      "coverage_pct": 54.56
+    },
+    {
+      "pair": "CNP->CN",
+      "length_m": 1620.9,
+      "tagged_m": 891.5,
+      "untagged_m": 729.4,
+      "coverage_pct": 55.0
+    },
+    {
+      "pair": "SMC->SMT",
+      "length_m": 1740.3,
+      "tagged_m": 1092.8,
+      "untagged_m": 647.5,
+      "coverage_pct": 62.79
+    },
+    {
+      "pair": "KOS->KLI",
+      "length_m": 3945.5,
+      "tagged_m": 2539.3,
+      "untagged_m": 1406.2,
+      "coverage_pct": 64.36
+    },
+    {
+      "pair": "NBO->GBN",
+      "length_m": 1575.2,
+      "tagged_m": 1046.9,
+      "untagged_m": 528.3,
+      "coverage_pct": 66.46
+    },
+    {
+      "pair": "GBN->NBO",
+      "length_m": 1571.6,
+      "tagged_m": 1051.1,
+      "untagged_m": 520.5,
+      "coverage_pct": 66.88
+    },
+    {
+      "pair": "KLI->KOS",
+      "length_m": 3946.3,
+      "tagged_m": 2662.8,
+      "untagged_m": 1283.5,
+      "coverage_pct": 67.48
+    },
+    {
+      "pair": "YK->LPN",
+      "length_m": 1269.6,
+      "tagged_m": 882.4,
+      "untagged_m": 387.2,
+      "coverage_pct": 69.5
+    },
+    {
+      "pair": "KM->SOA",
+      "length_m": 3330.7,
+      "tagged_m": 2398.3,
+      "untagged_m": 932.4,
+      "coverage_pct": 72.01
+    },
+    {
+      "pair": "TRK->KDN",
+      "length_m": 4595.7,
+      "tagged_m": 3447.3,
+      "untagged_m": 1148.4,
+      "coverage_pct": 75.01
+    },
+    {
+      "pair": "KDN->TRK",
+      "length_m": 4595.7,
+      "tagged_m": 3447.4,
+      "untagged_m": 1148.3,
+      "coverage_pct": 75.01
+    },
+    {
+      "pair": "TLM->CKR",
+      "length_m": 3828.4,
+      "tagged_m": 2892.2,
+      "untagged_m": 936.2,
+      "coverage_pct": 75.55
+    },
+    {
+      "pair": "SB->SGU",
+      "length_m": 3525.7,
+      "tagged_m": 2664.0,
+      "untagged_m": 861.7,
+      "coverage_pct": 75.56
+    },
+    {
+      "pair": "CTH->KAC",
+      "length_m": 2337.1,
+      "tagged_m": 1783.4,
+      "untagged_m": 553.7,
+      "coverage_pct": 76.31
+    }
+  ],
+  "ckp_cbr_diagnostic": {
+    "ka376": {
+      "trip_id": "b2-376-v1-01",
+      "train_no": "376",
+      "name": "Commuter Line Walahar",
+      "book": 2,
+      "service_class": "reguler",
+      "relation": "CKR-PWK",
+      "ckp_stop": {
+        "seq": 8,
+        "station_code": "CKP",
+        "arrive": "12:29:00",
+        "depart": "12:31:00",
+        "stop_type": "stop",
+        "speed_raw": "90"
+      },
+      "cbr_stop": {
+        "seq": 9,
+        "station_code": "CBR",
+        "arrive": "12:40:00",
+        "depart": "12:42:00",
+        "stop_type": "stop",
+        "speed_raw": "90"
+      },
+      "scheduled_duration_s": 540,
+      "gapeka_printed_max_kmh": 90.0
+    },
+    "db_segment": {
+      "canonical_from": "CKP",
+      "canonical_to": "CBR",
+      "travel_direction": "CKP -> CBR",
+      "reversed_relative_to_db": false,
+      "quality": "osm_routed",
+      "length_m": 7677.1,
+      "straight_m": 7228.2,
+      "detour_ratio": 1.062,
+      "source_way_ids_canonical": [
+        1087424938,
+        1560292493,
+        1302914115,
+        1302914116,
+        1272828858,
+        1302793484,
+        1302694503,
+        1180153164,
+        1272828855,
+        350355790,
+        1180153163,
+        1232644946,
+        1180153165,
+        1232644944
+      ],
+      "speed_profile_canonical": [
+        [
+          254.2,
+          null
+        ],
+        [
+          344.5,
+          30
+        ],
+        [
+          354.8,
+          50
+        ],
+        [
+          1203.5,
+          100
+        ],
+        [
+          1281.6,
+          null
+        ],
+        [
+          5322.9,
+          100
+        ],
+        [
+          7119.8,
+          80
+        ],
+        [
+          7174.5,
+          null
+        ],
+        [
+          7208.2,
+          80
+        ],
+        [
+          7677.1,
+          null
+        ]
+      ],
+      "speed_profile_rev_stored": null,
+      "speed_profile_ckp_to_cbr": [
+        [
+          254.2,
+          null
+        ],
+        [
+          344.5,
+          30
+        ],
+        [
+          354.8,
+          50
+        ],
+        [
+          1203.5,
+          100
+        ],
+        [
+          1281.6,
+          null
+        ],
+        [
+          5322.9,
+          100
+        ],
+        [
+          7119.8,
+          80
+        ],
+        [
+          7174.5,
+          null
+        ],
+        [
+          7208.2,
+          80
+        ],
+        [
+          7677.1,
+          null
+        ]
+      ]
+    },
+    "snaps": {
+      "CKP": {
+        "in_snap_pins_yaml": false,
+        "pinned_way_id": null,
+        "band": "ok",
+        "snap_distance_m": 20.6,
+        "snapped_way_id": 1087424938,
+        "snapped_way_service": "siding",
+        "snapped_way_name": null,
+        "snapped_way_maxspeed_raw": null,
+        "snapped_way_maxspeed_kmh": null
+      },
+      "CBR": {
+        "in_snap_pins_yaml": false,
+        "pinned_way_id": null,
+        "band": "ok",
+        "snap_distance_m": 51.9,
+        "snapped_way_id": 1232644944,
+        "snapped_way_service": "siding",
+        "snapped_way_name": null,
+        "snapped_way_maxspeed_raw": null,
+        "snapped_way_maxspeed_kmh": null
+      }
+    },
+    "routed_way_runs_ckp_to_cbr": [
+      {
+        "way_id": 1087424938,
+        "name": null,
+        "service": "siding",
+        "maxspeed_tags": {},
+        "maxspeed_forward_kmh": null,
+        "maxspeed_backward_kmh": null,
+        "effective_kmh": null,
+        "start_s_m": 0.0,
+        "end_s_m": 17.0,
+        "length_m": 17.0,
+        "hops": 1
+      },
+      {
+        "way_id": 1560292493,
+        "name": null,
+        "service": "siding",
+        "maxspeed_tags": {},
+        "maxspeed_forward_kmh": null,
+        "maxspeed_backward_kmh": null,
+        "effective_kmh": null,
+        "start_s_m": 17.0,
+        "end_s_m": 87.6,
+        "length_m": 70.6,
+        "hops": 3
+      },
+      {
+        "way_id": 1302914115,
+        "name": null,
+        "service": "siding",
+        "maxspeed_tags": {},
+        "maxspeed_forward_kmh": null,
+        "maxspeed_backward_kmh": null,
+        "effective_kmh": null,
+        "start_s_m": 87.6,
+        "end_s_m": 215.3,
+        "length_m": 127.7,
+        "hops": 3
+      },
+      {
+        "way_id": 1302914116,
+        "name": null,
+        "service": "siding",
+        "maxspeed_tags": {},
+        "maxspeed_forward_kmh": null,
+        "maxspeed_backward_kmh": null,
+        "effective_kmh": null,
+        "start_s_m": 215.3,
+        "end_s_m": 254.2,
+        "length_m": 38.9,
+        "hops": 1
+      },
+      {
+        "way_id": 1272828858,
+        "name": null,
+        "service": "crossover",
+        "maxspeed_tags": {
+          "maxspeed": "30"
+        },
+        "maxspeed_forward_kmh": 30,
+        "maxspeed_backward_kmh": 30,
+        "effective_kmh": 30,
+        "start_s_m": 254.2,
+        "end_s_m": 316.7,
+        "length_m": 62.4,
+        "hops": 1
+      },
+      {
+        "way_id": 1302793484,
+        "name": null,
+        "service": "crossover",
+        "maxspeed_tags": {
+          "maxspeed": "30"
+        },
+        "maxspeed_forward_kmh": 30,
+        "maxspeed_backward_kmh": 30,
+        "effective_kmh": 30,
+        "start_s_m": 316.7,
+        "end_s_m": 344.5,
+        "length_m": 27.8,
+        "hops": 1
+      },
+      {
+        "way_id": 1302694503,
+        "name": "Jalur Kereta Api Cikampek–Cirebon",
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "50"
+        },
+        "maxspeed_forward_kmh": 50,
+        "maxspeed_backward_kmh": 50,
+        "effective_kmh": 50,
+        "start_s_m": 344.5,
+        "end_s_m": 354.8,
+        "length_m": 10.3,
+        "hops": 1
+      },
+      {
+        "way_id": 1180153164,
+        "name": "Jalur Kereta Api Cikampek–Padalarang",
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "100"
+        },
+        "maxspeed_forward_kmh": 100,
+        "maxspeed_backward_kmh": 100,
+        "effective_kmh": 100,
+        "start_s_m": 354.8,
+        "end_s_m": 1203.5,
+        "length_m": 848.6,
+        "hops": 28
+      },
+      {
+        "way_id": 1272828855,
+        "name": null,
+        "service": "crossover",
+        "maxspeed_tags": {},
+        "maxspeed_forward_kmh": null,
+        "maxspeed_backward_kmh": null,
+        "effective_kmh": null,
+        "start_s_m": 1203.5,
+        "end_s_m": 1281.6,
+        "length_m": 78.2,
+        "hops": 2
+      },
+      {
+        "way_id": 350355790,
+        "name": "Jalur Kereta Api Cikampek–Padalarang",
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "30"
+        },
+        "maxspeed_forward_kmh": 30,
+        "maxspeed_backward_kmh": 30,
+        "effective_kmh": 100,
+        "start_s_m": 1281.6,
+        "end_s_m": 5322.9,
+        "length_m": 4041.1,
+        "hops": 57
+      },
+      {
+        "way_id": 1180153163,
+        "name": "Jalur Kereta Api Cikampek–Padalarang",
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "80"
+        },
+        "maxspeed_forward_kmh": 80,
+        "maxspeed_backward_kmh": 80,
+        "effective_kmh": 80,
+        "start_s_m": 5322.9,
+        "end_s_m": 7119.8,
+        "length_m": 1796.9,
+        "hops": 33
+      },
+      {
+        "way_id": 1232644946,
+        "name": null,
+        "service": "crossover",
+        "maxspeed_tags": {},
+        "maxspeed_forward_kmh": null,
+        "maxspeed_backward_kmh": null,
+        "effective_kmh": null,
+        "start_s_m": 7119.8,
+        "end_s_m": 7174.5,
+        "length_m": 54.8,
+        "hops": 1
+      },
+      {
+        "way_id": 1180153165,
+        "name": "Jalur Kereta Api Cikampek–Padalarang",
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "80"
+        },
+        "maxspeed_forward_kmh": 80,
+        "maxspeed_backward_kmh": 80,
+        "effective_kmh": 80,
+        "start_s_m": 7174.5,
+        "end_s_m": 7208.2,
+        "length_m": 33.7,
+        "hops": 1
+      },
+      {
+        "way_id": 1232644944,
+        "name": null,
+        "service": "siding",
+        "maxspeed_tags": {},
+        "maxspeed_forward_kmh": null,
+        "maxspeed_backward_kmh": null,
+        "effective_kmh": null,
+        "start_s_m": 7208.2,
+        "end_s_m": 7677.1,
+        "length_m": 468.9,
+        "hops": 14
+      }
+    ],
+    "routed_length_by_speed_kmh_m": {
+      "untagged": 856.1,
+      "30": 90.2,
+      "50": 10.3,
+      "100": 4889.7,
+      "80": 1830.6
+    },
+    "corridor_parallel_ways": [
+      {
+        "way_id": 1180153164,
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "100"
+        },
+        "maxspeed_forward_kmh": 100,
+        "maxspeed_backward_kmh": 100,
+        "total_way_length_m": 4965.4,
+        "used_in_routed_segment": true,
+        "used_length_m": 848.6
+      },
+      {
+        "way_id": 350355790,
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "30"
+        },
+        "maxspeed_forward_kmh": 30,
+        "maxspeed_backward_kmh": 30,
+        "total_way_length_m": 4617.4,
+        "used_in_routed_segment": true,
+        "used_length_m": 4041.1
+      },
+      {
+        "way_id": 1180153165,
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "80"
+        },
+        "maxspeed_forward_kmh": 80,
+        "maxspeed_backward_kmh": 80,
+        "total_way_length_m": 1888.7,
+        "used_in_routed_segment": true,
+        "used_length_m": 33.7
+      },
+      {
+        "way_id": 1180153163,
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "80"
+        },
+        "maxspeed_forward_kmh": 80,
+        "maxspeed_backward_kmh": 80,
+        "total_way_length_m": 1796.9,
+        "used_in_routed_segment": true,
+        "used_length_m": 1796.9
+      },
+      {
+        "way_id": 1302684769,
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "80"
+        },
+        "maxspeed_forward_kmh": 80,
+        "maxspeed_backward_kmh": 80,
+        "total_way_length_m": 797.9,
+        "used_in_routed_segment": false,
+        "used_length_m": 0
+      },
+      {
+        "way_id": 1087424932,
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "120"
+        },
+        "maxspeed_forward_kmh": 120,
+        "maxspeed_backward_kmh": 120,
+        "total_way_length_m": 605.9,
+        "used_in_routed_segment": false,
+        "used_length_m": 0
+      },
+      {
+        "way_id": 1302684768,
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "80"
+        },
+        "maxspeed_forward_kmh": 80,
+        "maxspeed_backward_kmh": 80,
+        "total_way_length_m": 594.5,
+        "used_in_routed_segment": false,
+        "used_length_m": 0
+      },
+      {
+        "way_id": 1580326948,
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "30"
+        },
+        "maxspeed_forward_kmh": 30,
+        "maxspeed_backward_kmh": 30,
+        "total_way_length_m": 446.3,
+        "used_in_routed_segment": false,
+        "used_length_m": 0
+      },
+      {
+        "way_id": 1302684777,
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "80"
+        },
+        "maxspeed_forward_kmh": 80,
+        "maxspeed_backward_kmh": 80,
+        "total_way_length_m": 398.4,
+        "used_in_routed_segment": false,
+        "used_length_m": 0
+      },
+      {
+        "way_id": 1302684776,
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "80"
+        },
+        "maxspeed_forward_kmh": 80,
+        "maxspeed_backward_kmh": 80,
+        "total_way_length_m": 282.8,
+        "used_in_routed_segment": false,
+        "used_length_m": 0
+      },
+      {
+        "way_id": 1580326949,
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "30"
+        },
+        "maxspeed_forward_kmh": 30,
+        "maxspeed_backward_kmh": 30,
+        "total_way_length_m": 91.3,
+        "used_in_routed_segment": false,
+        "used_length_m": 0
+      },
+      {
+        "way_id": 1302793481,
+        "service": "mainline",
+        "maxspeed_tags": {
+          "maxspeed": "30"
+        },
+        "maxspeed_forward_kmh": 30,
+        "maxspeed_backward_kmh": 30,
+        "total_way_length_m": 33.5,
+        "used_in_routed_segment": false,
+        "used_length_m": 0
+      }
+    ],
+    "timing_feasibility": {
+      "scheduled_duration_s": 540,
+      "implied_average_kmh": 51.2,
+      "time_required_on_30kmh_spans_alone_s": 10.8,
+      "min_travel_s_with_gapeka_cap": 323.8,
+      "feasible_within_scheduled_duration": true
+    },
+    "counterfactual_avoiding_30kmh_way": {
+      "excluded_way_id": 350355790,
+      "routed_length_m": 7677.8,
+      "delta_length_m": 0.7,
+      "way_ids": [
+        1087424938,
+        1560292493,
+        1302914115,
+        1302914116,
+        1272828858,
+        1302793484,
+        1302694503,
+        1180153164,
+        1180153165,
+        1232644944
+      ],
+      "speed_profile_ckp_to_cbr": [
+        [
+          254.2,
+          null
+        ],
+        [
+          344.5,
+          30
+        ],
+        [
+          354.8,
+          50
+        ],
+        [
+          5320.2,
+          100
+        ],
+        [
+          7208.9,
+          80
+        ],
+        [
+          7677.8,
+          null
+        ]
+      ],
+      "min_travel_s_with_gapeka_cap": 324.1,
+      "feasible_within_scheduled_duration": true
+    },
+    "selection_summary": "Neither CKP nor CBR is pinned in snap_pins.yaml (both snapped to station sidings). Under ADR 016 directed Right-Hand Running (RHT), CKP -> CBR exits the east siding on way 1180153164 for 848.6 m, then takes forward crossover way 1272828855 onto its right-hand west track (way 350355790, OSM raw maxspeed=30 overridden to 100 km/h via data/config/taspat_overrides.yaml, 4041.1 m) + way 1180153163 (80 km/h); CBR -> CKP stays on its right-hand east track (way 1180153164, 100 km/h)."
+  }
+}

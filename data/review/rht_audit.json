@@ -1,0 +1,3470 @@
+{
+  "baseline_adr15_conflicts": {
+    "by_resolution": {
+      "fallback_trapezoid_v1": 168,
+      "feasible": 19418,
+      "floor_relaxation": 276
+    },
+    "conflict_pct": 2.24,
+    "mainline_only": 13,
+    "total_conflicts": 444,
+    "total_timed_legs": 19862,
+    "with_crossover": 158,
+    "with_crossover_or_siding": 431,
+    "with_siding": 426
+  },
+  "ckp_cbr_diagnostic": {
+    "all_trains_summary": {
+      "CBR->CKP": {
+        "feasible": 19,
+        "total": 19
+      },
+      "CKP->CBR": {
+        "conflict_floor_relaxation": 19,
+        "total": 19
+      }
+    },
+    "corridor_ways": {
+      "1180153163": {
+        "heading_NW_CBR_to_CKP": {
+          "explicit_osm": {
+            "against": 33
+          },
+          "geometric_rht": {
+            "left": 33
+          }
+        },
+        "heading_SE_CKP_to_CBR": {
+          "explicit_osm": {
+            "preferred": 33
+          },
+          "geometric_rht": {
+            "right": 33
+          }
+        },
+        "length_m": 1796.9,
+        "maxspeed_backward_kmh": 80,
+        "maxspeed_forward_kmh": 80,
+        "osm_node_order_heading": "SE (CKP->CBR)",
+        "osm_tags": {
+          "electrified": "no",
+          "gauge": "1067",
+          "maxspeed": "80",
+          "name": "Jalur Kereta Api Cikampek\u2013Padalarang",
+          "operator": "Kereta Api Indonesia",
+          "owner": "Direktorat Jenderal Perkeretaapian Kementerian Perhubungan Republik Indonesia",
+          "railway": "rail",
+          "railway:bidirectional": "signals",
+          "railway:preferred_direction": "forward",
+          "railway:traffic_mode": "mixed",
+          "sleeper:material": "concrete",
+          "usage": "main",
+          "wikidata": "Q19726782",
+          "wikipedia": "id:Jalur kereta api Jakarta\u2013Cikampek\u2013Padalarang"
+        },
+        "service": "mainline"
+      },
+      "1180153164": {
+        "heading_NW_CBR_to_CKP": {
+          "explicit_osm": {
+            "preferred": 86
+          },
+          "geometric_rht": {
+            "middle": 3,
+            "right": 83
+          }
+        },
+        "heading_SE_CKP_to_CBR": {
+          "explicit_osm": {
+            "against": 86
+          },
+          "geometric_rht": {
+            "left": 83,
+            "middle": 3
+          }
+        },
+        "length_m": 4965.4,
+        "maxspeed_backward_kmh": 100,
+        "maxspeed_forward_kmh": 100,
+        "osm_node_order_heading": "NW (CBR->CKP)",
+        "osm_tags": {
+          "electrified": "no",
+          "gauge": "1067",
+          "maxspeed": "100",
+          "name": "Jalur Kereta Api Cikampek\u2013Padalarang",
+          "operator": "Kereta Api Indonesia",
+          "owner": "Direktorat Jenderal Perkeretaapian Kementerian Perhubungan Republik Indonesia",
+          "railway": "rail",
+          "railway:bidirectional": "signals",
+          "railway:preferred_direction": "forward",
+          "railway:traffic_mode": "mixed",
+          "sleeper:material": "concrete",
+          "usage": "main",
+          "wikidata": "Q19726782",
+          "wikipedia": "id:Jalur kereta api Jakarta\u2013Cikampek\u2013Padalarang"
+        },
+        "service": "mainline"
+      },
+      "1180153165": {
+        "heading_NW_CBR_to_CKP": {
+          "explicit_osm": {
+            "preferred": 36
+          },
+          "geometric_rht": {
+            "right": 36
+          }
+        },
+        "heading_SE_CKP_to_CBR": {
+          "explicit_osm": {
+            "against": 36
+          },
+          "geometric_rht": {
+            "left": 36
+          }
+        },
+        "length_m": 1888.7,
+        "maxspeed_backward_kmh": 80,
+        "maxspeed_forward_kmh": 80,
+        "osm_node_order_heading": "NW (CBR->CKP)",
+        "osm_tags": {
+          "electrified": "no",
+          "gauge": "1067",
+          "maxspeed": "80",
+          "name": "Jalur Kereta Api Cikampek\u2013Padalarang",
+          "operator": "Kereta Api Indonesia",
+          "owner": "Direktorat Jenderal Perkeretaapian Kementerian Perhubungan Republik Indonesia",
+          "railway": "rail",
+          "railway:bidirectional": "signals",
+          "railway:preferred_direction": "forward",
+          "railway:traffic_mode": "mixed",
+          "sleeper:material": "concrete",
+          "usage": "main",
+          "wikidata": "Q19726782",
+          "wikipedia": "id:Jalur kereta api Jakarta\u2013Cikampek\u2013Padalarang"
+        },
+        "service": "mainline"
+      },
+      "1272828855": {
+        "heading_NW_CBR_to_CKP": {
+          "explicit_osm": {
+            "none": 2
+          },
+          "geometric_rht": {
+            "non_mainline": 2
+          }
+        },
+        "heading_SE_CKP_to_CBR": {
+          "explicit_osm": {
+            "none": 2
+          },
+          "geometric_rht": {
+            "non_mainline": 2
+          }
+        },
+        "length_m": 78.1,
+        "maxspeed_backward_kmh": null,
+        "maxspeed_forward_kmh": null,
+        "osm_node_order_heading": "NW (CBR->CKP)",
+        "osm_tags": {
+          "railway": "rail",
+          "service": "crossover"
+        },
+        "service": "crossover"
+      },
+      "350355790": {
+        "heading_NW_CBR_to_CKP": {
+          "explicit_osm": {
+            "against": 71
+          },
+          "geometric_rht": {
+            "left": 71
+          }
+        },
+        "heading_SE_CKP_to_CBR": {
+          "explicit_osm": {
+            "preferred": 71
+          },
+          "geometric_rht": {
+            "right": 71
+          }
+        },
+        "length_m": 4617.4,
+        "maxspeed_backward_kmh": 30,
+        "maxspeed_forward_kmh": 30,
+        "osm_node_order_heading": "SE (CKP->CBR)",
+        "osm_tags": {
+          "electrified": "no",
+          "gauge": "1067",
+          "maxspeed": "30",
+          "name": "Jalur Kereta Api Cikampek\u2013Padalarang",
+          "operator": "Kereta Api Indonesia",
+          "owner": "Direktorat Jenderal Perkeretaapian Kementerian Perhubungan Republik Indonesia",
+          "railway": "rail",
+          "railway:bidirectional": "signals",
+          "railway:preferred_direction": "forward",
+          "railway:traffic_mode": "mixed",
+          "sleeper:material": "concrete",
+          "usage": "main",
+          "wikidata": "Q19726782",
+          "wikipedia": "id:Jalur kereta api Jakarta\u2013Cikampek\u2013Padalarang"
+        },
+        "service": "mainline"
+      }
+    },
+    "directed_segments_at_recommended_rht": {
+      "CBR->CKP": {
+        "detour_ratio": 1.062,
+        "length_m": 7677.8,
+        "ml_len_by_side_m": {
+          "middle": 78.4,
+          "right": 6786.1
+        },
+        "quality": "osm_routed",
+        "service_counts": {
+          "crossover": 2,
+          "mainline": 123,
+          "siding": 22
+        },
+        "source_way_ids": [
+          1232644944,
+          1180153165,
+          1180153164,
+          1302694503,
+          1302793484,
+          1272828858,
+          1302914116,
+          1302914115,
+          1560292493,
+          1087424938
+        ],
+        "speed_profile": [
+          [
+            468.9,
+            null
+          ],
+          [
+            2357.6,
+            80
+          ],
+          [
+            7323.1,
+            100
+          ],
+          [
+            7333.4,
+            50
+          ],
+          [
+            7423.6,
+            30
+          ],
+          [
+            7677.8,
+            null
+          ]
+        ],
+        "straight_m": 7228.2
+      },
+      "CKP->CBR": {
+        "detour_ratio": 1.062,
+        "length_m": 7677.1,
+        "ml_len_by_side_m": {
+          "left": 814.3,
+          "middle": 78.4,
+          "right": 5838.1
+        },
+        "quality": "osm_routed",
+        "service_counts": {
+          "crossover": 5,
+          "mainline": 120,
+          "siding": 22
+        },
+        "source_way_ids": [
+          1087424938,
+          1560292493,
+          1302914115,
+          1302914116,
+          1272828858,
+          1302793484,
+          1302694503,
+          1180153164,
+          1272828855,
+          350355790,
+          1180153163,
+          1232644946,
+          1180153165,
+          1232644944
+        ],
+        "speed_profile": [
+          [
+            254.2,
+            null
+          ],
+          [
+            344.5,
+            30
+          ],
+          [
+            354.8,
+            50
+          ],
+          [
+            1203.5,
+            100
+          ],
+          [
+            1281.6,
+            null
+          ],
+          [
+            5322.9,
+            30
+          ],
+          [
+            7119.8,
+            80
+          ],
+          [
+            7174.5,
+            null
+          ],
+          [
+            7208.2,
+            80
+          ],
+          [
+            7677.1,
+            null
+          ]
+        ],
+        "straight_m": 7228.2
+      }
+    },
+    "reference_trains": [
+      {
+        "current_adr15_undirected": {
+          "cruise_kmh": 59.14,
+          "length_m": 7677.8,
+          "min_time_s": 324.52,
+          "resolution": "feasible",
+          "source_way_ids": [
+            1232644944,
+            1180153165,
+            1180153164,
+            1302694503,
+            1302793484,
+            1272828858,
+            1302914116,
+            1302914115,
+            1560292493,
+            1087424938
+          ],
+          "taspat_conflict": false
+        },
+        "direction": "CBR -> CKP",
+        "from_station": {
+          "arrive": null,
+          "code": "CBR",
+          "depart": "13:55:00",
+          "max_speed_kmh": 100.0,
+          "speed_raw": "100",
+          "stop_type": "pass"
+        },
+        "implied_avg_kmh": 57.58,
+        "name": "Parahyangan",
+        "rht_right_track": {
+          "cruise_kmh": 59.14,
+          "length_m": 7677.8,
+          "midpoint_speed_kmh": 59.14,
+          "min_time_s": 324.52,
+          "peak_speed_kmh": 59.14,
+          "relaxed_floor_kmh": null,
+          "resolution": "feasible",
+          "source_way_ids": [
+            1232644944,
+            1180153165,
+            1180153164,
+            1302694503,
+            1302793484,
+            1272828858,
+            1302914116,
+            1302914115,
+            1560292493,
+            1087424938
+          ],
+          "speed_profile": [
+            [
+              468.9,
+              null
+            ],
+            [
+              2357.6,
+              80
+            ],
+            [
+              7323.1,
+              100
+            ],
+            [
+              7333.4,
+              50
+            ],
+            [
+              7423.6,
+              30
+            ],
+            [
+              7677.8,
+              null
+            ]
+          ],
+          "taspat_conflict": false,
+          "time_deficit_s": -155.48
+        },
+        "scheduled_duration_s": 480,
+        "to_station": {
+          "arrive": null,
+          "code": "CKP",
+          "depart": "14:03:00",
+          "stop_type": "pass"
+        },
+        "train_no": "137",
+        "trip_id": "b1-137-v1-01"
+      },
+      {
+        "current_adr15_undirected": {
+          "cruise_kmh": 59.14,
+          "length_m": 7677.8,
+          "min_time_s": 325.84,
+          "resolution": "feasible",
+          "source_way_ids": [
+            1087424938,
+            1560292493,
+            1302914115,
+            1302914116,
+            1272828858,
+            1302793484,
+            1302694503,
+            1180153164,
+            1180153165,
+            1232644944
+          ],
+          "taspat_conflict": false
+        },
+        "direction": "CKP -> CBR",
+        "from_station": {
+          "arrive": null,
+          "code": "CKP",
+          "depart": "08:44:00",
+          "max_speed_kmh": 100.0,
+          "speed_raw": "100",
+          "stop_type": "pass"
+        },
+        "implied_avg_kmh": 57.58,
+        "name": "Parahyangan",
+        "rht_right_track": {
+          "cruise_kmh": 100.0,
+          "length_m": 7677.1,
+          "midpoint_speed_kmh": 47.73,
+          "min_time_s": 683.42,
+          "peak_speed_kmh": 92.55,
+          "relaxed_floor_kmh": 47.73,
+          "resolution": "floor_relaxation",
+          "source_way_ids": [
+            1087424938,
+            1560292493,
+            1302914115,
+            1302914116,
+            1272828858,
+            1302793484,
+            1302694503,
+            1180153164,
+            1272828855,
+            350355790,
+            1180153163,
+            1232644946,
+            1180153165,
+            1232644944
+          ],
+          "speed_profile": [
+            [
+              254.2,
+              null
+            ],
+            [
+              344.5,
+              30
+            ],
+            [
+              354.8,
+              50
+            ],
+            [
+              1203.5,
+              100
+            ],
+            [
+              1281.6,
+              null
+            ],
+            [
+              5322.9,
+              30
+            ],
+            [
+              7119.8,
+              80
+            ],
+            [
+              7174.5,
+              null
+            ],
+            [
+              7208.2,
+              80
+            ],
+            [
+              7677.1,
+              null
+            ]
+          ],
+          "taspat_conflict": true,
+          "time_deficit_s": 203.42
+        },
+        "scheduled_duration_s": 480,
+        "to_station": {
+          "arrive": null,
+          "code": "CBR",
+          "depart": "08:52:00",
+          "stop_type": "pass"
+        },
+        "train_no": "138",
+        "trip_id": "b1-138-v1-01"
+      },
+      {
+        "current_adr15_undirected": {
+          "cruise_kmh": 61.28,
+          "length_m": 7677.8,
+          "min_time_s": 359.23,
+          "resolution": "feasible",
+          "source_way_ids": [
+            1087424938,
+            1560292493,
+            1302914115,
+            1302914116,
+            1272828858,
+            1302793484,
+            1302694503,
+            1180153164,
+            1180153165,
+            1232644944
+          ],
+          "taspat_conflict": false
+        },
+        "direction": "CKP -> CBR",
+        "from_station": {
+          "arrive": "11:22:00",
+          "code": "CKP",
+          "depart": "11:24:00",
+          "max_speed_kmh": 90.0,
+          "speed_raw": "90",
+          "stop_type": "stop"
+        },
+        "implied_avg_kmh": 57.58,
+        "name": "Serayu",
+        "rht_right_track": {
+          "cruise_kmh": 90.0,
+          "length_m": 7677.1,
+          "midpoint_speed_kmh": 50.51,
+          "min_time_s": 700.08,
+          "peak_speed_kmh": 80.0,
+          "relaxed_floor_kmh": 50.51,
+          "resolution": "floor_relaxation",
+          "source_way_ids": [
+            1087424938,
+            1560292493,
+            1302914115,
+            1302914116,
+            1272828858,
+            1302793484,
+            1302694503,
+            1180153164,
+            1272828855,
+            350355790,
+            1180153163,
+            1232644946,
+            1180153165,
+            1232644944
+          ],
+          "speed_profile": [
+            [
+              254.2,
+              null
+            ],
+            [
+              344.5,
+              30
+            ],
+            [
+              354.8,
+              50
+            ],
+            [
+              1203.5,
+              100
+            ],
+            [
+              1281.6,
+              null
+            ],
+            [
+              5322.9,
+              30
+            ],
+            [
+              7119.8,
+              80
+            ],
+            [
+              7174.5,
+              null
+            ],
+            [
+              7208.2,
+              80
+            ],
+            [
+              7677.1,
+              null
+            ]
+          ],
+          "taspat_conflict": true,
+          "time_deficit_s": 220.08
+        },
+        "scheduled_duration_s": 480,
+        "to_station": {
+          "arrive": null,
+          "code": "CBR",
+          "depart": "11:32:00",
+          "stop_type": "pass"
+        },
+        "train_no": "318",
+        "trip_id": "b1-318-v1-01"
+      },
+      {
+        "current_adr15_undirected": {
+          "cruise_kmh": 55.08,
+          "length_m": 7677.8,
+          "min_time_s": 379.74,
+          "resolution": "feasible",
+          "source_way_ids": [
+            1087424938,
+            1560292493,
+            1302914115,
+            1302914116,
+            1272828858,
+            1302793484,
+            1302694503,
+            1180153164,
+            1180153165,
+            1232644944
+          ],
+          "taspat_conflict": false
+        },
+        "direction": "CKP -> CBR",
+        "from_station": {
+          "arrive": "12:29:00",
+          "code": "CKP",
+          "depart": "12:31:00",
+          "max_speed_kmh": 90.0,
+          "speed_raw": "90",
+          "stop_type": "stop"
+        },
+        "implied_avg_kmh": 51.18,
+        "name": "Commuter Line Walahar",
+        "rht_right_track": {
+          "cruise_kmh": 90.0,
+          "length_m": 7677.1,
+          "midpoint_speed_kmh": 45.04,
+          "min_time_s": 720.6,
+          "peak_speed_kmh": 80.0,
+          "relaxed_floor_kmh": 45.04,
+          "resolution": "floor_relaxation",
+          "source_way_ids": [
+            1087424938,
+            1560292493,
+            1302914115,
+            1302914116,
+            1272828858,
+            1302793484,
+            1302694503,
+            1180153164,
+            1272828855,
+            350355790,
+            1180153163,
+            1232644946,
+            1180153165,
+            1232644944
+          ],
+          "speed_profile": [
+            [
+              254.2,
+              null
+            ],
+            [
+              344.5,
+              30
+            ],
+            [
+              354.8,
+              50
+            ],
+            [
+              1203.5,
+              100
+            ],
+            [
+              1281.6,
+              null
+            ],
+            [
+              5322.9,
+              30
+            ],
+            [
+              7119.8,
+              80
+            ],
+            [
+              7174.5,
+              null
+            ],
+            [
+              7208.2,
+              80
+            ],
+            [
+              7677.1,
+              null
+            ]
+          ],
+          "taspat_conflict": true,
+          "time_deficit_s": 180.6
+        },
+        "scheduled_duration_s": 540,
+        "to_station": {
+          "arrive": "12:40:00",
+          "code": "CBR",
+          "depart": "12:42:00",
+          "stop_type": "stop"
+        },
+        "train_no": "376",
+        "trip_id": "b2-376-v1-01"
+      }
+    ]
+  },
+  "explicit_vs_geometric_crosscheck": {
+    "oneway": {
+      "disagree_ways_count": 0,
+      "disagree_ways_sample": [],
+      "double_track_edge_agreement_pct": 100.0,
+      "double_track_length_agreement_pct": 100.0,
+      "mainline_ways_checked": 55,
+      "preferred_dir_edge_counts": {
+        "right": 274
+      },
+      "preferred_dir_edge_km": {
+        "right": 19.33
+      },
+      "way_majority_class": {
+        "right": 55
+      }
+    },
+    "railway:preferred_direction": {
+      "disagree_ways_count": 8,
+      "disagree_ways_sample": [
+        {
+          "all_dir_tags": {
+            "railway:preferred_direction": "forward",
+            "railway:track_ref": "2",
+            "usage": "main"
+          },
+          "edge_counts": {
+            "left": 3
+          },
+          "length_m": 825.0,
+          "tag": "railway:preferred_direction=forward",
+          "way_id": 1104968880
+        },
+        {
+          "all_dir_tags": {
+            "railway:bidirectional": "signals",
+            "railway:preferred_direction": "forward",
+            "usage": "main"
+          },
+          "edge_counts": {
+            "left": 1
+          },
+          "length_m": 132.0,
+          "tag": "railway:preferred_direction=forward",
+          "way_id": 808504476
+        },
+        {
+          "all_dir_tags": {
+            "railway:bidirectional": "signals",
+            "railway:preferred_direction": "forward",
+            "railway:track_ref": "2",
+            "usage": "main"
+          },
+          "edge_counts": {
+            "left": 2
+          },
+          "length_m": 124.2,
+          "tag": "railway:preferred_direction=forward",
+          "way_id": 190197699
+        },
+        {
+          "all_dir_tags": {
+            "railway:bidirectional": "signals",
+            "railway:preferred_direction": "forward",
+            "usage": "main"
+          },
+          "edge_counts": {
+            "left": 1,
+            "single": 1
+          },
+          "length_m": 79.4,
+          "tag": "railway:preferred_direction=forward",
+          "way_id": 1193145690
+        },
+        {
+          "all_dir_tags": {
+            "railway:bidirectional": "signals",
+            "railway:preferred_direction": "forward",
+            "usage": "main"
+          },
+          "edge_counts": {
+            "left": 1
+          },
+          "length_m": 32.7,
+          "tag": "railway:preferred_direction=forward",
+          "way_id": 424143749
+        },
+        {
+          "all_dir_tags": {
+            "railway:bidirectional": "signals",
+            "railway:preferred_direction": "forward",
+            "usage": "main"
+          },
+          "edge_counts": {
+            "left": 1
+          },
+          "length_m": 31.4,
+          "tag": "railway:preferred_direction=forward",
+          "way_id": 691366653
+        },
+        {
+          "all_dir_tags": {
+            "railway:bidirectional": "signals",
+            "railway:preferred_direction": "forward",
+            "usage": "main"
+          },
+          "edge_counts": {
+            "left": 1
+          },
+          "length_m": 26.1,
+          "tag": "railway:preferred_direction=forward",
+          "way_id": 602818680
+        },
+        {
+          "all_dir_tags": {
+            "railway:bidirectional": "signals",
+            "railway:preferred_direction": "forward",
+            "usage": "main"
+          },
+          "edge_counts": {
+            "left": 1
+          },
+          "length_m": 15.7,
+          "tag": "railway:preferred_direction=forward",
+          "way_id": 1335744796
+        }
+      ],
+      "double_track_edge_agreement_pct": 99.88,
+      "double_track_length_agreement_pct": 99.93,
+      "mainline_ways_checked": 5037,
+      "preferred_dir_edge_counts": {
+        "left": 32,
+        "middle": 995,
+        "right": 25993,
+        "single": 205
+      },
+      "preferred_dir_edge_km": {
+        "left": 2.14,
+        "middle": 65.12,
+        "right": 3218.37,
+        "single": 11.03
+      },
+      "way_majority_class": {
+        "left": 8,
+        "middle": 221,
+        "right": 4776,
+        "single": 32
+      }
+    }
+  },
+  "generated_by": "scratch/rht_audit.py (Session A read-only audit)",
+  "geometric_rht_detector": {
+    "directed_edge_counts": {
+      "left": 30629,
+      "middle": 3072,
+      "right": 30629,
+      "single": 28408
+    },
+    "directed_edge_km": {
+      "left": 3561.56,
+      "middle": 171.37,
+      "right": 3561.56,
+      "single": 2491.16
+    },
+    "directed_edge_pct": {
+      "left": 33.03,
+      "middle": 3.31,
+      "right": 33.03,
+      "single": 30.63
+    },
+    "lateral_separation_m": {
+      "p10": 3.83,
+      "p50": 4.99,
+      "p90": 7.92,
+      "p95": 9.46,
+      "samples": 32165
+    },
+    "mainline_directed_edges": 92738,
+    "mainline_undirected_edges": 46369,
+    "mainline_undirected_km": 4892.83,
+    "params": {
+      "max_bearing_deg": 20.0,
+      "max_lat_m": 20.0,
+      "min_lat_m": 2.5
+    },
+    "runtime_seconds": 0.43,
+    "undirected_track_class_km": {
+      "double_outer_track_km": 3561.56,
+      "middle_track_km": 85.69,
+      "single_track_km": 1245.58
+    }
+  },
+  "pbf_directional_metadata": {
+    "ckp_cbr_full_tags": {
+      "1180153163": {
+        "electrified": "no",
+        "gauge": "1067",
+        "maxspeed": "80",
+        "name": "Jalur Kereta Api Cikampek\u2013Padalarang",
+        "operator": "Kereta Api Indonesia",
+        "owner": "Direktorat Jenderal Perkeretaapian Kementerian Perhubungan Republik Indonesia",
+        "railway": "rail",
+        "railway:bidirectional": "signals",
+        "railway:preferred_direction": "forward",
+        "railway:traffic_mode": "mixed",
+        "sleeper:material": "concrete",
+        "usage": "main",
+        "wikidata": "Q19726782",
+        "wikipedia": "id:Jalur kereta api Jakarta\u2013Cikampek\u2013Padalarang"
+      },
+      "1180153164": {
+        "electrified": "no",
+        "gauge": "1067",
+        "maxspeed": "100",
+        "name": "Jalur Kereta Api Cikampek\u2013Padalarang",
+        "operator": "Kereta Api Indonesia",
+        "owner": "Direktorat Jenderal Perkeretaapian Kementerian Perhubungan Republik Indonesia",
+        "railway": "rail",
+        "railway:bidirectional": "signals",
+        "railway:preferred_direction": "forward",
+        "railway:traffic_mode": "mixed",
+        "sleeper:material": "concrete",
+        "usage": "main",
+        "wikidata": "Q19726782",
+        "wikipedia": "id:Jalur kereta api Jakarta\u2013Cikampek\u2013Padalarang"
+      },
+      "1180153165": {
+        "electrified": "no",
+        "gauge": "1067",
+        "maxspeed": "80",
+        "name": "Jalur Kereta Api Cikampek\u2013Padalarang",
+        "operator": "Kereta Api Indonesia",
+        "owner": "Direktorat Jenderal Perkeretaapian Kementerian Perhubungan Republik Indonesia",
+        "railway": "rail",
+        "railway:bidirectional": "signals",
+        "railway:preferred_direction": "forward",
+        "railway:traffic_mode": "mixed",
+        "sleeper:material": "concrete",
+        "usage": "main",
+        "wikidata": "Q19726782",
+        "wikipedia": "id:Jalur kereta api Jakarta\u2013Cikampek\u2013Padalarang"
+      },
+      "1272828855": {
+        "railway": "rail",
+        "service": "crossover"
+      },
+      "350355790": {
+        "electrified": "no",
+        "gauge": "1067",
+        "maxspeed": "30",
+        "name": "Jalur Kereta Api Cikampek\u2013Padalarang",
+        "operator": "Kereta Api Indonesia",
+        "owner": "Direktorat Jenderal Perkeretaapian Kementerian Perhubungan Republik Indonesia",
+        "railway": "rail",
+        "railway:bidirectional": "signals",
+        "railway:preferred_direction": "forward",
+        "railway:traffic_mode": "mixed",
+        "sleeper:material": "concrete",
+        "usage": "main",
+        "wikidata": "Q19726782",
+        "wikipedia": "id:Jalur kereta api Jakarta\u2013Cikampek\u2013Padalarang"
+      }
+    },
+    "pbf_path": "data/external/java-latest.osm.pbf",
+    "routable_ways_in_graph": 10136,
+    "routable_ways_matched_in_pbf": 10136,
+    "scan_seconds": 28.8,
+    "tag_summary": {
+      "oneway": {
+        "distinct_values": 2,
+        "pct_of_routable": 0.66,
+        "top_values": {
+          "alternating": 12,
+          "yes": 55
+        },
+        "ways_tagged": 67
+      },
+      "railway:bidirectional": {
+        "distinct_values": 2,
+        "pct_of_routable": 60.07,
+        "top_values": {
+          "regular": 1371,
+          "signals": 4718
+        },
+        "ways_tagged": 6089
+      },
+      "railway:preferred_direction": {
+        "distinct_values": 2,
+        "pct_of_routable": 66.61,
+        "top_values": {
+          "both": 1705,
+          "forward": 5047
+        },
+        "ways_tagged": 6752
+      },
+      "railway:track_ref": {
+        "distinct_values": 21,
+        "pct_of_routable": 21.77,
+        "top_values": {
+          "1": 616,
+          "10": 7,
+          "11": 7,
+          "12": 4,
+          "17": 1,
+          "2": 630,
+          "3": 410,
+          "4": 287,
+          "5": 103,
+          "6": 61,
+          "7": 36,
+          "8": 27,
+          "9": 8,
+          "Y1": 2,
+          "Y2": 2
+        },
+        "ways_tagged": 2207
+      },
+      "ref": {
+        "distinct_values": 1,
+        "pct_of_routable": 0.04,
+        "top_values": {
+          "9001": 4
+        },
+        "ways_tagged": 4
+      },
+      "tracks": {
+        "distinct_values": 1,
+        "pct_of_routable": 0.2,
+        "top_values": {
+          "1": 20
+        },
+        "ways_tagged": 20
+      },
+      "usage": {
+        "distinct_values": 6,
+        "pct_of_routable": 78.57,
+        "top_values": {
+          "branch": 322,
+          "freight": 1,
+          "industrial": 107,
+          "main": 7472,
+          "test": 1,
+          "tourism": 61
+        },
+        "ways_tagged": 7964
+      }
+    },
+    "total_railway_rail_ways_in_pbf": 11509
+  },
+  "rht_cost_sensitivity_sweep": [
+    {
+      "cbr_to_ckp_uses_way_1180153164": true,
+      "ckp_to_cbr_uses_way_350355790": true,
+      "cost_left": 1.15,
+      "cost_middle": 1.05,
+      "deduplication": {
+        "distinct_both_geom_and_speed": 171,
+        "distinct_double_track_pairs": 171,
+        "distinct_geom_only": 0,
+        "distinct_speed_only": 0,
+        "exported_segment_records": 562,
+        "identical_single_track_pairs": 220,
+        "one_way_only_pairs": 0
+      },
+      "directed_pairs_total": 782,
+      "directed_segments_changed_vs_adr15": 174,
+      "directed_segments_length_change_gt_1pct_count": 68,
+      "directed_segments_length_change_gt_1pct_top15": [
+        {
+          "adr15_m": 9488.6,
+          "diff_m": 1161.4,
+          "diff_pct": 12.24,
+          "pair": "KNN->PNL",
+          "rht_m": 10650.0,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8066.3,
+          "diff_m": 905.4,
+          "diff_pct": 11.22,
+          "pair": "LOS->TGN",
+          "rht_m": 8971.7,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8126.8,
+          "diff_m": 693.7,
+          "diff_pct": 8.54,
+          "pair": "CKM->PGB",
+          "rht_m": 8820.5,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 9303.6,
+          "diff_m": 403.1,
+          "diff_pct": 4.33,
+          "pair": "KT->CE",
+          "rht_m": 9706.7,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 6776.9,
+          "diff_m": 324.4,
+          "diff_pct": 4.79,
+          "pair": "SWT->KT",
+          "rht_m": 7101.3,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 5834.7,
+          "diff_m": 320.5,
+          "diff_pct": 5.49,
+          "pair": "BBN->SWT",
+          "rht_m": 6155.2,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 14763.1,
+          "diff_m": 299.3,
+          "diff_pct": 2.03,
+          "pair": "AWN->KTM",
+          "rht_m": 15062.4,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 4885.5,
+          "diff_m": 295.4,
+          "diff_pct": 6.05,
+          "pair": "CNK->BDW",
+          "rht_m": 5180.9,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 5759.3,
+          "diff_m": 289.0,
+          "diff_pct": 5.02,
+          "pair": "PNL->JBN",
+          "rht_m": 6048.3,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 9118.5,
+          "diff_m": 277.6,
+          "diff_pct": 3.04,
+          "pair": "STL->RWL",
+          "rht_m": 9396.1,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 10654.9,
+          "diff_m": 255.4,
+          "diff_pct": 2.4,
+          "pair": "PAT->KRR",
+          "rht_m": 10910.3,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 8200.9,
+          "diff_m": 253.3,
+          "diff_pct": 3.09,
+          "pair": "TLS->TIS",
+          "rht_m": 8454.2,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 5907.8,
+          "diff_m": 241.4,
+          "diff_pct": 4.09,
+          "pair": "NBO->SDI",
+          "rht_m": 6149.2,
+          "sharp_turns_ge140": 2
+        },
+        {
+          "adr15_m": 6313.2,
+          "diff_m": 238.7,
+          "diff_pct": 3.78,
+          "pair": "CE->DL",
+          "rht_m": 6551.9,
+          "sharp_turns_ge140": 2
+        },
+        {
+          "adr15_m": 4274.4,
+          "diff_m": 235.1,
+          "diff_pct": 5.5,
+          "pair": "YK->PTN",
+          "rht_m": 4509.5,
+          "sharp_turns_ge140": 2
+        }
+      ],
+      "directed_segments_length_change_gt_1pct_with_switchback": 68,
+      "mainline_km_by_rht_side": {
+        "left_wrong_side_km": 322.92,
+        "middle_km": 34.79,
+        "right_km": 2421.39,
+        "right_share_of_double_pct": 88.23,
+        "single_km": 2311.76
+      },
+      "new_unreviewed_suspects": [],
+      "quality_counts": {
+        "osm_routed": 766,
+        "osm_routed_reviewed": 16
+      },
+      "switchback_penalty_m": 0.0,
+      "taspat_conflicts": {
+        "by_resolution": {
+          "fallback_trapezoid_v1": 236,
+          "feasible": 19349,
+          "floor_relaxation": 277
+        },
+        "conflict_pct": 2.58,
+        "legs_changing_track_pct": 36.3,
+        "legs_changing_track_vs_adr15": 7210,
+        "mainline_only": 9,
+        "top_conflicting_directed_segments": [
+          {
+            "conflict_legs": 50,
+            "pair": "CMD->AND"
+          },
+          {
+            "conflict_legs": 38,
+            "pair": "AND->CMD"
+          },
+          {
+            "conflict_legs": 22,
+            "pair": "CNK->BDW"
+          },
+          {
+            "conflict_legs": 19,
+            "pair": "CKP->CBR"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "BGR->WLG"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "WLG->SRD"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "SRD->WLG"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "WLG->BGR"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "KLN->MKG"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "PAS->CKM"
+          },
+          {
+            "conflict_legs": 14,
+            "pair": "KLI->KOS"
+          },
+          {
+            "conflict_legs": 13,
+            "pair": "KOS->KLI"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "TGW->BBG"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "LBG->KH"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "WK->KG"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "KNN->PNL"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "KH->LBG"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "BBG->TGW"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "SRI->CO"
+          },
+          {
+            "conflict_legs": 10,
+            "pair": "BDW->AWN"
+          }
+        ],
+        "total_conflicts": 513,
+        "total_timed_legs": 19862,
+        "with_crossover": 306,
+        "with_siding": 489
+      },
+      "trip_geometry_complete_vs_fallback": {
+        "complete": 625
+      },
+      "undirected_pairs_total": 391
+    },
+    {
+      "cbr_to_ckp_uses_way_1180153164": true,
+      "ckp_to_cbr_uses_way_350355790": true,
+      "cost_left": 1.25,
+      "cost_middle": 1.05,
+      "deduplication": {
+        "distinct_both_geom_and_speed": 178,
+        "distinct_double_track_pairs": 178,
+        "distinct_geom_only": 0,
+        "distinct_speed_only": 0,
+        "exported_segment_records": 569,
+        "identical_single_track_pairs": 213,
+        "one_way_only_pairs": 0
+      },
+      "directed_pairs_total": 782,
+      "directed_segments_changed_vs_adr15": 185,
+      "directed_segments_length_change_gt_1pct_count": 75,
+      "directed_segments_length_change_gt_1pct_top15": [
+        {
+          "adr15_m": 9488.6,
+          "diff_m": 1161.4,
+          "diff_pct": 12.24,
+          "pair": "KNN->PNL",
+          "rht_m": 10650.0,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8066.3,
+          "diff_m": 905.4,
+          "diff_pct": 11.22,
+          "pair": "LOS->TGN",
+          "rht_m": 8971.7,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 5336.7,
+          "diff_m": 836.0,
+          "diff_pct": 15.66,
+          "pair": "SBI->TES",
+          "rht_m": 6172.7,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8126.8,
+          "diff_m": 693.7,
+          "diff_pct": 8.54,
+          "pair": "CKM->PGB",
+          "rht_m": 8820.5,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 2628.6,
+          "diff_m": 623.0,
+          "diff_pct": 23.7,
+          "pair": "CKI->GDD",
+          "rht_m": 3251.6,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 9303.6,
+          "diff_m": 403.1,
+          "diff_pct": 4.33,
+          "pair": "KT->CE",
+          "rht_m": 9706.7,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 3330.5,
+          "diff_m": 327.9,
+          "diff_pct": 9.85,
+          "pair": "KM->SOA",
+          "rht_m": 3658.4,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6739.9,
+          "diff_m": 327.3,
+          "diff_pct": 4.86,
+          "pair": "WJ->KDG",
+          "rht_m": 7067.2,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6776.9,
+          "diff_m": 324.4,
+          "diff_pct": 4.79,
+          "pair": "SWT->KT",
+          "rht_m": 7101.3,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 5834.7,
+          "diff_m": 320.5,
+          "diff_pct": 5.49,
+          "pair": "BBN->SWT",
+          "rht_m": 6155.2,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 6060.6,
+          "diff_m": 311.7,
+          "diff_pct": 5.14,
+          "pair": "KGD->PWT",
+          "rht_m": 6372.3,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 14763.1,
+          "diff_m": 299.3,
+          "diff_pct": 2.03,
+          "pair": "AWN->KTM",
+          "rht_m": 15062.4,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 4885.5,
+          "diff_m": 295.4,
+          "diff_pct": 6.05,
+          "pair": "CNK->BDW",
+          "rht_m": 5180.9,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 5759.3,
+          "diff_m": 289.0,
+          "diff_pct": 5.02,
+          "pair": "PNL->JBN",
+          "rht_m": 6048.3,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 9118.5,
+          "diff_m": 277.6,
+          "diff_pct": 3.04,
+          "pair": "STL->RWL",
+          "rht_m": 9396.1,
+          "sharp_turns_ge140": 4
+        }
+      ],
+      "directed_segments_length_change_gt_1pct_with_switchback": 75,
+      "mainline_km_by_rht_side": {
+        "left_wrong_side_km": 307.37,
+        "middle_km": 34.76,
+        "right_km": 2437.41,
+        "right_share_of_double_pct": 88.8,
+        "single_km": 2311.77
+      },
+      "new_unreviewed_suspects": [
+        {
+          "detour_ratio": 1.871,
+          "length_m": 3251.6,
+          "pair": "CKI->GDD",
+          "straight_m": 1738.0
+        }
+      ],
+      "quality_counts": {
+        "osm_routed": 765,
+        "osm_routed_reviewed": 16,
+        "osm_suspect": 1
+      },
+      "switchback_penalty_m": 0.0,
+      "taspat_conflicts": {
+        "by_resolution": {
+          "fallback_trapezoid_v1": 237,
+          "feasible": 19349,
+          "floor_relaxation": 276
+        },
+        "conflict_pct": 2.58,
+        "legs_changing_track_pct": 37.66,
+        "legs_changing_track_vs_adr15": 7480,
+        "mainline_only": 9,
+        "top_conflicting_directed_segments": [
+          {
+            "conflict_legs": 50,
+            "pair": "CMD->AND"
+          },
+          {
+            "conflict_legs": 38,
+            "pair": "AND->CMD"
+          },
+          {
+            "conflict_legs": 22,
+            "pair": "CNK->BDW"
+          },
+          {
+            "conflict_legs": 19,
+            "pair": "CKP->CBR"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "BGR->WLG"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "WLG->SRD"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "SRD->WLG"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "WLG->BGR"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "KLN->MKG"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "PAS->CKM"
+          },
+          {
+            "conflict_legs": 14,
+            "pair": "KLI->KOS"
+          },
+          {
+            "conflict_legs": 13,
+            "pair": "KOS->KLI"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "TGW->BBG"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "LBG->KH"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "WK->KG"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "KNN->PNL"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "KH->LBG"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "BBG->TGW"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "SRI->CO"
+          },
+          {
+            "conflict_legs": 10,
+            "pair": "BDW->AWN"
+          }
+        ],
+        "total_conflicts": 513,
+        "total_timed_legs": 19862,
+        "with_crossover": 306,
+        "with_siding": 489
+      },
+      "trip_geometry_complete_vs_fallback": {
+        "complete": 580,
+        "has_fallback": 45
+      },
+      "undirected_pairs_total": 391
+    },
+    {
+      "cbr_to_ckp_uses_way_1180153164": true,
+      "ckp_to_cbr_uses_way_350355790": true,
+      "cost_left": 1.5,
+      "cost_middle": 1.05,
+      "deduplication": {
+        "distinct_both_geom_and_speed": 187,
+        "distinct_double_track_pairs": 187,
+        "distinct_geom_only": 0,
+        "distinct_speed_only": 0,
+        "exported_segment_records": 578,
+        "identical_single_track_pairs": 204,
+        "one_way_only_pairs": 0
+      },
+      "directed_pairs_total": 782,
+      "directed_segments_changed_vs_adr15": 197,
+      "directed_segments_length_change_gt_1pct_count": 90,
+      "directed_segments_length_change_gt_1pct_top15": [
+        {
+          "adr15_m": 8975.8,
+          "diff_m": 3182.5,
+          "diff_pct": 35.46,
+          "pair": "SR->MSR",
+          "rht_m": 12158.3,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 5068.7,
+          "diff_m": 2258.8,
+          "diff_pct": 44.56,
+          "pair": "SOA->SRW",
+          "rht_m": 7327.5,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 7803.7,
+          "diff_m": 1712.0,
+          "diff_pct": 21.94,
+          "pair": "GB->KA",
+          "rht_m": 9515.7,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 9488.6,
+          "diff_m": 1161.4,
+          "diff_pct": 12.24,
+          "pair": "KNN->PNL",
+          "rht_m": 10650.0,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8066.3,
+          "diff_m": 905.4,
+          "diff_pct": 11.22,
+          "pair": "LOS->TGN",
+          "rht_m": 8971.7,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 5336.7,
+          "diff_m": 836.0,
+          "diff_pct": 15.66,
+          "pair": "SBI->TES",
+          "rht_m": 6172.7,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 2413.1,
+          "diff_m": 735.5,
+          "diff_pct": 30.48,
+          "pair": "AND->CMD",
+          "rht_m": 3148.6,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8126.8,
+          "diff_m": 693.7,
+          "diff_pct": 8.54,
+          "pair": "CKM->PGB",
+          "rht_m": 8820.5,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 2628.6,
+          "diff_m": 623.0,
+          "diff_pct": 23.7,
+          "pair": "CKI->GDD",
+          "rht_m": 3251.6,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 10654.9,
+          "diff_m": 580.3,
+          "diff_pct": 5.45,
+          "pair": "PAT->KRR",
+          "rht_m": 11235.2,
+          "sharp_turns_ge140": 3
+        },
+        {
+          "adr15_m": 7933.0,
+          "diff_m": 515.9,
+          "diff_pct": 6.5,
+          "pair": "NGW->GG",
+          "rht_m": 8448.9,
+          "sharp_turns_ge140": 2
+        },
+        {
+          "adr15_m": 9118.5,
+          "diff_m": 492.2,
+          "diff_pct": 5.4,
+          "pair": "STL->RWL",
+          "rht_m": 9610.7,
+          "sharp_turns_ge140": 3
+        },
+        {
+          "adr15_m": 4192.7,
+          "diff_m": 470.7,
+          "diff_pct": 11.23,
+          "pair": "HRP->CCL",
+          "rht_m": 4663.4,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6060.6,
+          "diff_m": 458.0,
+          "diff_pct": 7.56,
+          "pair": "KGD->PWT",
+          "rht_m": 6518.6,
+          "sharp_turns_ge140": 3
+        },
+        {
+          "adr15_m": 9303.6,
+          "diff_m": 403.1,
+          "diff_pct": 4.33,
+          "pair": "KT->CE",
+          "rht_m": 9706.7,
+          "sharp_turns_ge140": 4
+        }
+      ],
+      "directed_segments_length_change_gt_1pct_with_switchback": 90,
+      "mainline_km_by_rht_side": {
+        "left_wrong_side_km": 275.46,
+        "middle_km": 34.87,
+        "right_km": 2479.82,
+        "right_share_of_double_pct": 90.0,
+        "single_km": 2311.9
+      },
+      "new_unreviewed_suspects": [
+        {
+          "detour_ratio": 1.871,
+          "length_m": 3251.6,
+          "pair": "CKI->GDD",
+          "straight_m": 1738.0
+        }
+      ],
+      "quality_counts": {
+        "osm_routed": 765,
+        "osm_routed_reviewed": 16,
+        "osm_suspect": 1
+      },
+      "switchback_penalty_m": 0.0,
+      "taspat_conflicts": {
+        "by_resolution": {
+          "fallback_trapezoid_v1": 333,
+          "feasible": 19235,
+          "floor_relaxation": 294
+        },
+        "conflict_pct": 3.16,
+        "legs_changing_track_pct": 39.97,
+        "legs_changing_track_vs_adr15": 7939,
+        "mainline_only": 9,
+        "top_conflicting_directed_segments": [
+          {
+            "conflict_legs": 50,
+            "pair": "CMD->AND"
+          },
+          {
+            "conflict_legs": 49,
+            "pair": "AND->CMD"
+          },
+          {
+            "conflict_legs": 32,
+            "pair": "KM->SOA"
+          },
+          {
+            "conflict_legs": 32,
+            "pair": "SOA->SRW"
+          },
+          {
+            "conflict_legs": 25,
+            "pair": "SR->MSR"
+          },
+          {
+            "conflict_legs": 22,
+            "pair": "CNK->BDW"
+          },
+          {
+            "conflict_legs": 20,
+            "pair": "GB->KA"
+          },
+          {
+            "conflict_legs": 19,
+            "pair": "CKP->CBR"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "BGR->WLG"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "WLG->SRD"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "WLR->KNS"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "NGW->GG"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "SRD->WLG"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "WLG->BGR"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "KLN->MKG"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "PAS->CKM"
+          },
+          {
+            "conflict_legs": 14,
+            "pair": "KLI->KOS"
+          },
+          {
+            "conflict_legs": 13,
+            "pair": "KOS->KLI"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "TGW->BBG"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "LBG->KH"
+          }
+        ],
+        "total_conflicts": 627,
+        "total_timed_legs": 19862,
+        "with_crossover": 455,
+        "with_siding": 603
+      },
+      "trip_geometry_complete_vs_fallback": {
+        "complete": 580,
+        "has_fallback": 45
+      },
+      "undirected_pairs_total": 391
+    },
+    {
+      "cbr_to_ckp_uses_way_1180153164": true,
+      "ckp_to_cbr_uses_way_350355790": true,
+      "cost_left": 2.0,
+      "cost_middle": 1.05,
+      "deduplication": {
+        "distinct_both_geom_and_speed": 195,
+        "distinct_double_track_pairs": 195,
+        "distinct_geom_only": 0,
+        "distinct_speed_only": 0,
+        "exported_segment_records": 586,
+        "identical_single_track_pairs": 196,
+        "one_way_only_pairs": 0
+      },
+      "directed_pairs_total": 782,
+      "directed_segments_changed_vs_adr15": 212,
+      "directed_segments_length_change_gt_1pct_count": 118,
+      "directed_segments_length_change_gt_1pct_top15": [
+        {
+          "adr15_m": 9727.1,
+          "diff_m": 8128.3,
+          "diff_pct": 83.56,
+          "pair": "SPJ->BH",
+          "rht_m": 17855.4,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 5135.9,
+          "diff_m": 4321.8,
+          "diff_pct": 84.15,
+          "pair": "CMK->RCK",
+          "rht_m": 9457.7,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8975.8,
+          "diff_m": 3182.5,
+          "diff_pct": 35.46,
+          "pair": "SR->MSR",
+          "rht_m": 12158.3,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 4518.1,
+          "diff_m": 2327.1,
+          "diff_pct": 51.51,
+          "pair": "TB->BKST",
+          "rht_m": 6845.2,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 5068.7,
+          "diff_m": 2258.8,
+          "diff_pct": 44.56,
+          "pair": "SOA->SRW",
+          "rht_m": 7327.5,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 7803.7,
+          "diff_m": 1863.4,
+          "diff_pct": 23.88,
+          "pair": "GB->KA",
+          "rht_m": 9667.1,
+          "sharp_turns_ge140": 3
+        },
+        {
+          "adr15_m": 8013.2,
+          "diff_m": 1450.0,
+          "diff_pct": 18.1,
+          "pair": "CRM->MR",
+          "rht_m": 9463.2,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 9488.6,
+          "diff_m": 1161.4,
+          "diff_pct": 12.24,
+          "pair": "KNN->PNL",
+          "rht_m": 10650.0,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 14763.1,
+          "diff_m": 1112.2,
+          "diff_pct": 7.53,
+          "pair": "AWN->KTM",
+          "rht_m": 15875.3,
+          "sharp_turns_ge140": 3
+        },
+        {
+          "adr15_m": 5104.8,
+          "diff_m": 965.5,
+          "diff_pct": 18.91,
+          "pair": "KJ->SPH",
+          "rht_m": 6070.3,
+          "sharp_turns_ge140": 2
+        },
+        {
+          "adr15_m": 7036.5,
+          "diff_m": 924.9,
+          "diff_pct": 13.14,
+          "pair": "ATA->SMT",
+          "rht_m": 7961.4,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8066.3,
+          "diff_m": 905.4,
+          "diff_pct": 11.22,
+          "pair": "LOS->TGN",
+          "rht_m": 8971.7,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 5336.7,
+          "diff_m": 836.0,
+          "diff_pct": 15.66,
+          "pair": "SBI->TES",
+          "rht_m": 6172.7,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 10681.3,
+          "diff_m": 807.5,
+          "diff_pct": 7.56,
+          "pair": "TGW->BBG",
+          "rht_m": 11488.8,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6259.4,
+          "diff_m": 787.1,
+          "diff_pct": 12.57,
+          "pair": "NJ->BGR",
+          "rht_m": 7046.5,
+          "sharp_turns_ge140": 1
+        }
+      ],
+      "directed_segments_length_change_gt_1pct_with_switchback": 118,
+      "mainline_km_by_rht_side": {
+        "left_wrong_side_km": 236.9,
+        "middle_km": 34.56,
+        "right_km": 2547.57,
+        "right_share_of_double_pct": 91.49,
+        "single_km": 2312.07
+      },
+      "new_unreviewed_suspects": [
+        {
+          "detour_ratio": 1.871,
+          "length_m": 3251.6,
+          "pair": "CKI->GDD",
+          "straight_m": 1738.0
+        },
+        {
+          "detour_ratio": 1.842,
+          "length_m": 9457.7,
+          "pair": "CMK->RCK",
+          "straight_m": 5135.6
+        },
+        {
+          "detour_ratio": 1.836,
+          "length_m": 17855.4,
+          "pair": "SPJ->BH",
+          "straight_m": 9726.2
+        }
+      ],
+      "quality_counts": {
+        "osm_routed": 763,
+        "osm_routed_reviewed": 16,
+        "osm_suspect": 3
+      },
+      "switchback_penalty_m": 0.0,
+      "taspat_conflicts": {
+        "by_resolution": {
+          "fallback_trapezoid_v1": 533,
+          "feasible": 19038,
+          "floor_relaxation": 291
+        },
+        "conflict_pct": 4.15,
+        "legs_changing_track_pct": 42.25,
+        "legs_changing_track_vs_adr15": 8391,
+        "mainline_only": 9,
+        "top_conflicting_directed_segments": [
+          {
+            "conflict_legs": 60,
+            "pair": "TB->BKST"
+          },
+          {
+            "conflict_legs": 60,
+            "pair": "BKST->BKS"
+          },
+          {
+            "conflict_legs": 50,
+            "pair": "CMD->AND"
+          },
+          {
+            "conflict_legs": 49,
+            "pair": "AND->CMD"
+          },
+          {
+            "conflict_legs": 37,
+            "pair": "CNK->BDW"
+          },
+          {
+            "conflict_legs": 34,
+            "pair": "KJ->SPH"
+          },
+          {
+            "conflict_legs": 32,
+            "pair": "KM->SOA"
+          },
+          {
+            "conflict_legs": 32,
+            "pair": "SOA->SRW"
+          },
+          {
+            "conflict_legs": 25,
+            "pair": "SR->MSR"
+          },
+          {
+            "conflict_legs": 21,
+            "pair": "PL->KMR"
+          },
+          {
+            "conflict_legs": 20,
+            "pair": "GB->KA"
+          },
+          {
+            "conflict_legs": 19,
+            "pair": "TGW->BBG"
+          },
+          {
+            "conflict_legs": 19,
+            "pair": "CKP->CBR"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "SPJ->BH"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "BGR->WLG"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "WLG->SRD"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "WLR->KNS"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "GDB->CMK"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "CMK->RCK"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "NGW->GG"
+          }
+        ],
+        "total_conflicts": 824,
+        "total_timed_legs": 19862,
+        "with_crossover": 652,
+        "with_siding": 781
+      },
+      "trip_geometry_complete_vs_fallback": {
+        "complete": 519,
+        "has_fallback": 106
+      },
+      "undirected_pairs_total": 391
+    },
+    {
+      "cbr_to_ckp_uses_way_1180153164": true,
+      "ckp_to_cbr_uses_way_350355790": true,
+      "cost_left": 1.15,
+      "cost_middle": 1.05,
+      "deduplication": {
+        "distinct_both_geom_and_speed": 148,
+        "distinct_double_track_pairs": 148,
+        "distinct_geom_only": 0,
+        "distinct_speed_only": 0,
+        "exported_segment_records": 539,
+        "identical_single_track_pairs": 243,
+        "one_way_only_pairs": 0
+      },
+      "directed_pairs_total": 782,
+      "directed_segments_changed_vs_adr15": 162,
+      "directed_segments_length_change_gt_1pct_count": 48,
+      "directed_segments_length_change_gt_1pct_top15": [
+        {
+          "adr15_m": 8126.8,
+          "diff_m": 693.7,
+          "diff_pct": 8.54,
+          "pair": "CKM->PGB",
+          "rht_m": 8820.5,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 11201.2,
+          "diff_m": 464.3,
+          "diff_pct": 4.14,
+          "pair": "PK->SRI",
+          "rht_m": 11665.5,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 7375.7,
+          "diff_m": 420.2,
+          "diff_pct": 5.7,
+          "pair": "KO->KDO",
+          "rht_m": 7795.9,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8358.6,
+          "diff_m": 347.5,
+          "diff_pct": 4.16,
+          "pair": "BBD->CRB",
+          "rht_m": 8706.1,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8437.2,
+          "diff_m": 335.7,
+          "diff_pct": 3.98,
+          "pair": "JN->WJ",
+          "rht_m": 8772.9,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6739.9,
+          "diff_m": 327.3,
+          "diff_pct": 4.86,
+          "pair": "WJ->KDG",
+          "rht_m": 7067.2,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6060.6,
+          "diff_m": 311.7,
+          "diff_pct": 5.14,
+          "pair": "KGD->PWT",
+          "rht_m": 6372.3,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 14763.1,
+          "diff_m": 299.3,
+          "diff_pct": 2.03,
+          "pair": "AWN->KTM",
+          "rht_m": 15062.4,
+          "sharp_turns_ge140": 4
+        },
+        {
+          "adr15_m": 7216.2,
+          "diff_m": 274.0,
+          "diff_pct": 3.8,
+          "pair": "CCR->CGB",
+          "rht_m": 7490.2,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6313.2,
+          "diff_m": 238.7,
+          "diff_pct": 3.78,
+          "pair": "CE->DL",
+          "rht_m": 6551.9,
+          "sharp_turns_ge140": 2
+        },
+        {
+          "adr15_m": 5799.7,
+          "diff_m": 231.1,
+          "diff_pct": 3.98,
+          "pair": "CGB->MSG",
+          "rht_m": 6030.8,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 1763.0,
+          "diff_m": 225.8,
+          "diff_pct": 12.81,
+          "pair": "JNG->POK",
+          "rht_m": 1988.8,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 1763.0,
+          "diff_m": 225.8,
+          "diff_pct": 12.81,
+          "pair": "POK->JNG",
+          "rht_m": 1988.8,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 12357.8,
+          "diff_m": 203.8,
+          "diff_pct": 1.65,
+          "pair": "BB->TG",
+          "rht_m": 12561.6,
+          "sharp_turns_ge140": 2
+        },
+        {
+          "adr15_m": 6805.7,
+          "diff_m": 192.1,
+          "diff_pct": 2.82,
+          "pair": "KYA->KJ",
+          "rht_m": 6997.8,
+          "sharp_turns_ge140": 2
+        }
+      ],
+      "directed_segments_length_change_gt_1pct_with_switchback": 48,
+      "mainline_km_by_rht_side": {
+        "left_wrong_side_km": 451.82,
+        "middle_km": 36.29,
+        "right_km": 2288.24,
+        "right_share_of_double_pct": 83.51,
+        "single_km": 2309.78
+      },
+      "new_unreviewed_suspects": [],
+      "quality_counts": {
+        "osm_routed": 766,
+        "osm_routed_reviewed": 16
+      },
+      "switchback_penalty_m": 300.0,
+      "taspat_conflicts": {
+        "by_resolution": {
+          "fallback_trapezoid_v1": 183,
+          "feasible": 19356,
+          "floor_relaxation": 323
+        },
+        "conflict_pct": 2.55,
+        "legs_changing_track_pct": 32.17,
+        "legs_changing_track_vs_adr15": 6390,
+        "mainline_only": 9,
+        "top_conflicting_directed_segments": [
+          {
+            "conflict_legs": 50,
+            "pair": "CMD->AND"
+          },
+          {
+            "conflict_legs": 50,
+            "pair": "BD->AND"
+          },
+          {
+            "conflict_legs": 38,
+            "pair": "AND->CMD"
+          },
+          {
+            "conflict_legs": 19,
+            "pair": "CKP->CBR"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "BGR->WLG"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "WLG->SRD"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "SRD->WLG"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "WLG->BGR"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "KLN->MKG"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "PAS->CKM"
+          },
+          {
+            "conflict_legs": 14,
+            "pair": "KLI->KOS"
+          },
+          {
+            "conflict_legs": 13,
+            "pair": "KOS->KLI"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "TGW->BBG"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "LBG->KH"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "WK->KG"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "KH->LBG"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "BBG->TGW"
+          },
+          {
+            "conflict_legs": 9,
+            "pair": "LWG->CNP"
+          },
+          {
+            "conflict_legs": 9,
+            "pair": "TJS->CKP"
+          },
+          {
+            "conflict_legs": 8,
+            "pair": "NGW->GG"
+          }
+        ],
+        "total_conflicts": 506,
+        "total_timed_legs": 19862,
+        "with_crossover": 241,
+        "with_siding": 488
+      },
+      "trip_geometry_complete_vs_fallback": {
+        "complete": 625
+      },
+      "undirected_pairs_total": 391
+    },
+    {
+      "cbr_to_ckp_uses_way_1180153164": true,
+      "ckp_to_cbr_uses_way_350355790": true,
+      "cost_left": 1.15,
+      "cost_middle": 1.05,
+      "deduplication": {
+        "distinct_both_geom_and_speed": 125,
+        "distinct_double_track_pairs": 125,
+        "distinct_geom_only": 0,
+        "distinct_speed_only": 0,
+        "exported_segment_records": 516,
+        "identical_single_track_pairs": 266,
+        "one_way_only_pairs": 0
+      },
+      "directed_pairs_total": 782,
+      "directed_segments_changed_vs_adr15": 144,
+      "directed_segments_length_change_gt_1pct_count": 31,
+      "directed_segments_length_change_gt_1pct_top15": [
+        {
+          "adr15_m": 8806.6,
+          "diff_m": 647.7,
+          "diff_pct": 7.36,
+          "pair": "SDI->KGT",
+          "rht_m": 9454.3,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 11655.9,
+          "diff_m": 633.2,
+          "diff_pct": 5.43,
+          "pair": "PPK->SGG",
+          "rht_m": 12289.1,
+          "sharp_turns_ge140": 2
+        },
+        {
+          "adr15_m": 9277.1,
+          "diff_m": 632.9,
+          "diff_pct": 6.82,
+          "pair": "LRA->KGG",
+          "rht_m": 9910.0,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 12290.1,
+          "diff_m": 504.2,
+          "diff_pct": 4.1,
+          "pair": "LMG->DD",
+          "rht_m": 12794.3,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6218.5,
+          "diff_m": 481.7,
+          "diff_pct": 7.75,
+          "pair": "KRO->KDB",
+          "rht_m": 6700.2,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 11201.2,
+          "diff_m": 464.3,
+          "diff_pct": 4.14,
+          "pair": "PK->SRI",
+          "rht_m": 11665.5,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 9796.6,
+          "diff_m": 448.0,
+          "diff_pct": 4.57,
+          "pair": "PLB->KNS",
+          "rht_m": 10244.6,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 13821.0,
+          "diff_m": 446.2,
+          "diff_pct": 3.23,
+          "pair": "SLW->TG",
+          "rht_m": 14267.2,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6218.5,
+          "diff_m": 441.0,
+          "diff_pct": 7.09,
+          "pair": "KDB->KRO",
+          "rht_m": 6659.5,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 7375.7,
+          "diff_m": 420.2,
+          "diff_pct": 5.7,
+          "pair": "KO->KDO",
+          "rht_m": 7795.9,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8358.6,
+          "diff_m": 347.5,
+          "diff_pct": 4.16,
+          "pair": "BBD->CRB",
+          "rht_m": 8706.1,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8437.2,
+          "diff_m": 335.7,
+          "diff_pct": 3.98,
+          "pair": "JN->WJ",
+          "rht_m": 8772.9,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6739.9,
+          "diff_m": 327.3,
+          "diff_pct": 4.86,
+          "pair": "WJ->KDG",
+          "rht_m": 7067.2,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 7216.2,
+          "diff_m": 274.0,
+          "diff_pct": 3.8,
+          "pair": "CCR->CGB",
+          "rht_m": 7490.2,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 7216.2,
+          "diff_m": 271.3,
+          "diff_pct": 3.76,
+          "pair": "CGB->CCR",
+          "rht_m": 7487.5,
+          "sharp_turns_ge140": 1
+        }
+      ],
+      "directed_segments_length_change_gt_1pct_with_switchback": 31,
+      "mainline_km_by_rht_side": {
+        "left_wrong_side_km": 602.25,
+        "middle_km": 36.28,
+        "right_km": 2139.33,
+        "right_share_of_double_pct": 78.03,
+        "single_km": 2308.7
+      },
+      "new_unreviewed_suspects": [],
+      "quality_counts": {
+        "osm_routed": 766,
+        "osm_routed_reviewed": 16
+      },
+      "switchback_penalty_m": 500.0,
+      "taspat_conflicts": {
+        "by_resolution": {
+          "fallback_trapezoid_v1": 195,
+          "feasible": 19338,
+          "floor_relaxation": 329
+        },
+        "conflict_pct": 2.64,
+        "legs_changing_track_pct": 26.94,
+        "legs_changing_track_vs_adr15": 5351,
+        "mainline_only": 12,
+        "top_conflicting_directed_segments": [
+          {
+            "conflict_legs": 50,
+            "pair": "CMD->AND"
+          },
+          {
+            "conflict_legs": 50,
+            "pair": "BD->AND"
+          },
+          {
+            "conflict_legs": 38,
+            "pair": "AND->CMD"
+          },
+          {
+            "conflict_legs": 19,
+            "pair": "CKP->CBR"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "BGR->WLG"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "WLG->SRD"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "SRD->WLG"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "WLG->BGR"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "KLN->MKG"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "PAS->CKM"
+          },
+          {
+            "conflict_legs": 14,
+            "pair": "KLI->KOS"
+          },
+          {
+            "conflict_legs": 13,
+            "pair": "KOS->KLI"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "TGW->BBG"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "LBG->KH"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "WK->KG"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "KH->LBG"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "BBG->TGW"
+          },
+          {
+            "conflict_legs": 9,
+            "pair": "LWG->CNP"
+          },
+          {
+            "conflict_legs": 9,
+            "pair": "TJS->CKP"
+          },
+          {
+            "conflict_legs": 8,
+            "pair": "NGW->GG"
+          }
+        ],
+        "total_conflicts": 524,
+        "total_timed_legs": 19862,
+        "with_crossover": 254,
+        "with_siding": 490
+      },
+      "trip_geometry_complete_vs_fallback": {
+        "complete": 625
+      },
+      "undirected_pairs_total": 391
+    },
+    {
+      "cbr_to_ckp_uses_way_1180153164": true,
+      "ckp_to_cbr_uses_way_350355790": true,
+      "cost_left": 1.25,
+      "cost_middle": 1.05,
+      "deduplication": {
+        "distinct_both_geom_and_speed": 164,
+        "distinct_double_track_pairs": 164,
+        "distinct_geom_only": 0,
+        "distinct_speed_only": 0,
+        "exported_segment_records": 555,
+        "identical_single_track_pairs": 227,
+        "one_way_only_pairs": 0
+      },
+      "directed_pairs_total": 782,
+      "directed_segments_changed_vs_adr15": 182,
+      "directed_segments_length_change_gt_1pct_count": 65,
+      "directed_segments_length_change_gt_1pct_top15": [
+        {
+          "adr15_m": 9488.6,
+          "diff_m": 1161.4,
+          "diff_pct": 12.24,
+          "pair": "KNN->PNL",
+          "rht_m": 10650.0,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 9118.5,
+          "diff_m": 934.5,
+          "diff_pct": 10.25,
+          "pair": "STL->RWL",
+          "rht_m": 10053.0,
+          "sharp_turns_ge140": 2
+        },
+        {
+          "adr15_m": 8066.3,
+          "diff_m": 905.4,
+          "diff_pct": 11.22,
+          "pair": "LOS->TGN",
+          "rht_m": 8971.7,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6259.4,
+          "diff_m": 787.1,
+          "diff_pct": 12.57,
+          "pair": "NJ->BGR",
+          "rht_m": 7046.5,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8126.8,
+          "diff_m": 693.7,
+          "diff_pct": 8.54,
+          "pair": "CKM->PGB",
+          "rht_m": 8820.5,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6423.6,
+          "diff_m": 672.5,
+          "diff_pct": 10.47,
+          "pair": "KPS->BJ",
+          "rht_m": 7096.1,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8806.6,
+          "diff_m": 647.7,
+          "diff_pct": 7.36,
+          "pair": "SDI->KGT",
+          "rht_m": 9454.3,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6878.7,
+          "diff_m": 636.5,
+          "diff_pct": 9.25,
+          "pair": "WT->KDG",
+          "rht_m": 7515.2,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 11655.9,
+          "diff_m": 633.2,
+          "diff_pct": 5.43,
+          "pair": "PPK->SGG",
+          "rht_m": 12289.1,
+          "sharp_turns_ge140": 2
+        },
+        {
+          "adr15_m": 9277.1,
+          "diff_m": 632.9,
+          "diff_pct": 6.82,
+          "pair": "LRA->KGG",
+          "rht_m": 9910.0,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 2628.6,
+          "diff_m": 623.0,
+          "diff_pct": 23.7,
+          "pair": "CKI->GDD",
+          "rht_m": 3251.6,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 5104.8,
+          "diff_m": 597.2,
+          "diff_pct": 11.7,
+          "pair": "KJ->SPH",
+          "rht_m": 5702.0,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 10654.9,
+          "diff_m": 580.3,
+          "diff_pct": 5.45,
+          "pair": "PAT->KRR",
+          "rht_m": 11235.2,
+          "sharp_turns_ge140": 3
+        },
+        {
+          "adr15_m": 12290.1,
+          "diff_m": 504.2,
+          "diff_pct": 4.1,
+          "pair": "LMG->DD",
+          "rht_m": 12794.3,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6218.5,
+          "diff_m": 481.7,
+          "diff_pct": 7.75,
+          "pair": "KRO->KDB",
+          "rht_m": 6700.2,
+          "sharp_turns_ge140": 1
+        }
+      ],
+      "directed_segments_length_change_gt_1pct_with_switchback": 65,
+      "mainline_km_by_rht_side": {
+        "left_wrong_side_km": 383.21,
+        "middle_km": 36.48,
+        "right_km": 2363.25,
+        "right_share_of_double_pct": 86.05,
+        "single_km": 2309.88
+      },
+      "new_unreviewed_suspects": [
+        {
+          "detour_ratio": 1.871,
+          "length_m": 3251.6,
+          "pair": "CKI->GDD",
+          "straight_m": 1738.0
+        }
+      ],
+      "quality_counts": {
+        "osm_routed": 765,
+        "osm_routed_reviewed": 16,
+        "osm_suspect": 1
+      },
+      "switchback_penalty_m": 500.0,
+      "taspat_conflicts": {
+        "by_resolution": {
+          "fallback_trapezoid_v1": 230,
+          "feasible": 19301,
+          "floor_relaxation": 331
+        },
+        "conflict_pct": 2.82,
+        "legs_changing_track_pct": 34.95,
+        "legs_changing_track_vs_adr15": 6942,
+        "mainline_only": 9,
+        "top_conflicting_directed_segments": [
+          {
+            "conflict_legs": 50,
+            "pair": "CMD->AND"
+          },
+          {
+            "conflict_legs": 50,
+            "pair": "BD->AND"
+          },
+          {
+            "conflict_legs": 38,
+            "pair": "AND->CMD"
+          },
+          {
+            "conflict_legs": 19,
+            "pair": "CKP->CBR"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "BGR->WLG"
+          },
+          {
+            "conflict_legs": 17,
+            "pair": "WLG->SRD"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "SRD->WLG"
+          },
+          {
+            "conflict_legs": 16,
+            "pair": "WLG->BGR"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "KLN->MKG"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "PAS->CKM"
+          },
+          {
+            "conflict_legs": 14,
+            "pair": "KLI->KOS"
+          },
+          {
+            "conflict_legs": 13,
+            "pair": "KOS->KLI"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "TGW->BBG"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "LBG->KH"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "WK->KG"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "KNN->PNL"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "KH->LBG"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "BBG->TGW"
+          },
+          {
+            "conflict_legs": 9,
+            "pair": "KJ->SPH"
+          },
+          {
+            "conflict_legs": 9,
+            "pair": "LWG->CNP"
+          }
+        ],
+        "total_conflicts": 561,
+        "total_timed_legs": 19862,
+        "with_crossover": 296,
+        "with_siding": 509
+      },
+      "trip_geometry_complete_vs_fallback": {
+        "complete": 580,
+        "has_fallback": 45
+      },
+      "undirected_pairs_total": 391
+    },
+    {
+      "cbr_to_ckp_uses_way_1180153164": true,
+      "ckp_to_cbr_uses_way_350355790": true,
+      "cost_left": 1.15,
+      "cost_middle": 1.05,
+      "deduplication": {
+        "distinct_both_geom_and_speed": 106,
+        "distinct_double_track_pairs": 106,
+        "distinct_geom_only": 0,
+        "distinct_speed_only": 0,
+        "exported_segment_records": 497,
+        "identical_single_track_pairs": 285,
+        "one_way_only_pairs": 0
+      },
+      "directed_pairs_total": 782,
+      "directed_segments_changed_vs_adr15": 136,
+      "directed_segments_length_change_gt_1pct_count": 26,
+      "directed_segments_length_change_gt_1pct_top15": [
+        {
+          "adr15_m": 7324.0,
+          "diff_m": 1554.4,
+          "diff_pct": 21.22,
+          "pair": "BGR->WLG",
+          "rht_m": 8878.4,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 7324.0,
+          "diff_m": 1554.4,
+          "diff_pct": 21.22,
+          "pair": "WLG->BGR",
+          "rht_m": 8878.4,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 11605.2,
+          "diff_m": 1351.0,
+          "diff_pct": 11.64,
+          "pair": "KDB->WK",
+          "rht_m": 12956.2,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 5800.6,
+          "diff_m": 1149.4,
+          "diff_pct": 19.81,
+          "pair": "MGS->PPK",
+          "rht_m": 6950.0,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 5800.6,
+          "diff_m": 1149.4,
+          "diff_pct": 19.81,
+          "pair": "PPK->MGS",
+          "rht_m": 6950.0,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 3245.2,
+          "diff_m": 1070.6,
+          "diff_pct": 32.99,
+          "pair": "CIT->TB",
+          "rht_m": 4315.8,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 3245.2,
+          "diff_m": 1070.6,
+          "diff_pct": 32.99,
+          "pair": "TB->CIT",
+          "rht_m": 4315.8,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 10264.7,
+          "diff_m": 1032.7,
+          "diff_pct": 10.06,
+          "pair": "STL->WT",
+          "rht_m": 11297.4,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 4674.1,
+          "diff_m": 1018.0,
+          "diff_pct": 21.78,
+          "pair": "RWL->PTN",
+          "rht_m": 5692.1,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 11605.2,
+          "diff_m": 947.1,
+          "diff_pct": 8.16,
+          "pair": "WK->KDB",
+          "rht_m": 12552.3,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 10264.7,
+          "diff_m": 891.2,
+          "diff_pct": 8.68,
+          "pair": "WT->STL",
+          "rht_m": 11155.9,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 4518.1,
+          "diff_m": 757.8,
+          "diff_pct": 16.77,
+          "pair": "BKST->TB",
+          "rht_m": 5275.9,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 4518.1,
+          "diff_m": 757.8,
+          "diff_pct": 16.77,
+          "pair": "TB->BKST",
+          "rht_m": 5275.9,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 4674.1,
+          "diff_m": 694.4,
+          "diff_pct": 14.86,
+          "pair": "PTN->RWL",
+          "rht_m": 5368.5,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 6218.5,
+          "diff_m": 481.7,
+          "diff_pct": 7.75,
+          "pair": "KRO->KDB",
+          "rht_m": 6700.2,
+          "sharp_turns_ge140": 1
+        }
+      ],
+      "directed_segments_length_change_gt_1pct_with_switchback": 26,
+      "mainline_km_by_rht_side": {
+        "left_wrong_side_km": 813.34,
+        "middle_km": 33.02,
+        "right_km": 1940.29,
+        "right_share_of_double_pct": 70.46,
+        "single_km": 2308.68
+      },
+      "new_unreviewed_suspects": [],
+      "quality_counts": {
+        "osm_routed": 766,
+        "osm_routed_reviewed": 16
+      },
+      "switchback_penalty_m": 5000.0,
+      "taspat_conflicts": {
+        "by_resolution": {
+          "fallback_trapezoid_v1": 309,
+          "feasible": 19219,
+          "floor_relaxation": 334
+        },
+        "conflict_pct": 3.24,
+        "legs_changing_track_pct": 26.27,
+        "legs_changing_track_vs_adr15": 5218,
+        "mainline_only": 13,
+        "top_conflicting_directed_segments": [
+          {
+            "conflict_legs": 54,
+            "pair": "RWL->PTN"
+          },
+          {
+            "conflict_legs": 50,
+            "pair": "CMD->AND"
+          },
+          {
+            "conflict_legs": 50,
+            "pair": "BD->AND"
+          },
+          {
+            "conflict_legs": 47,
+            "pair": "PTN->RWL"
+          },
+          {
+            "conflict_legs": 38,
+            "pair": "AND->CMD"
+          },
+          {
+            "conflict_legs": 30,
+            "pair": "SRD->WLG"
+          },
+          {
+            "conflict_legs": 30,
+            "pair": "WLG->BGR"
+          },
+          {
+            "conflict_legs": 29,
+            "pair": "BGR->WLG"
+          },
+          {
+            "conflict_legs": 29,
+            "pair": "WLG->SRD"
+          },
+          {
+            "conflict_legs": 19,
+            "pair": "CKP->CBR"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "KLN->MKG"
+          },
+          {
+            "conflict_legs": 15,
+            "pair": "PAS->CKM"
+          },
+          {
+            "conflict_legs": 14,
+            "pair": "KLI->KOS"
+          },
+          {
+            "conflict_legs": 13,
+            "pair": "KOS->KLI"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "TGW->BBG"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "LBG->KH"
+          },
+          {
+            "conflict_legs": 12,
+            "pair": "WK->KG"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "KH->LBG"
+          },
+          {
+            "conflict_legs": 11,
+            "pair": "BBG->TGW"
+          },
+          {
+            "conflict_legs": 9,
+            "pair": "LWG->CNP"
+          }
+        ],
+        "total_conflicts": 643,
+        "total_timed_legs": 19862,
+        "with_crossover": 370,
+        "with_siding": 514
+      },
+      "trip_geometry_complete_vs_fallback": {
+        "complete": 625
+      },
+      "undirected_pairs_total": 391
+    },
+    {
+      "cbr_to_ckp_uses_way_1180153164": true,
+      "ckp_to_cbr_uses_way_350355790": true,
+      "cost_left": 2.0,
+      "cost_middle": 1.05,
+      "deduplication": {
+        "distinct_both_geom_and_speed": 158,
+        "distinct_double_track_pairs": 158,
+        "distinct_geom_only": 0,
+        "distinct_speed_only": 0,
+        "exported_segment_records": 549,
+        "identical_single_track_pairs": 233,
+        "one_way_only_pairs": 0
+      },
+      "directed_pairs_total": 782,
+      "directed_segments_changed_vs_adr15": 183,
+      "directed_segments_length_change_gt_1pct_count": 73,
+      "directed_segments_length_change_gt_1pct_top15": [
+        {
+          "adr15_m": 4518.1,
+          "diff_m": 2327.1,
+          "diff_pct": 51.51,
+          "pair": "TB->BKST",
+          "rht_m": 6845.2,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 7999.9,
+          "diff_m": 1872.9,
+          "diff_pct": 23.41,
+          "pair": "SRJ->KPS",
+          "rht_m": 9872.8,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 14763.1,
+          "diff_m": 1782.3,
+          "diff_pct": 12.07,
+          "pair": "AWN->KTM",
+          "rht_m": 16545.4,
+          "sharp_turns_ge140": 2
+        },
+        {
+          "adr15_m": 7737.2,
+          "diff_m": 1759.2,
+          "diff_pct": 22.74,
+          "pair": "KRR->KGD",
+          "rht_m": 9496.4,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 7803.7,
+          "diff_m": 1712.0,
+          "diff_pct": 21.94,
+          "pair": "GB->KA",
+          "rht_m": 9515.7,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 7324.0,
+          "diff_m": 1555.0,
+          "diff_pct": 21.23,
+          "pair": "WLG->BGR",
+          "rht_m": 8879.0,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 7324.0,
+          "diff_m": 1554.4,
+          "diff_pct": 21.22,
+          "pair": "BGR->WLG",
+          "rht_m": 8878.4,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 7332.3,
+          "diff_m": 1540.0,
+          "diff_pct": 21.0,
+          "pair": "SL->DPL",
+          "rht_m": 8872.3,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 13644.3,
+          "diff_m": 1399.7,
+          "diff_pct": 10.26,
+          "pair": "KTA->JN",
+          "rht_m": 15044.0,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8577.9,
+          "diff_m": 1382.8,
+          "diff_pct": 16.12,
+          "pair": "JTB->TLS",
+          "rht_m": 9960.7,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 11605.2,
+          "diff_m": 1351.0,
+          "diff_pct": 11.64,
+          "pair": "KDB->WK",
+          "rht_m": 12956.2,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 8481.5,
+          "diff_m": 1278.1,
+          "diff_pct": 15.07,
+          "pair": "BBT->BWO",
+          "rht_m": 9759.6,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 9251.3,
+          "diff_m": 1214.3,
+          "diff_pct": 13.13,
+          "pair": "KNN->SL",
+          "rht_m": 10465.6,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 7944.4,
+          "diff_m": 1164.0,
+          "diff_pct": 14.65,
+          "pair": "MGW->BBN",
+          "rht_m": 9108.4,
+          "sharp_turns_ge140": 1
+        },
+        {
+          "adr15_m": 9488.6,
+          "diff_m": 1161.4,
+          "diff_pct": 12.24,
+          "pair": "KNN->PNL",
+          "rht_m": 10650.0,
+          "sharp_turns_ge140": 1
+        }
+      ],
+      "directed_segments_length_change_gt_1pct_with_switchback": 73,
+      "mainline_km_by_rht_side": {
+        "left_wrong_side_km": 432.37,
+        "middle_km": 36.14,
+        "right_km": 2351.33,
+        "right_share_of_double_pct": 84.47,
+        "single_km": 2309.63
+      },
+      "new_unreviewed_suspects": [
+        {
+          "detour_ratio": 1.871,
+          "length_m": 3251.6,
+          "pair": "CKI->GDD",
+          "straight_m": 1738.0
+        }
+      ],
+      "quality_counts": {
+        "osm_routed": 765,
+        "osm_routed_reviewed": 16,
+        "osm_suspect": 1
+      },
+      "switchback_penalty_m": 5000.0,
+      "taspat_conflicts": {
+        "by_resolution": {
+          "fallback_trapezoid_v1": 566,
+          "feasible": 18851,
+          "floor_relaxation": 445
+        },
+        "conflict_pct": 5.09,
+        "legs_changing_track_pct": 34.73,
+        "legs_changing_track_vs_adr15": 6898,
+        "mainline_only": 9,
+        "top_conflicting_directed_segments": [
+          {
+            "conflict_legs": 60,
+            "pair": "TB->BKST"
+          },
+          {
+            "conflict_legs": 60,
+            "pair": "BKST->BKS"
+          },
+          {
+            "conflict_legs": 54,
+            "pair": "RWL->PTN"
+          },
+          {
+            "conflict_legs": 50,
+            "pair": "CMD->AND"
+          },
+          {
+            "conflict_legs": 50,
+            "pair": "BD->AND"
+          },
+          {
+            "conflict_legs": 47,
+            "pair": "PTN->RWL"
+          },
+          {
+            "conflict_legs": 44,
+            "pair": "JTB->TLS"
+          },
+          {
+            "conflict_legs": 40,
+            "pair": "KRR->KGD"
+          },
+          {
+            "conflict_legs": 38,
+            "pair": "AND->CMD"
+          },
+          {
+            "conflict_legs": 33,
+            "pair": "KTM->JTB"
+          },
+          {
+            "conflict_legs": 30,
+            "pair": "SRD->WLG"
+          },
+          {
+            "conflict_legs": 30,
+            "pair": "WLG->BGR"
+          },
+          {
+            "conflict_legs": 29,
+            "pair": "BGR->WLG"
+          },
+          {
+            "conflict_legs": 29,
+            "pair": "WLG->SRD"
+          },
+          {
+            "conflict_legs": 25,
+            "pair": "MGW->BBN"
+          },
+          {
+            "conflict_legs": 23,
+            "pair": "AWN->KTM"
+          },
+          {
+            "conflict_legs": 20,
+            "pair": "GB->KA"
+          },
+          {
+            "conflict_legs": 19,
+            "pair": "TGW->BBG"
+          },
+          {
+            "conflict_legs": 19,
+            "pair": "CKP->CBR"
+          },
+          {
+            "conflict_legs": 18,
+            "pair": "LWG->SDU"
+          }
+        ],
+        "total_conflicts": 1011,
+        "total_timed_legs": 19862,
+        "with_crossover": 744,
+        "with_siding": 792
+      },
+      "trip_geometry_complete_vs_fallback": {
+        "complete": 580,
+        "has_fallback": 45
+      },
+      "undirected_pairs_total": 391
+    }
+  ],
+  "runtime_seconds": 46.5
+}
