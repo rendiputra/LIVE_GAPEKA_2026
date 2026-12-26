@@ -19,6 +19,7 @@ from engine.model import (
     Waypoint,
 )
 from pipeline.rail_graph import haversine_m
+from pipeline.taspat import reverse_speed_profile
 
 DEFAULT_DB = Path("data/gapeka.db")
 DEFAULT_SEGMENTS = Path("data/parsed/segments.json")
@@ -38,6 +39,45 @@ def _sod(value: str | None) -> int | None:
     except ValueError:
         return None
     return h * 3600 + m * 60 + s
+
+
+def _parse_gapeka_speed(raw: str | None) -> float | None:
+    """Parse printed Gapeka Kecepatan Maksimum (Km/Jam) without guessing.
+
+    Preserves '0' vs '-' distinction in ``speed_raw``; treats NULL, empty, '-',
+    '0', or non-numeric values as unconstrained (``None``).
+    """
+    if raw is None:
+        return None
+    text = str(raw).strip()
+    if not text or text == "-":
+        return None
+    try:
+        val = float(text)
+    except ValueError:
+        return None
+    return val if val > 0 else None
+
+
+def _oriented_speed_profile(
+    db_meta: dict | None,
+    from_code: str,
+    length_m: float,
+) -> tuple[tuple[float, float | None], ...] | None:
+    """Return the oriented speed profile along ``from_code -> to_code``."""
+    if not db_meta:
+        return None
+    profile = db_meta.get("speed_profile")
+    if not profile:
+        return None
+    if db_meta["from_code"] == from_code:
+        oriented = profile
+    else:
+        rev = db_meta.get("speed_profile_rev")
+        oriented = rev if rev else reverse_speed_profile(profile, length_m)
+    return tuple(
+        (float(entry[0]), None if entry[1] is None else float(entry[1])) for entry in oriented
+    )
 
 
 def _segment_geometries(segments_path: Path) -> dict[tuple[str, str], dict]:
@@ -92,6 +132,24 @@ def load(
             for row in connection.execute("SELECT trip_id, seq FROM trip_waypoint_estimates")
         }
 
+        # Load per-segment speed profiles from SQLite (ADR 014).
+        seg_cols = {row[1] for row in connection.execute("PRAGMA table_info(segments)").fetchall()}
+        db_speed_profiles: dict[tuple[str, str], dict] = {}
+        if "speed_profile_json" in seg_cols:
+            for row in connection.execute(
+                "SELECT from_station, to_station, speed_profile_json, speed_profile_rev_json"
+                " FROM segments"
+            ).fetchall():
+                from_s, to_s, prof_json, rev_json = row
+                meta = {
+                    "from_code": from_s,
+                    "to_code": to_s,
+                    "speed_profile": json.loads(prof_json) if prof_json else None,
+                    "speed_profile_rev": json.loads(rev_json) if rev_json else None,
+                }
+                db_speed_profiles[(from_s, to_s)] = meta
+                db_speed_profiles[(to_s, from_s)] = meta
+
         segments = _segment_geometries(segments_path)
         geometry_hash = json.loads(segments_path.read_text(encoding="utf-8")).get("content_hash")
         if expected_hash and geometry_hash != expected_hash:
@@ -126,7 +184,7 @@ def load(
 
             stop_rows = connection.execute(
                 "SELECT seq, station_code, arrive, depart, day_offset, stop_type,"
-                " time_source, arrive_day_offset, depart_day_offset"
+                " time_source, arrive_day_offset, depart_day_offset, speed_raw"
                 " FROM stop_times WHERE trip_id = ? ORDER BY seq",
                 (trip_id,),
             ).fetchall()
@@ -152,6 +210,7 @@ def load(
                     time_source,
                     arrive_day_offset,
                     depart_day_offset,
+                    speed_raw,
                 ) = row
                 max_day_offset = max(max_day_offset, int(day_offset or 0))
                 is_bypassed = seq in bypassed_seqs
@@ -164,17 +223,28 @@ def load(
                         points = _oriented(segment, prev[1])
                         if points:
                             cum = _cumulative(points)
+                            seg_len = float(segment["length_m"])
+                            db_meta = db_speed_profiles.get(key)
+                            if db_meta is None and segment.get("speed_profile") is not None:
+                                db_meta = {
+                                    "from_code": segment["from_code"],
+                                    "to_code": segment["to_code"],
+                                    "speed_profile": segment.get("speed_profile"),
+                                    "speed_profile_rev": segment.get("speed_profile_rev"),
+                                }
+                            speed_profile = _oriented_speed_profile(db_meta, prev[1], seg_len)
                             segment_list.append(
                                 SegmentGeom(
                                     from_code=prev[1],
                                     to_code=code,
-                                    length_m=float(segment["length_m"]),
+                                    length_m=seg_len,
                                     quality=segment["quality"],
                                     coordinates=tuple(points),
                                     cumulative_m=cum,
+                                    speed_profile=speed_profile,
                                 )
                             )
-                            cumulative += float(segment["length_m"])
+                            cumulative += seg_len
 
                 if is_bypassed:
                     continue
@@ -190,6 +260,7 @@ def load(
                 if stop_type == "pass" and arrive_sod is None:
                     arrive_sod = depart_sod
 
+                raw_spd_str = "" if speed_raw is None else str(speed_raw)
                 waypoints.append(
                     Waypoint(
                         seq=seq,
@@ -203,6 +274,8 @@ def load(
                         s_m=cumulative,
                         timed=timed,
                         bypassed=False,
+                        max_speed_kmh=_parse_gapeka_speed(raw_spd_str),
+                        speed_raw=raw_spd_str,
                     )
                 )
                 previous_index = index

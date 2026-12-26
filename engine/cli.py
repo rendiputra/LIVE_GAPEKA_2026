@@ -14,7 +14,7 @@ import json
 import sys
 from datetime import date, datetime
 
-from engine.model import Policy
+from engine.model import MOTION_MODEL_V2, VALID_MOTION_MODELS, Policy
 from engine.position import positions_at, trajectory
 from engine.snapshot import load
 
@@ -39,11 +39,21 @@ def main(argv: list[str] | None = None) -> int:
         default="complete_and_estimated",
         choices=["complete_and_estimated", "complete_only", "allow_fallback"],
     )
+    at_parser.add_argument(
+        "--motion-model",
+        default=MOTION_MODEL_V2,
+        choices=list(VALID_MOTION_MODELS),
+    )
 
     traj_parser = sub.add_parser("trajectory", help="one trip's trajectory as CSV")
     traj_parser.add_argument("--trip", required=True)
     traj_parser.add_argument("--date", required=True, help="service date YYYY-MM-DD")
     traj_parser.add_argument("--step", type=int, default=60)
+    traj_parser.add_argument(
+        "--motion-model",
+        default=MOTION_MODEL_V2,
+        choices=list(VALID_MOTION_MODELS),
+    )
 
     args = parser.parse_args(argv)
     snapshot = load()
@@ -53,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
         policy = Policy(
             show_fakultatif=args.show_fakultatif,
             geometry_policy=args.geometry_policy,
+            motion_model=args.motion_model,
         )
         positions = positions_at(snapshot, instant, policy)
         if args.bbox:
@@ -74,7 +85,10 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write("\n")
         return 0
 
-    frames = trajectory(snapshot, args.trip, date.fromisoformat(args.date), step_s=args.step)
+    policy = Policy(motion_model=args.motion_model)
+    frames = trajectory(
+        snapshot, args.trip, date.fromisoformat(args.date), policy=policy, step_s=args.step
+    )
     if not frames:
         print(f"no trajectory for trip {args.trip}", file=sys.stderr)
         return 1

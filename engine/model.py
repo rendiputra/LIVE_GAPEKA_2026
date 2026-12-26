@@ -10,7 +10,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 # --- motion / policy defaults ------------------------------------------------
-MOTION_MODEL = "trapezoid_v1"
+MOTION_MODEL_V1 = "trapezoid_v1"
+MOTION_MODEL_V2 = "trapezoid_taspat_v2"
+MOTION_MODEL = MOTION_MODEL_V2
+VALID_MOTION_MODELS = (MOTION_MODEL_V1, MOTION_MODEL_V2)
+
+DEFAULT_ACCEL_MPS2 = 0.5
+DEFAULT_DECEL_MPS2 = 0.6
+
 DEFAULT_TZ = "Asia/Jakarta"  # WIB; every Java station is WIB
 
 STATUS_AT_STATION = "at_station"
@@ -29,10 +36,21 @@ class Policy:
     show_fakultatif: bool = False
     enforce_effective_from: bool = False
     geometry_policy: str = POLICY_COMPLETE_AND_ESTIMATED
+    motion_model: str = MOTION_MODEL_V2
     accel_time_s: float = 60.0
+    accel_mps2: float = DEFAULT_ACCEL_MPS2
+    decel_mps2: float = DEFAULT_DECEL_MPS2
     origin_lead_s: float = 0.0
     terminal_linger_s: float = 0.0
     max_day_offset: int = 2
+
+    def __post_init__(self) -> None:
+        if self.motion_model not in VALID_MOTION_MODELS:
+            raise ValueError(
+                f"unknown motion_model {self.motion_model!r}; expected one of {VALID_MOTION_MODELS}"
+            )
+        if self.accel_mps2 <= 0 or self.decel_mps2 <= 0:
+            raise ValueError("accel_mps2 and decel_mps2 must be strictly positive")
 
     def as_dict(self) -> dict:
         return {
@@ -40,7 +58,10 @@ class Policy:
             "show_fakultatif": self.show_fakultatif,
             "enforce_effective_from": self.enforce_effective_from,
             "geometry_policy": self.geometry_policy,
+            "motion_model": self.motion_model,
             "accel_time_s": self.accel_time_s,
+            "accel_mps2": self.accel_mps2,
+            "decel_mps2": self.decel_mps2,
             "origin_lead_s": self.origin_lead_s,
             "terminal_linger_s": self.terminal_linger_s,
             "max_day_offset": self.max_day_offset,
@@ -62,6 +83,10 @@ class Waypoint:
     arrive_day_offset: int = 0
     depart_day_offset: int = 0
     bypassed: bool = False
+    # Printed Gapeka Kecepatan Maksimum (Km/Jam) for the stretch departing this row.
+    # None when absent, '-', '0', or unparseable (unconstrained; never guessed).
+    max_speed_kmh: float | None = None
+    speed_raw: str = ""
 
     @property
     def arrive_abs(self) -> int | None:
@@ -88,6 +113,9 @@ class SegmentGeom:
     quality: str
     coordinates: tuple[tuple[float, float], ...]  # (lat, lon) oriented from->to
     cumulative_m: tuple[float, ...]
+    # Oriented speed profile along from_code -> to_code:
+    # tuple of (end_s_m, maxspeed_kmh_or_none), or None if unavailable.
+    speed_profile: tuple[tuple[float, float | None], ...] | None = None
 
     def point_at(self, distance_m: float) -> tuple[float, float]:
         """Interpolate a (lat, lon) at ``distance_m`` along the segment."""
@@ -216,6 +244,9 @@ class TrainPosition:
     current_leg_index: int = 0  # index into timed legs (0-based)
     eta_s: float | None = None  # seconds until next_stop arrival (absolute)
     progress: float = 0.0  # s_m / totalLengthM, 0..1
+    motion_model: str = MOTION_MODEL_V2
+    track_speed_limit_kmh: float | None = None
+    taspat_conflict: bool = False
 
     def as_dict(self) -> dict:
         return {
@@ -238,7 +269,11 @@ class TrainPosition:
             "has_straight_line_segment": self.has_straight_line_segment,
             "service_class": self.service_class,
             "calendar_source": self.calendar_source,
-            "motion_model": MOTION_MODEL,
+            "motion_model": self.motion_model,
+            "track_speed_limit_kmh": (
+                None if self.track_speed_limit_kmh is None else round(self.track_speed_limit_kmh, 1)
+            ),
+            "taspat_conflict": bool(self.taspat_conflict),
             "service_date": self.service_date,
             "elapsed_s": round(self.elapsed_s, 3),
             "current_leg_index": self.current_leg_index,

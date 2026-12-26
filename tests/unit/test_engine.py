@@ -204,11 +204,11 @@ def test_p2_at_station_during_dwell():
 
 def test_p2_midway_is_running_and_on_the_polyline():
     snap = snapshot_of([simple_trip()])
-    positions = positions_at(snap, at(date(2026, 12, 1), 300))
+    positions = positions_at(snap, at(date(2026, 12, 1), 300), Policy(motion_model="trapezoid_v1"))
     assert len(positions) == 1
     position = positions[0]
     assert position.status == STATUS_RUNNING
-    # Halfway along the 10 km segment.
+    # Halfway along the 10 km segment (symmetric trapezoid_v1).
     metres_per_deg = haversine_m((-7.0, 110.0), (-6.999, 110.0)) * 1000.0
     assert position.lat == pytest.approx(-7.0 - (5000.0 / metres_per_deg), abs=1e-6)
     assert position.lon == pytest.approx(110.0, abs=1e-9)
