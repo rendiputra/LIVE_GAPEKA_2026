@@ -132,7 +132,9 @@ def load(
             for row in connection.execute("SELECT trip_id, seq FROM trip_waypoint_estimates")
         }
 
-        # Load per-segment speed profiles from SQLite (ADR 014).
+        # Load per-segment speed profiles from SQLite (ADR 014 + ADR 016).
+        # Key strictly by directed (from_station, to_station) so opposing
+        # double-track profiles never clobber each other.
         seg_cols = {row[1] for row in connection.execute("PRAGMA table_info(segments)").fetchall()}
         db_speed_profiles: dict[tuple[str, str], dict] = {}
         if "speed_profile_json" in seg_cols:
@@ -141,14 +143,12 @@ def load(
                 " FROM segments"
             ).fetchall():
                 from_s, to_s, prof_json, rev_json = row
-                meta = {
+                db_speed_profiles[(from_s, to_s)] = {
                     "from_code": from_s,
                     "to_code": to_s,
                     "speed_profile": json.loads(prof_json) if prof_json else None,
                     "speed_profile_rev": json.loads(rev_json) if rev_json else None,
                 }
-                db_speed_profiles[(from_s, to_s)] = meta
-                db_speed_profiles[(to_s, from_s)] = meta
 
         segments = _segment_geometries(segments_path)
         geometry_hash = json.loads(segments_path.read_text(encoding="utf-8")).get("content_hash")
@@ -218,13 +218,14 @@ def load(
                 if previous_index is not None and not is_bypassed:
                     prev = stop_rows[previous_index]
                     key = (prev[1], code)
-                    segment = segments.get(key) or segments.get((code, prev[1]))
+                    seg_key = key if key in segments else (code, prev[1])
+                    segment = segments.get(seg_key)
                     if segment and segment.get("length_m"):
                         points = _oriented(segment, prev[1])
                         if points:
                             cum = _cumulative(points)
                             seg_len = float(segment["length_m"])
-                            db_meta = db_speed_profiles.get(key)
+                            db_meta = db_speed_profiles.get(seg_key)
                             if db_meta is None and segment.get("speed_profile") is not None:
                                 db_meta = {
                                     "from_code": segment["from_code"],
